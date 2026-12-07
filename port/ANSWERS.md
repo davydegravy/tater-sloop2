@@ -1,0 +1,17 @@
+# Decisions for TATER for SLOOP 2.8.5
+
+Recorded 2026-12-07. The [first-test answers](../docs/first-test/QUESTIONS-BEFORE-STARTING.md) give the context.
+
+| Topic | Decision |
+|---|---|
+| Name | “TATER for SLOOP 2.8.5” |
+| First build | “Can we just build it on github”. Build the unmodified SLOOP v2.8.5 on a GitHub Actions Linux x86-64 runner. Compare its package with the published release, run SLOOP's tests and try the resulting package in the emulator. |
+| Sharing | “we can just make it public, I don't care”. The public copy carries the unfinished notice, license and credits from its first project commit. |
+| Course and music | Bring over the thirty Teachie Beachie lessons and HOUSE ONE. “I'm not going to improve any lessons at this point. I would just get it to work.” Google Sans is the lesson font. |
+| The learner's music | “Lessons own the song”. A lesson may replace the working loop and sections A–D. Warn the learner on the start card and install page to save their own song in SLOOP's editor. Check what survives a restart. |
+| First hardware trial | “After lesson 1 and knobs”. First show “Hello” and the lesson 8 knob frame on the emulator. The real trial needs a fresh full backup, a tested way back and an explicit request to install. |
+| Saving lessons' music | “Yes, show me 29 first”. Show the proposed lesson 29 section-save and restore exercise before changing lessons 6, 7 or 30. The editor handles whole-song export. |
+| Restoring an editor backup | “Yes, that's fine”. Lessons can be sent again and the learner can select a lesson. Explain this on the install page. Check the empty-pack start screen and a kit in another slot. |
+
+The five-step control test precedes “Hello”. The test is separate from the thirty lessons.
+Choices about a sample slot and any features to remove wait for the measurements.
