@@ -70,7 +70,14 @@ jobs:
         working-directory: firmware
         run: |
           mkdir -p ../baseline
-          sh build.sh 2>&1 | tee ../baseline/build.log
+          # SLOOP's About screen embeds __DATE__. Reproduce the date in the release.
+          python - <<'PY' 2>&1 | tee ../baseline/build.log
+          import sys
+          sys.path.insert(0, "tools")
+          import build
+          build.CFLAGS.extend(["-Wno-builtin-macro-redefined", '-D__DATE__="Nov  4 2026"'])
+          sys.exit(build.main())
+          PY
           app_bytes=$(stat -c %s build/felucca.bin)
           echo "Free app space: $((0x8dfbc - app_bytes)) bytes" | tee -a ../baseline/build.log
           cp build/felucca.fwsc ../baseline/sloop-2.8.5-rebuilt.fwsc
@@ -91,7 +98,10 @@ jobs:
       - name: Run SLOOP host tests
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         working-directory: firmware
-        run: sh tests/run_tests.sh 2>&1 | tee ../baseline/host-tests.log
+        run: |
+          # Host builds use SLOOP's flash-chip IDs just as the target build does.
+          export CC="cc -include $PWD/firmware/hal/fm1_flash_id.h"
+          sh tests/run_tests.sh 2>&1 | tee ../baseline/host-tests.log
 
       - name: Keep the rebuilt package and diagnostic logs
         if: ${{ !cancelled() && steps.build.outcome != 'skipped' }}

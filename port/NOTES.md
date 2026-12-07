@@ -9,11 +9,9 @@ Pressing [PLAY] at 2,200 ms started the transport. At 3,150 ms the display showe
 This run used fresh emulator state and no MIDI device or saved flash file.
 [Published release](https://github.com/isod89/sloop-fm1/releases/tag/v2.8.5)
 
-The GitHub Actions workflow uses SLOOP's stock build and host tests. It invokes the two shell scripts through
-`sh` because the tag stores them without the executable bit. It selects `FELUCCA_SLICE=0`, as the tagged
+The GitHub Actions workflow uses SLOOP's stock build and host tests. It selects `FELUCCA_SLICE=0`, as the tagged
 `build-sloop.ps1` does. The workflow compares the rebuilt package byte for byte, retains both build and test logs,
-and prints the available application space. The upstream build log gives RAM use and reports if it fell back to a
-text boot logo. The logs and the comparison belong to the run that produced them.
+and prints the available application space.
 
 The compiler archive fetched from JieLi matched the independently documented SHA-256. The SDK tag resolved to
 `d179b4484759423312073f5fbb232501aa491047`. All three files fetched at that commit matched the hashes in
@@ -23,5 +21,21 @@ and keeps the SDK license with the firmware artifact.
 [SDK at the pinned revision](https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK/tree/d179b4484759423312073f5fbb232501aa491047) ·
 [Upstream licensing](https://github.com/isod89/sloop-fm1/blob/v2.8.5/LICENSING.md)
 
-The workflow passed local YAML and shell syntax checks. Still pending at preparation time: the GitHub build,
-upstream tests, byte comparison, and emulator check using the downloaded build artifact.
+### First GitHub build
+
+Commit `59bdb31` built the tagged source with the graphical boot logo. The application used 571,820 of 581,564
+bytes, leaving 9,744 bytes. The build reported 59,340 of 98,304 bytes for RAM data and BSS, 22,772 of 29,384
+bytes for low RAM, and 333,900 of 344,064 bytes for the pool.
+[Build and test logs](https://github.com/davydegravy/tater-sloop2/actions/runs/47935553288)
+
+The rebuilt package had SHA-256 `4d44c052966ecd53f43704cc50eed6788c7bd1821e868e16b4bf69437850430d`.
+The update loader matched the release. Four bytes differed in the application, all in the About screen's build
+date (`Nov  4 2026` in the release, `Dec  7 2026` in this build). In an in-memory copy, changing the date and
+recomputing the package checksums reproduced all 610,076 bytes of the published file.
+
+All 182 reference audio renders matched. One host test program failed to link because it lacked the header that
+defines `FL_JEDEC_OK`. In fm1-emu 0.4.0 the downloaded build produced byte-identical screenshots to the release
+at both 2,000 ms (TRACKS, stopped) and 3,150 ms (playing, beat 1.2).
+
+The next run will set the release date when compiling this stock baseline and supply SLOOP's own flash-chip
+header to the host compiler. The strict package comparison and full host suite still need to pass on GitHub.
