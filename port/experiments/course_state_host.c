@@ -111,6 +111,37 @@ int main(void)
     key_down(punch_key_of_fx(5));
     assert(CHECK(CC_PUNCH_FX,5) && !CHECK(CC_PUNCH_FX,6));
     key_up(punch_key_of_fx(5));
+    /* The time-limited Show me uses SLOOP's real audio punch. Compare
+     * dry, wet and released samples and exercise ownership across takeovers. */
+    uint32_t owner;
+    const int32_t sample=9411;
+    song.g[G_BPM]=120;
+    for (unsigned stage=0;stage<3;stage++) {
+        if (stage==1) assert(tc4_demo_punch_start(PX_CRUSH,&owner));
+        if (stage==2) tc4_demo_punch_stop(owner);
+        int32_t left[CTL],right[CTL];
+        for (unsigned block=0;block<32;block++) {
+            for (unsigned i=0;i<CTL;i++) { left[i]=sample; right[i]=-sample; }
+            punch_process(left,right,CTL);
+        }
+        assert(stage==1 ? (left[CTL-1]<sample-500 && right[CTL-1]>-sample+500)
+                        : (left[CTL-1]==sample && right[CTL-1]==-sample));
+    }
+    assert(!CHECK(CC_PUNCH_FX,PX_CRUSH));
+    midi_fx(53+punch_key_of_fx(PX_ECHO),1);
+    assert(!tc4_demo_punch_start(PX_CRUSH,&owner) && punch.req==PX_ECHO);
+    midi_fx(53+punch_key_of_fx(PX_ECHO),0);
+    assert(tc4_demo_punch_start(PX_CRUSH,&owner));
+    midi_fx(53+punch_key_of_fx(PX_CRUSH),1);
+    tc4_demo_punch_stop(owner);
+    assert(punch.req==PX_CRUSH);
+    midi_fx(53+punch_key_of_fx(PX_CRUSH),0);
+    assert(tc4_demo_punch_start(PX_CRUSH,&owner));
+    key_down(punch_key_of_fx(PX_LPF));
+    tc4_demo_punch_stop(owner);
+    assert(punch.req==PX_LPF);
+    key_up(punch_key_of_fx(PX_LPF));
+    assert(punch.req==-1);
     ly_lock=LY_PLAY; ui.layer=LY_FX;
     assert(!CHECK(CC_LAYER,2,1) && CHECK(CC_LAYER,2,0));
     ly_lock=LY_FX;

@@ -5,6 +5,7 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -98,7 +99,7 @@ def build(firmware, course, sums, output):
     app = output / "webapp"
     shutil.copytree(stock_docs / "webapp", app)
     licenses = output / "licenses"
-    shutil.copytree(sums.parent / "LICENSES", licenses)
+    shutil.copytree(sums.parent / "LICENSES", licenses / "LICENSES")
     for name in ("LICENSE", "LICENSING.md"):
         shutil.copyfile(sums.parent / name, licenses / name)
     files = output / "firmware"
@@ -118,7 +119,12 @@ def build(firmware, course, sums, output):
     html = replace_one(html, "<title>SLOOP installer</title>", "<title>Install TATER for SLOOP 2.8.5</title>")
     panel = (assets / "panel.html").read_text().replace("__COUNT__", str(count))
     html = replace_one(html, '  <p data-t="intro">', panel + '\n  <p data-t="intro">')
-    html = replace_one(html, '  <a class="ed" href="../editor/"', (assets / "lessons.html").read_text() +
+    lesson_panel = (assets / "lessons.html").read_text()
+    commit = os.environ.get("GITHUB_SHA", "")
+    if re.fullmatch("[0-9a-f]{40}", commit):
+        lesson_panel = replace_one(lesson_panel, 'tater-sloop2">TATER source',
+                                   f'tater-sloop2/tree/{commit}">TATER source')
+    html = replace_one(html, '  <a class="ed" href="../editor/"', lesson_panel +
                        '\n  <a class="ed" href="../editor/"')
     spec = dict(firmware=manifest["pkg"], firmwareSHA=digest(pkg), course="../../firmware/" + course_name,
                 courseSHA=digest(image), flashBytes=FLASH_SIZE, key=KEY)

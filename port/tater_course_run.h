@@ -7,7 +7,7 @@
 #include "tater_course_setup.h"
 
 enum tc4_phase { C4_SETUP, C4_PLAY, C4_ECHO, C4_DO, C4_CHOICE, C4_WAIT,
-                 C4_EFFECT, C4_MESSAGE, C4_HELP, C4_READY };
+                 C4_EFFECT, C4_MESSAGE, C4_HELP, C4_READY, C4_PUNCH_DEMO };
 enum tc4_notice { C4_NORMAL, C4_WRONG_LANE, C4_NOT_YET, C4_STUCK, C4_YES, C4_NO };
 
 static struct {
@@ -15,7 +15,8 @@ static struct {
     uint32_t since, music, arrangement_ends, hint_at, page_since, key_since, oct_since;
     int latch[8], start_value[8], clicks[7], fill[7], note_start, drum_start;
     unsigned n_actions, action, phase, hint, notice, answer_down, next, echo, wrong_lane;
-    unsigned target_key, held_buttons, held_keys;
+    unsigned target_key, held_buttons, held_keys, demo_owned;
+    uint32_t demo_owner;
     int turn, reply;
 } tater4;
 static uint8_t tater4_experienced;
@@ -73,6 +74,11 @@ static void tater4_phase(unsigned phase)
 static void tater4_wait(void)
 {
     tater4_phase(tater4_has(CT_WAIT) || tater4.step[2]==CK_REPLY ? C4_WAIT : C4_READY);
+}
+static void tater4_stop_punch(void)
+{
+    if (tater4.demo_owned) tc4_demo_punch_stop(tater4.demo_owner);
+    tater4.demo_owned=0;
 }
 static void tater4_after_echo(void)
 {
@@ -300,10 +306,16 @@ static void tater4_fix(void)
         case CC_NOMUTE: op[0]=CS_UNMUTE; break;
         case CC_NOSOLO: op[0]=CS_SOLO; break;
         case CC_PICKED: op[0]=CS_PICK; op[1]=c[1]; break;
+        case CC_PUNCH_FX:
+            tater4.effect=c+1;
+            tater4_phase(C4_PUNCH_DEMO);
+            tater4_primary();
+            return;
         }
         if (op[0]) tc4_setup_op(op);
         unsigned k=*p+1u; p+=k; n-=k;
     }
+    tater4_wait();
 }
 static void tater4_event(unsigned id,int edge,unsigned ms)
 {
@@ -327,7 +339,7 @@ static void tater4_event(unsigned id,int edge,unsigned ms)
         else if (tater4.answer_down & (1u<<id)) {
             tater4.answer_down=0;
             if (tater4.phase==C4_CHOICE) tater4_answer(id);
-            else if (id) { tater4_fix(); tater4_wait(); }
+            else if (id) tater4_fix();
             else { tater4.hint=0; tater4.hint_at=ms+25000; tater4_primary(); tater4_phase(C4_DO); }
         }
     } else if (tater4.phase==C4_DO && tater4.action<tater4.n_actions) {
@@ -381,6 +393,18 @@ static void tater4_tick(void)
         break;
     case C4_PLAY:
         if (!tater_demo_remaining && !tater_demo_light) tater4_after_play();
+        break;
+    case C4_PUNCH_DEMO:
+        if (!tater4.demo_owned) {
+            if (tc4_demo_punch_start(*tater4.effect,&tater4.demo_owner)) {
+                tater4.demo_owned=1;
+                tater4.since=fm1_ms;
+                tater_point_keys=1u<<punch_key_of_fx(*tater4.effect);
+            }
+        } else if (elapsed>=650) {
+            tater4_stop_punch();
+            tater4_wait();
+        }
         break;
     case C4_ECHO:
         p=tater4_field(CT_ECHO,&n); tater_point_keys=1u<<p[tater4.echo]; break;

@@ -59,6 +59,7 @@ static void tater_install_record(enum tater_start_view view,const uint8_t *recor
     unsigned old_top=tater_visible?tater_overlay_top:240u;
     unsigned old_end=tater_visible?tater_overlay_end:240u;
     unsigned old_width=tater_overlay_width;
+    tater4_stop_punch();
     tater4_steady_keys=0;
     tater4.step=0;
     tater_perform_stop();

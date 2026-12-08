@@ -9,6 +9,27 @@
 static uint16_t tc4_pressed, tc4_twice;
 static uint8_t tc4_turned, tc4_played;
 
+/* Borrow the audio engine's punch request only while the panel and MIDI are
+ * idle. A real activation of even the same effect transfers ownership. */
+static int tc4_demo_punch_start(unsigned fx, uint32_t *owner)
+{
+    uint32_t flags = irq_save();
+    int available = punch.req < 0;
+    if (available) {
+        *owner = tater_punch_event;
+        punch.req = (int8_t)fx;
+    }
+    irq_restore(flags);
+    return available;
+}
+
+static void tc4_demo_punch_stop(uint32_t owner)
+{
+    uint32_t flags = irq_save();
+    if (owner == tater_punch_event) punch.req = -1;
+    irq_restore(flags);
+}
+
 static void tc4_state_begin(void)
 {
     tc4_pressed = tc4_twice = tc4_turned = tc4_played = 0;
