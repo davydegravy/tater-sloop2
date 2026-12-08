@@ -1,0 +1,57 @@
+run	check	ms	mode	lesson	step	view
+first	power on	2350	0	0	0	1
+first	SELECT left at first lesson	3275	1	1	0	6
+first	begin first lesson	5175	1	1	2	3
+middle-exit	14 SELECT detents	4780	1	15	0	6
+middle-exit	begin middle lesson	7030	1	15	2	3
+middle-exit	HOME keeps current lesson	7480	1	15	2	3
+middle-exit	hold both octave buttons for chooser	9885	1	15	0	6
+remembered	power cycle	2350	0	0	0	1
+remembered	chooser restored lesson	3150	1	15	0	6
+remembered	Just play from chooser	3600	0	0	0	0
+mode-beginner	choose lesson and experience	3405	1	2	0	6
+path-beginner	choose lesson and experience	3405	1	2	0	6
+path-beginner	first visible step	5605	1	2	2	3
+path-beginner	second beginner card	6055	1	2	3	3
+path-beginner	shared track instruction	6505	1	2	4	3
+mode-experienced	choose lesson and experience	3280	1	2	0	6
+path-experienced	choose lesson and experience	3280	1	2	0	6
+path-experienced	first visible step	5480	1	2	4	3
+last-selected	SELECT right at last lesson	6780	1	30	0	6
+last-complete	SELECT right at last lesson	6780	1	30	0	6
+last-complete	begin last lesson	8630	1	30	2	3
+last-complete	free composition	10950	1	30	9	3
+last-complete	acknowledge finished composition	14330	1	30	10	3
+last-complete	judge the song	16390	1	30	11	3
+last-complete	listen	17590	1	30	13	3
+last-complete	last course card	18790	1	30	15	3
+last-complete	lesson 30 complete	19240	1	30	0	4
+completed-to-stock	SELECT right at last lesson	6780	1	30	0	6
+completed-to-stock	begin last lesson	8630	1	30	2	3
+completed-to-stock	free composition	10950	1	30	9	3
+completed-to-stock	acknowledge finished composition	14330	1	30	10	3
+completed-to-stock	judge the song	16390	1	30	11	3
+completed-to-stock	listen	17590	1	30	13	3
+completed-to-stock	last course card	18790	1	30	15	3
+completed-to-stock	lesson 30 complete	19240	1	30	0	4
+completed-to-stock	Just play from final completion	19690	0	0	0	0
+last-continue	SELECT right at last lesson	6780	1	30	0	6
+last-continue	begin last lesson	8630	1	30	2	3
+last-continue	free composition	10950	1	30	9	3
+last-continue	acknowledge finished composition	14330	1	30	10	3
+last-continue	judge the song	16390	1	30	11	3
+last-continue	listen	17590	1	30	13	3
+last-continue	last course card	18790	1	30	15	3
+last-continue	lesson 30 complete	19240	1	30	0	4
+last-continue	Continue from final lesson	19690	0	0	0	1
+last-continue	last lesson is still selected	20490	1	30	0	6
+last-reboot	last lesson after power cycle	3030	1	30	0	6
+title-exit	Just play from title	2680	0	0	0	0
+host-bounds	zero lesson	2600	2	0	0	1
+host-bounds	past last lesson	2820	2	0	0	1
+host-bounds	largest wire lesson	3040	2	0	0	1
+host-bounds	zero step	3260	2	0	0	1
+host-bounds	past final step	3480	2	0	0	1
+host-bounds	largest wire step	3700	2	0	0	1
+host-bounds	stale revision	3920	2	0	0	1
+host-bounds	last valid card	4140	2	30	15	3

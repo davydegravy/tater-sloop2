@@ -1,0 +1,5 @@
+case	ms	lesson_step	guide_notice	box_1_lane_mask
+kick selected, empty	9645	8	0	0
+snare written, wrong lane	10505	8	1	4
+kick selected, still missing	11035	8	0	4
+kick written, next step	11565	9	0	5

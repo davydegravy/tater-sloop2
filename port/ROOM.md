@@ -125,3 +125,17 @@ It saves 152 bytes compared with the first hardware trial. Ordinary RAM still ha
 The title-screen build kept the original course pack. The later bottom-strip change produced a new combined pack (SHA-256 `83c807d5e0045fc735de78e2b9bc7134a9d2a150fcd3576ea509ae32bc34dda7`), with identical firmware. Firmware SHA-256 is
 `212769ce133264bd915069da302a2f17437eb96db5521e75265f26ca8ab9d5bb`.
 [Build and checksums](https://github.com/davydegravy/tater-sloop2/actions/runs/48157318905)
+
+## Full course
+
+The final 30-lesson fit retains the factory drum kits, sounds, effects and original boot picture. The generated factory tables and artwork are stored losslessly. The existing boot decoder reconstructs the original bytes before playback. The course reserves 1,024 bytes for the remembered lesson.
+
+| Area | Used | Capacity | Free |
+| --- | ---: | ---: | ---: |
+| Application | 578,488 | 581,564 | 3,076 |
+| Ordinary RAM | 95,084 | 98,304 | 3,220 |
+| Low RAM | 22,772 | 29,384 | 6,612 |
+| Buffer pool | 333,900 | 344,064 | 10,164 |
+| Course payload, including progress | 71,343 | 81,408 | 10,065 |
+
+The linked application has 2,052 bytes beyond the required 1,024-byte reserve. The transferable course file is 71,375 bytes with its 32-byte header. [GitHub target build](https://github.com/davydegravy/tater-sloop2/actions/runs/48165529359) · [Course verification](COURSE-RESULTS.md)

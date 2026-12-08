@@ -82,6 +82,12 @@ need to open `reference/`.
 fresh assistant with a second firmware, and watch where it gets stuck. Every place it gets stuck is a hole in a
 guide. Not before the first test is done.
 
+## Full-course records
+
+A fit can store each authored step as a small set of tagged fields. The Markdown reader preserves the original order of the fields, including more than one hint in a step. The pack holds the main screen, each hint and each possible answer reply as separate scenes. The top-left corner strip stores its width and height so the rest of the instrument screen can keep updating. [Markdown reader](../tools/tater_author.py) · [Scene compiler](../tools/tater_course_scenes.py) · [Scene bounds](../player/scene.h)
+
+The C4 course starts with the same lesson directory, font offsets and opaque resource as C2 and C3. Each step starts with a little-endian 16-bit length including the header, then a one-byte kind and one-byte flags. Each field has a one-byte tag, a 16-bit length and its contents. A fit supplies its own instruction compiler and step validator. The validator checks every nested operand against the firmware's supported pages, controls, tracks and storage bounds before any setup executes. The transfer reader returns the fit's opaque resource after the two font faces. [Writer and host reader](../tools/tater_course_stream.py) · [Device directory reader](../player/course4_stream.h)
+
 ## Rules for this work
 
 - The person who owns TATER decides what it is. Ask before changing a decision in `docs/DESIGN.md`.

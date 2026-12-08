@@ -1,0 +1,11 @@
+lesson_step	emulated_ms	entry	absolute_bar	section	playing
+5	7140	1	1	A	1
+6	15060	2	5	B	1
+7	22800	3	9	C	1
+8	38640	5	17	D	1
+9	46560	6	21	C	1
+13	55920	1	1	A	1
+15	65640	2	6	B	1
+17	73560	3	10	C	1
+19	89220	5	18	D	1
+21	97140	6	22	C	1

@@ -116,3 +116,7 @@ The tester reported installing the trial firmware. On seeing the opening card, t
 The revised title keeps the physical OCT− shortcut to the instrument. OCT+ is the only prompt it displays and lights. At lesson completion the button names sit in small rounded frames above their plain action labels. [Title](evidence/title-screen/title-screen.png) · [Lesson complete](evidence/title-screen/lesson-complete.png)
 
 The tester also reported, “It says Knob1 to Note 2. I assume I am supposed to navigate to the second note. when I do it does not move to the next step. so I am just stuck”. They asked for the strip at the bottom on that step. The revision exposes the stock NOTE heading and explicitly asks for the box number 2/16. The original hardware report does not identify the value displayed when it stopped. [Revised prompt](evidence/title-screen/note-readout.png)
+
+## 2026-12-08 — all 30 lessons
+
+The integrated SLOOP 2.8.5 course includes all 540 numbered steps. The 30-lesson build uses the original factory kits, sounds and pictures. Section recording, conditional hints, two independent drum controls, four-track mixing and the final composition all use SLOOP's own instrument state. Completed hardware observations still belong to the earlier Hello/NOTE trial. The full-course owner playthrough is the remaining physical milestone. [Course results](COURSE-RESULTS.md) · [Install page](https://davydegravy.github.io/tater-sloop2/webapp/installer/)

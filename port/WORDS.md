@@ -1,6 +1,6 @@
 # Lesson words tested on SLOOP 2.8.5
 
-The five-step control lesson, “Hello” and the piano-roll dial check use the following instructions. The packer reports an unsupported action before writing the course. The local player and computer-led player use the same compiled lesson. [Five-step fixture](fixtures/01-control-check.md) · [Hello](../lessons/01-hello.md) · [Piano-roll dial check](fixtures/02-note-dial.md)
+The 30 lessons share the same compiled steps when the FM-1 leads and when a computer leads. A **Do** names the suggested gesture. An **Until** checks the resulting instrument state, so the learner can get there using SLOOP's other controls. The compiler rejects unknown instructions before it writes the pack. [All lesson sources](../lessons/) · [Firmware conditions](tater_course_state.h) · [Setup bindings](tater_course_setup.h)
 
 | Authored instruction | What this fit reads or does |
 | --- | --- |
@@ -21,6 +21,18 @@ The five-step control lesson, “Hello” and the piano-roll dial check use the 
 | `Dial: KNOB 1 says 4`, `Do: tap A3` and `Until: bass has notes on boxes 1 4` | Lights the third white key when NOTE shows 4 and box 4 still needs a note. The lesson checks written note starts in both boxes. As in the original lesson, the key suggests a pitch and the completion condition accepts any pitch. |
 | `Setup: song HOUSE ONE section C, 1 bar; bass empty; mute lead chords; track bass; page TRACKS` | Prepares the first bar of section C for bass step entry, opens TRACKS and preserves the learner’s STEP ADVANCE setting. The saved sections retain the full song. |
 
-The stock pages and their dial labels are listed in [DIALS.md](DIALS.md). This fit currently exposes the displayed NOTE number to lesson authors. Compound note checks cover the first sixteen boxes.
+## Words used in the full course
 
-The course file carries the music. The full HOUSE ONE setup is implemented in the fit. Each instruction that names a different song, page, dial or condition needs a corresponding fit hook and an emulator check. [Source score and factory sounds](assets/README.md)
+| Authored example | What the instrument checks |
+| --- | --- |
+| `Until: drums has KICK on boxes 1 5 9 13` | Reads those four hits in the KICK lane of the current drum track. Each missing hit has its own guide light. |
+| `Until: 2 tracks or more` | Counts working tracks containing an onset. A sustained note does not add another onset. |
+| `Until: swing above 65` | Reads global SWING. Level checks read the selected musical parameter, including the separate drum master level and sends. |
+| `Until: HAT is hard in boxes 4 8` | Checks the HAT hit at each named box. STEP and LEVEL feedback read the grid cursor and that hit's own dynamic. |
+| `Until: section saved` | Requires a fresh native save confirmation for A, B, C or D. `AGAIN: A` is the request to confirm an overwrite. |
+| `Wait: until bar 5` and `Wait: until song ends` | Count from the start of the current performance across section changes, and observe a natural end of the playing order. |
+| `OCT-: Intro → right` | Scores a listening choice and displays its authored right or wrong reply. A choice can jump to another numbered step, change the musical setup, or return to an earlier card. |
+| `Hint`, `Strip corner`, `Robot` | The musician can wait for a hint, continue trying, or request help. A corner reminder keeps the instrument available during free composition. Robot instructions describe the tester's panel actions. |
+| `Setup: new project`, `song HOUSE ONE section C, 1 bar` | Build a fresh working loop or load the packed four-track score. Lessons can prepare individual tracks, drum lanes, patches, keys, mutes, effects, sections and arrangement entries. |
+
+Use a numbered lesson as the spelling reference and run the packer after editing. The fit's page/dial inventory and the compiler's recognized forms describe additional bindings. [Stock pages and dials](DIALS.md) · [SLOOP words](sloop_course_words.py) · [Full-course compiler](../tools/tater_course4.py)

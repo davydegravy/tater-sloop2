@@ -1,13 +1,14 @@
 # TATER for SLOOP 2.8.5
 
-**Unfinished. Do not install this firmware yet.** This branch plays “Hello,” the first Teachie Beachie lesson, and the box-4 piano-roll exercise from lesson 8 on the simulated FM-1. Both work with the computer leading or the instrument disconnected. [See the NOTE dial test](port/NOTE-DIAL-RESULTS.md) · [See Hello and hear HOUSE ONE](port/HELLO-RESULTS.md) · [Five-step control test](port/STAGE-4-RESULTS.md)
+TATER brings the 30 Teachie Beachie lessons to an M-VAVE FM-1 running SLOOP 2.8.5. Play the instrument while its screen shows the next instruction and its keys light up. The course includes the four-track version of HOUSE ONE.
 
-This project brings Teachie Beachie's thirty on-device lessons and their song, HOUSE ONE, to the M-VAVE FM-1
-running SLOOP 2.8.5. A learner will be able to play the instrument and follow each lesson on its own screen.
-Starting a lesson may replace the working loop and all four saved sections. Save your own song with SLOOP's editor
-before starting a lesson.
+[Install the firmware and send the course](https://davydegravy.github.io/tater-sloop2/webapp/installer/) · [Lesson list and emulator results](port/COURSE-PORT.md)
 
-The [course inventory](port/COURSE-PORT.md) covers all 30 lessons. The next lesson is [Sixteen boxes](port/LESSON-02-PORT.md), where the learner puts a kick on four beats.
+On the title screen, press **OCT+** for the lessons. Turn **SELECT** to choose a lesson and press **OCT+** to begin. **KNOB1** switches between the beginner and experienced routes. Press **OCT−** at the title or lesson list to play ordinary SLOOP. During a lesson, hold both octave buttons for about 1½ seconds to return to the list. Next time you switch on, the list opens at the last lesson you started.
+
+Starting a lesson can replace the working loop, sections A–D and their order. To keep a song, open **Song & sections → Export this song** in the SLOOP editor first. The install page also lets you resend the lessons after an editor restore. [SLOOP editor](https://davydegravy.github.io/tater-sloop2/webapp/editor/)
+
+To rebuild just the course after editing a lesson, run `python3 -B port/pack_course.py build/tater-sloop-2.8.5.tater`. The GitHub Actions fitted build produces the firmware, its matching course and the install site. [Authoring instructions](port/WORDS.md) · [Build workflow](.github/workflows/sloop-fit.yml)
 
 ## Source and credit
 

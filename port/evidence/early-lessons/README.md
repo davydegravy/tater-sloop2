@@ -1,0 +1,17 @@
+# Lessons 1–10 on SLOOP 2.8.5
+
+The emulator ran the fitted firmware and accepted the physical button, key and encoder movements in the lesson files. For each run it started at the title, opened the lesson picker and entered the remembered lesson. It reported the active numbered step and listening phase before each group of gestures and before each answer. The test requires the firmware to enter local lesson completion. The starting flash is a disposable copy of a course installed with the normal USB sender. [Panel driver](../../experiments/course_walk.py)
+
+Firmware build 48165529359 passed the experienced routes through lessons 2 and 3, the automatic hat-fill choice in lesson 3 and the “Change it” branch in lesson 7. The wrong-lane trace below was also captured on this build. [Alternate-route results](alternates.tsv) · [Full beginner-route results and package hashes](../full-course/README.md)
+
+## What changed during the playthroughs
+
+- Lesson 2 is *Sixteen boxes*. It covers selecting track 4, auditioning a kick on TRACKS, opening the drum grid, writing kicks and hearing the other tracks enter. Both the beginner route and the experienced route reached the completion screen. In a separate replay a learner wrote a snare into box 1 while the lesson asked for a kick. The wrong-lane prompt appeared. Selecting KICK cleared the warning, and the lesson stayed on step 8 until the kick was written. [Wrong-lane trace](wrong-drum.tsv) · [Reproduce that check](../../experiments/course_wrong_drum.py) [Drum grid and music checks](../sixteen-boxes/panel.md)
+- In lesson 3 the learner can add the last four hats or ask SLOOP to finish them. Both choices reached completion. In lesson 7 the robot chose “Change it”, edited the beat a second time and saved.
+- Lesson 8 puts the standalone “NOTE reads 2/16” prompt at the bottom, before the first note is written. A long existing note can tie across box 2. SLOOP's NOTE dial skips such a continuation. The following prompt returns to 1 and asks for the first real note. Bottom strips also leave the stock NOTE readout visible while the learner navigates and writes the later bass notes.
+- In lesson 10 a take crossed the end of the one-bar loop. A stock USB read of all 16 boxes on the lead track found E5 in box 10, A4 in box 16 and C5 in box 5. One undo left A4 in box 16. Redo restored the original three boxes and pitches. The lesson now teaches undoing the last recording pass and checks SLOOP's own UNDO and REDO messages. The separate hold-REC exercise still requires an empty lead track.
+- Lesson 29 returns to TRACKS before the drum-clear exercise. This also works when a learner releases SAVE while looking at the shortcut map. A release without a section keystroke can open SONG, where REC has a different job. [Stock section-recall verification](../section-recall/README.md)
+
+## Initial firmware runs
+
+The first full-course target, GitHub Actions build 48162506579, used firmware SHA-256 `373d6d55fe88fe9f60fcd4f328308952bb2f5d5396398aac3cd82de636b888b7`. Lessons 1–9 reached completion on its distributed course, SHA-256 `47c8d3d94d0ec474f385212ead41873ea386f42c8865df4ae968406fa57ae7d2`. Lessons 10 and 29 reached completion on the same firmware after repacking the two lesson edits above into the original course, SHA-256 `64c71cd24c6204a4dfab7b0655c1f3f84e05969a8ad2a3ea5aa6647ece234d32`. These were fm1-live 0.4.0 runs. [Target firmware build](https://github.com/davydegravy/tater-sloop2/actions/runs/48162506579)

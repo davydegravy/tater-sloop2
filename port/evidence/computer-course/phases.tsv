@@ -1,0 +1,130 @@
+lesson	experience	step	emulated_ms	phase	notice	observation
+2	beginner	1	11640	9	0	""
+2	beginner	2	12210	4	0	""
+2	beginner	2	12790	9	0	""
+2	beginner	3	13360	4	0	""
+2	beginner	3	13940	9	0	""
+2	beginner	4	15310	3	0	track 3
+2	beginner	4	15800	9	0	track 4
+2	beginner	5	16770	3	0	wrong audition key
+2	beginner	5	17320	9	0	""
+2	beginner	6	17870	3	0	""
+2	beginner	6	18690	9	0	""
+2	beginner	7	19260	4	0	""
+2	beginner	7	19840	9	0	""
+2	beginner	8	21180	3	1	snare in box 1
+2	beginner	8	21670	3	0	kick selected, no kick yet
+2	beginner	8	22300	9	0	kick and snare in box 1
+2	beginner	9	23640	5	0	transport started
+2	beginner	9	28520	9	0	two bars elapsed
+2	beginner	10	29900	3	0	fourth kick missing
+2	beginner	10	30490	9	0	four kicks
+2	beginner	11	31110	5	0	""
+2	beginner	11	32360	9	0	""
+2	beginner	12	32930	4	0	""
+2	beginner	12	33510	9	0	""
+2	beginner	13	34080	4	0	""
+2	beginner	13	34660	9	0	""
+2	beginner	14	37080	9	0	""
+2	beginner	15	38100	5	0	""
+2	beginner	15	48800	9	0	four bars elapsed
+2	beginner	16	50070	9	0	""
+2	beginner	17	50640	4	0	""
+2	beginner	17	51220	9	0	""
+2	experienced	1	11640	9	0	""
+2	experienced	4	13010	3	0	track 3
+2	experienced	4	13500	9	0	track 4
+2	experienced	5	14470	3	0	wrong audition key
+2	experienced	5	15020	9	0	""
+2	experienced	6	15570	3	0	""
+2	experienced	6	16390	9	0	""
+2	experienced	7	16960	4	0	""
+2	experienced	7	17540	9	0	""
+2	experienced	8	18880	3	1	snare in box 1
+2	experienced	8	19370	3	0	kick selected, no kick yet
+2	experienced	8	20000	9	0	kick and snare in box 1
+2	experienced	9	21340	5	0	transport started
+2	experienced	9	26220	9	0	two bars elapsed
+2	experienced	10	27600	3	0	fourth kick missing
+2	experienced	10	28190	9	0	four kicks
+2	experienced	11	28810	5	0	""
+2	experienced	11	30060	9	0	""
+2	experienced	12	30630	4	0	""
+2	experienced	12	31210	9	0	""
+2	experienced	13	31780	4	0	""
+2	experienced	13	32360	9	0	""
+2	experienced	14	34780	9	0	""
+2	experienced	15	35800	5	0	""
+2	experienced	15	46500	9	0	four bars elapsed
+2	experienced	16	47770	9	0	""
+2	experienced	17	48340	4	0	""
+2	experienced	17	48920	9	0	""
+18	beginner	1	11640	9	0	""
+18	beginner	2	12210	4	0	""
+18	beginner	2	12790	9	0	""
+18	beginner	3	14010	9	0	""
+18	beginner	4	14850	3	0	FX alone
+18	beginner	4	15730	9	0	actual punch
+18	beginner	5	16300	4	0	""
+18	beginner	5	16880	9	0	""
+18	beginner	6	17700	3	0	""
+18	beginner	6	18600	9	0	""
+18	beginner	7	19120	3	0	previous effect held
+18	beginner	7	20390	3	0	fresh wrong effect
+18	beginner	7	21270	9	0	fresh LOW effect
+18	beginner	8	22110	3	0	FX alone
+18	beginner	8	22990	9	0	actual punch
+18	beginner	9	23830	3	0	FX alone
+18	beginner	9	24710	9	0	actual punch
+18	beginner	10	25930	3	0	""
+18	beginner	10	51030	3	0	authored hint
+18	beginner	10	96230	8	3	stuck
+18	beginner	10	97730	3	0	retry
+18	beginner	10	168130	8	3	second help
+18	beginner	10	169350	10	0	CRUSH playing
+18	beginner	10	170130	9	0	show me
+18	beginner	11	170700	4	0	""
+18	beginner	11	171280	9	0	""
+18	beginner	12	172100	3	0	""
+18	beginner	12	173260	9	0	""
+18	beginner	13	173830	4	0	""
+18	beginner	13	174410	9	0	""
+18	beginner	14	175730	9	0	""
+18	beginner	15	176950	9	0	""
+18	beginner	16	177520	4	0	""
+18	beginner	16	178100	9	0	""
+28	beginner	1	11640	9	0	""
+28	beginner	2	12210	4	0	""
+28	beginner	2	12790	9	0	""
+28	beginner	3	14110	9	0	""
+28	beginner	4	14680	3	0	""
+28	beginner	4	18930	9	0	""
+28	beginner	5	20750	9	0	""
+28	beginner	6	21320	4	0	""
+28	beginner	6	21900	9	0	""
+28	beginner	7	22470	4	0	""
+28	beginner	7	23050	9	0	""
+28	beginner	8	24370	9	0	""
+28	beginner	9	24940	4	0	""
+28	beginner	9	25520	9	0	""
+28	beginner	10	26470	3	0	box 4 soft
+28	beginner	10	27450	3	0	louder elsewhere
+28	beginner	10	27980	3	0	box 4 still soft
+28	beginner	10	28570	9	0	hat 4 hard
+28	beginner	11	29640	3	0	selected, still soft
+28	beginner	11	30230	9	0	hat 8 hard
+28	beginner	12	31300	3	0	selected, still soft
+28	beginner	12	31890	9	0	hat 12 hard
+28	beginner	13	32960	3	0	selected, still soft
+28	beginner	13	33550	9	0	hat 16 hard
+28	beginner	14	35370	9	0	""
+28	beginner	15	37790	9	0	""
+28	beginner	16	38360	4	0	""
+28	beginner	16	38940	9	0	""
+28	beginner	17	39815	3	0	""
+28	beginner	17	40600	9	0	""
+28	beginner	18	41475	3	0	""
+28	beginner	18	42260	9	0	""
+28	beginner	19	43580	9	0	""
+28	beginner	20	44150	4	0	""
+28	beginner	20	44730	9	0	""

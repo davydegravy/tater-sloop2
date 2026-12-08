@@ -91,3 +91,18 @@ prompt using guide operation 15. The [stock page inventory](DIALS.md) identifies
 [tater_display.h](tater_display.h) clips stock LCD writes around the instruction strip. A top strip
 advances the source pointer of a crossing bitmap by the skipped rows. The covered rows and knob fill are
 drawn in [tater_scene.h](tater_scene.h). The native NOTE number remains visible below the one-line prompts.
+
+## Full-course player
+
+The T2C4 record adds optional length-delimited fields for choices, hints, musical conditions, demonstrations, the suggested gestures and setup commands. The generic stream reader validates record boundaries. The fitted validator then checks the arguments against SLOOP's tracks, pages, keys and ranges before a course is mounted. Course data, music and font live in a user sample slot. The linked firmware contains the player and its bindings. [Stream reader](../player/course4_stream.h) · [Fitted validator](../player/course4.h) · [Course packer](pack_course.py)
+
+The local player reads these records directly. The computer-led client selects a record with guide operation 11, then polls operation 16 with the current revision until the FM-1 reports its next step. Both use the same state checks and same display and input handling. Changing a lesson revises the input history so a button release from an earlier prompt cannot answer the new one. [Player](tater_course_run.h) · [Computer-led client](tater_hello_host.py) · [Guide dispatch](tater_lesson.h)
+
+| SLOOP code | What TATER observes or changes |
+| --- | --- |
+| Transport and arrangement | The stock start sets the bar origin. Natural arrangement completion advances an event counter. This lets a lesson distinguish stopping early from hearing the final bar. [Transport patch](course-end.patch) |
+| UI messages, punch FX and recording | Native events identify fresh saves, recalls, punch triggers and completed takes, even when the same action was performed on the previous step. [Event patch](course-state.patch) |
+| Working tracks, drum grid and saved sections | Read actual pitches, onsets, per-lane drum hits and levels, track state, page, selected section and arrangement entries. Musical setup loads use the same native structures as SLOOP. [State bindings](tater_course_state.h) · [Setup bindings](tater_course_setup.h) |
+| Factory data | Store artwork, kits and selected DSP tables losslessly and reconstruct their native bytes before playback. The toolchain compares the decoded representation with stock. [Packing test](experiments/course_room.py) · [Audio comparison](evidence/course-audio/README.md) |
+
+All target changes are applied by the fit preparation script to a separate source tree based on the tagged submodule. To refit after an upstream change, run this stage first and check the native state/setup tests, linked room and actual panel playbacks. [Fit preparation](prepare-fit.sh) · [Full-course results](COURSE-RESULTS.md)

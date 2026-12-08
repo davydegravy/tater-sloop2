@@ -1,0 +1,74 @@
+{
+  "25": {
+    "entries": [
+      {
+        "section": "A",
+        "bars": 2
+      },
+      {
+        "section": "B",
+        "bars": 2
+      },
+      {
+        "section": "C",
+        "bars": 1
+      }
+    ]
+  },
+  "26": {
+    "entries": [
+      {
+        "section": "A",
+        "bars": 4
+      },
+      {
+        "section": "B",
+        "bars": 4
+      },
+      {
+        "section": "C",
+        "bars": 8
+      },
+      {
+        "section": "D",
+        "bars": 4
+      }
+    ]
+  },
+  "30": {
+    "entries": [
+      {
+        "section": "A",
+        "bars": 4
+      },
+      {
+        "section": "B",
+        "bars": 4
+      },
+      {
+        "section": "C",
+        "bars": 4
+      }
+    ],
+    "occupied_boxes_per_track": [
+      [
+        1,
+        1,
+        1,
+        4
+      ],
+      [
+        1,
+        1,
+        1,
+        6
+      ],
+      [
+        1,
+        1,
+        1,
+        8
+      ]
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "opening": {
+    "boxes_with_hits": 64,
+    "total_hits": 72,
+    "wire_sha256": "5b4232c24decc4948e7064a2f2354ae35c308e2e7c60225396a57f184b5d5285"
+  },
+  "cleared": {
+    "boxes_with_hits": 0,
+    "total_hits": 0,
+    "wire_sha256": "e0084b66cb4a03e2aba6cc7342eead6a91610ad915d66f9ae2c734f99b772ac7"
+  },
+  "recalled": {
+    "boxes_with_hits": 64,
+    "total_hits": 72,
+    "wire_sha256": "5b4232c24decc4948e7064a2f2354ae35c308e2e7c60225396a57f184b5d5285"
+  },
+  "transport": [
+    0,
+    1,
+    1,
+    0,
+    0,
+    1,
+    0
+  ]
+}
