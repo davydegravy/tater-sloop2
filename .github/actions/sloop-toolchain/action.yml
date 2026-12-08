@@ -1,0 +1,41 @@
+name: Prepare SLOOP toolchain
+description: Fetch and verify the compiler and SDK for SLOOP 2.8.5
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version: '3.12.12'
+
+    - name: Verify source and prepare build inputs
+      shell: bash
+      run: |
+        test "$(git -C firmware rev-parse HEAD)" = bac9c05ea7627449405aa10e48da21d75b6c8c56
+        python -m pip install --only-binary=:all: Pillow==11.3.0
+        python --version
+        cc --version
+        node --version
+
+        cd "$RUNNER_TEMP"
+        archive=jieli-linux-toolchains-20260730.1.tar.xz
+        curl -fsSL --retry 3 "https://jl-update.oss-cn-shenzhen.aliyuncs.com/$archive" -o "$archive"
+        echo "a1545cddbc451a06bac43eb5cd96d831470c42a97c5c0b1f98879a20fc7647bd  $archive" | sha256sum -c -
+        tar -xJf "$archive"
+        compiler="$RUNNER_TEMP/jieli-linux-toolchains-20260730.1"
+        "$compiler/pi32v2/bin/clang" --version
+        echo "JIELI_TOOLCHAIN=$compiler" >> "$GITHUB_ENV"
+
+        sdk="$RUNNER_TEMP/ac79"
+        sdk_url=https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK/raw/d179b4484759423312073f5fbb232501aa491047
+        mkdir -p "$sdk/cpu/wl82/tools/cfg"
+        cd "$sdk"
+        for file in LICENSE cpu/wl82/tools/{uboot.boot,cfg_tool.bin,cfg/eq_cfg_hw.bin}; do
+          curl -fsSL --retry 3 --max-time 120 "$sdk_url/$file" -o "$file"
+        done
+        sha256sum -c - <<'SUMS'
+        c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4  LICENSE
+        4e3b4c220dc96641cb5a723f41e68ce41d5261ae9434bb33fbd7f2c59976ded4  cpu/wl82/tools/uboot.boot
+        276579954f076886a6a7694f65dc71c034a63a2c204b76749065c0ac7b010d1b  cpu/wl82/tools/cfg_tool.bin
+        41167491bffed4651750719c973d2758adeb9021a5670d02d6a53c85ed80ea7d  cpu/wl82/tools/cfg/eq_cfg_hw.bin
+        SUMS
+        echo "AC79_SDK=$sdk" >> "$GITHUB_ENV"

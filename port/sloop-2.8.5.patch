@@ -1,0 +1,98 @@
+diff --git a/firmware/hal/fm1_input.h b/firmware/hal/fm1_input.h
+index 24ac28a..07d3355 100644
+--- a/firmware/hal/fm1_input.h
++++ b/firmware/hal/fm1_input.h
+@@ -185,11 +185,13 @@ static void fm1_input_init(void)
+         fm1_in.enc_prev[i] = fm1_in.enc_last[i] = 0xFF;   /* seeded by the first frame */
+ }
+
++#include "tater_input.h" /* TATER: ownership of debounced presses */
++
+ static void fm1__key(uint32_t id, uint32_t closed)
+ {
+     volatile uint8_t *c = &fm1_in.cnt[id];
+     uint32_t note = id >= 14u, bit = note ? 1u << (id - 14u) : 1u << id;
+-    uint32_t on = ((note ? fm1_in.notes : fm1_in.buttons) & bit) != 0u;
++    uint32_t on = ((note ? fm1_in.notes : tater_source_buttons(fm1_in.buttons)) /* TATER */ & bit) != 0u;
+     if (!note && (fm1_remote_btn & bit))
+         closed = 1;                                /* (2.7) held over MIDI */
+     if (closed == on) {                            /* agrees with the state: start over */
+@@ -199,6 +201,7 @@ static void fm1__key(uint32_t id, uint32_t closed)
+     if (++*c < (on ? FM1_DEB_RELEASE : FM1_DEB_PRESS))
+         return;
+     *c = 0;
++    if (!note && tater_take_button(bit, on)) return; /* TATER: keep both edges */
+     if (note) {
+         if (!on)
+             fm1_in.notes_pressed |= bit;
+diff --git a/firmware/src/felucca.c b/firmware/src/felucca.c
+index 9b0d354..dc6e853 100644
+--- a/firmware/src/felucca.c
++++ b/firmware/src/felucca.c
+@@ -199,4 +199,5 @@ static void ota_commit(const uint8_t *parm)
+ #include "recovery.c"        /* early, polled USB updater; no synth or settings */
+ #endif
+ #include "splash.c"          /* SLOOP boot logo (build/gen/sloop_logo.h) */
++#include "tater_sloop.h"     /* TATER: the fit and shared card */
+ #include "main.c"
+diff --git a/firmware/src/lcd.c b/firmware/src/lcd.c
+index a337a3c..d7b342d 100644
+--- a/firmware/src/lcd.c
++++ b/firmware/src/lcd.c
+@@ -45,9 +45,12 @@ static void lcd_data(const void *p, uint32_t n)
+     lcd_busy = 1;                  /* completed by lcd_sync */
+ }
+
++#include "tater_display.h" /* TATER: remember writes under the card */
++
+ static void lcd_window(uint32_t x0, uint32_t y0, uint32_t x1, uint32_t y1)
+ {
+     lcd_sync();
++    tater_lcd_rows(y0, y1); /* TATER */
+     lcd_small[0] = (uint8_t)(x0 >> 8);
+     lcd_small[1] = (uint8_t)x0;
+     lcd_small[2] = (uint8_t)(x1 >> 8);
+diff --git a/firmware/src/main.c b/firmware/src/main.c
+index be0702d..622e19d 100644
+--- a/firmware/src/main.c
++++ b/firmware/src/main.c
+@@ -253,6 +253,7 @@ UI_SMALL static void fm1_main(void)
+     fm1_delay_ms(900);                                  /* (the logo stays a moment) */
+     lcd_fill(0, 0, 240, 240, C_BLACK);
+
++    tater_open(); /* TATER: after splash and calibration */
+     healthy_since = fm1_ms;
+     for (;;) {
+         uint32_t m = fm1_ms;
+@@ -351,7 +352,9 @@ UI_SMALL static void fm1_main(void)
+         ui_input();
+         felucca_dbg.stage = 2;
+         ui_leds();
++        tater_before_draw(); /* TATER: restore the page when a card closes */
+         ui_draw();
++        tater_after_draw();  /* TATER: paint above stock rectangles */
+         felucca_dbg.stage = 8;
+         autosave_tick();                                /* the working project into flash, when quiet */
+ #if FELUCCA_ARRANGER
+diff --git a/firmware/src/ui_input.c b/firmware/src/ui_input.c
+index b25fbbf..a444a5e 100644
+--- a/firmware/src/ui_input.c
++++ b/firmware/src/ui_input.c
+@@ -1071,6 +1071,8 @@ UI_SMALL static void holds_input(uint32_t pressed, uint32_t now_ms)
+
+ /* (2.7) REMOTE: the buttons held over MIDI (seq.c remote_cc) as the panel's (fm1_input.h fm1_remote_btn, read as closed);
+  * one let go is released once the debounce has seen it down. REMOTE OFF: none */
++#include "tater_input.h" /* TATER: REMOTE acknowledges the source level */
++
+ UI_SMALL static void remote_poll(void)
+ {
+     static int16_t ch_was = -1;
+@@ -1089,7 +1091,7 @@ UI_SMALL static void remote_poll(void)
+     }
+     for (l = 0; l < NB; l++) {
+         uint32_t b = 1u << panel.btn[l], lb = 1u << l;
+-        if ((remote_up & lb) && (fm1_in.buttons & b)) {
++        if ((remote_up & lb) && (tater_source_buttons(fm1_in.buttons) & b)) { /* TATER */
+             fm1_irq_off();
+             remote_lbl &= ~lb;
+             remote_up &= ~lb;

@@ -57,3 +57,20 @@ the candidate sites and the missing pieces. The existing emulator baseline cover
 
 The [Stage 4 design and host checks](STAGE-4-DESIGN.md) explain how to use these sites for the first card
 and five-step lesson, including what each check established before building the fitted firmware.
+
+### Applying the first fitted hooks
+
+Run `sh port/prepare-fit.sh build/first-card` with a new destination. It checks out the pinned SLOOP source,
+applies the [marked calls](sloop-2.8.5.patch), and copies the [shared card](../player/start_card.h) and its
+[SLOOP implementation](tater_sloop.h) into that build tree. The submodule remains the stock comparison.
+GitHub Actions uses the same command and stock toolchain to create the fitted package.
+
+The input hook keeps the two octave buttons through release. The LCD hook marks each affected half of the
+screen, and the outer UI loop repaints those halves after SLOOP finishes. On dismissal the fit clears to
+the current theme color and requests a stock page redraw. On the empty-pack start card, [OCT+] reports
+that no lessons are loaded. [OCT-] returns to the instrument from either view.
+
+The [host check](experiments/start_card_host.c) uses the fitted drawing and input functions with SLOOP's
+font and canvas. Run the separate [emulator comparison](experiments/start_card_emulator.py) with four
+arguments in order: the fm1-emu executable, the stock package, the fitted package, and a new output
+directory. It saves the card, the empty-course reply, the restored TRACKS page, and the page after [PLAY].

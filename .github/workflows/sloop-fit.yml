@@ -1,0 +1,73 @@
+name: TATER for SLOOP 2.8.5
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'stage4/start-card']
+    paths:
+      - '.github/actions/sloop-toolchain/**'
+      - '.github/workflows/sloop-fit.yml'
+      - 'player/**'
+      - 'port/*.h'
+      - 'port/*.patch'
+      - 'port/prepare-fit.sh'
+      - 'port/experiments/start_card_host.c'
+      - 'firmware'
+
+permissions:
+  contents: read
+
+jobs:
+  fitted:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      FELUCCA_SLICE: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+          persist-credentials: false
+      - uses: ./.github/actions/sloop-toolchain
+      - name: Prepare the fitted source
+        run: sh port/prepare-fit.sh fitted
+      - name: Test the fitted input and rendering on the host
+        run: |
+          mkdir -p card-test
+          python fitted/tools/gen_font.py card-test/felucca_font.h
+          cc -std=c11 -O1 -fsanitize=undefined -Icard-test -Ifitted/firmware/hal -Ifitted/firmware/src port/experiments/start_card_host.c -o card-test/start_card
+          card-test/start_card
+      - name: Build and measure the fitted application
+        working-directory: fitted
+        shell: bash
+        run: |
+          mkdir -p ../artifact
+          python - <<'PY' 2>&1 | tee ../artifact/build.log
+          import sys
+          sys.path.insert(0, "tools")
+          import build
+          build.CFLAGS.extend(["-Wno-builtin-macro-redefined", '-D__DATE__="Nov  4 2026"'])
+          sys.exit(build.main())
+          PY
+          bytes=$(stat -c %s build/felucca.bin)
+          room=$((0x8dfbc - bytes))
+          echo "Application $bytes bytes, growth $((bytes - 571820)) bytes, $room bytes free" | tee ../artifact/room.txt
+          test "$room" -ge 1024
+          if grep -q 'building again with the boot logo as text' ../artifact/build.log; then
+            echo 'The build substituted the stock boot picture.'
+            exit 1
+          fi
+          cp build/felucca.fwsc ../artifact/tater-sloop-2.8.5.fwsc
+          cp LICENSE LICENSING.md ../artifact/
+          cp -R LICENSES ../artifact/
+          cp "$AC79_SDK/LICENSE" ../artifact/LICENSES/Apache-2.0-AC79.txt
+          cp assets/fonts/Terminus-LICENSE.txt assets/samples-cc0/{ATTRIBUTION,CREDITS}.txt ../artifact/LICENSES/
+          cp ../README.md ../artifact/TATER-README.md
+          sha256sum ../artifact/tater-sloop-2.8.5.fwsc
+      - name: Keep the emulator build and measurements
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tater-sloop-2.8.5
+          path: artifact/
+          if-no-files-found: warn

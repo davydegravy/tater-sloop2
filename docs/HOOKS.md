@@ -40,6 +40,10 @@ sound and provides storage, time and editor transport. The fit also decodes its 
 setups and checks that name its instrument. Use ordinary C calls bound at build time. Start with the calls
 needed by the five-step test. The names and signatures of the remaining hooks can follow their first callers.
 
+The first [start card](../player/start_card.h) shares its text layout and choices. Its fit supplies the
+two drawing functions, the printed instrument credit and the three lines about the learner’s music. On a
+banded display, the fit can call the same layout for each band with a different clip and origin.
+
 ### Who receives a press
 
 The player publishes the controls it wants to capture. A step can also *observe* a move that the instrument
