@@ -1,10 +1,12 @@
 # Building TATER itself
 
-The first fit implements the five-step control lesson in both play modes. The files in `player/` handle the
-welcome card, course records and gesture matching. The Python packer and computer-led interpreter in `tools/`
-support choices, button presses, a held button with a turn, signed knob turns, and piano keys. Each step is a
-full-screen card. The fit supplies storage, MIDI transport, rendering, input and lights. Song setup, state-based
-waits and dial feedback are later parts of the work below. [First fit and emulator checks](https://github.com/davydegravy/tater-sloop2/tree/stage4/start-card)
+The first fit plays the five-step control test and the 23 steps of “Hello” in both modes. The original
+control pack remains readable. The second pack format adds prepared display instructions, musical actions,
+two font sizes and a song resource interpreted by the fit. The Python packer lays out text and control
+frames. A matching C and Python interpreter decides when to advance from timed replies, elapsed musical
+beats and learner echoes. Both modes use the instrument's own voice and clock. The next unverified part
+is the knob frame driven by the displayed dial value.
+[First fit and emulator results](https://github.com/davydegravy/tater-sloop2/blob/hello/lesson-one/port/HELLO-RESULTS.md)
 
 **Build it while fitting the first firmware, not before.** The first fitting is SLOOP 2.8.5
 (`docs/first-test/SLOOP-2.8.5.md`). Take each part out of Teachie Beachie when the fitting needs it, shape it so that

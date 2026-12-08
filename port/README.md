@@ -1,6 +1,6 @@
 # port/: the record of one fitting
 
-This fit builds on SLOOP 2.8.5. The [five-step emulator results](STAGE-4-RESULTS.md) include the lesson screens and the remaining application space.
+This fit builds on SLOOP 2.8.5. The [Hello results](HELLO-RESULTS.md) include the lesson screens, music, and verified behaviors. The [five-step results](STAGE-4-RESULTS.md) cover basic gestures and safe course transfers.
 
 | File | What it holds | Written in |
 |---|---|---|

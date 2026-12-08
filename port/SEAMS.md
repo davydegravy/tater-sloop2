@@ -74,3 +74,8 @@ The [host check](experiments/start_card_host.c) uses the fitted drawing and inpu
 font and canvas. Run the separate [emulator comparison](experiments/start_card_emulator.py) with four
 arguments in order: the fm1-emu executable, the stock package, the fitted package, and a new output
 directory. It saves the card, the empty-course reply, the restored TRACKS page, and the page after [PLAY].
+
+### “Hello”
+
+The course supplies pre-laid-out display commands, performance steps, the font and four native song projects compressed as differences. The fit clips normal LCD writes above the active strip and combines physical and demonstration keys at the stock keyboard reader. A separate input-event history records learner edges. The sequencer accumulates musical units only while playing. Lesson conditions read that clock and the transport state. The loader stops transport, applies the packed arrangement through SLOOP's section storage, and opens TRACKS on the lead. The computer reads the course identity and timestamped events and can present a single installed step. The sender checks which pack formats the firmware can read before replacing a course.
+[Player](tater_lesson.h) · [Music and clock](tater_perform.h) · [Song loader](tater_house.h) · [Stock seams](sloop-2.8.5.patch) · [Verified words](WORDS.md)

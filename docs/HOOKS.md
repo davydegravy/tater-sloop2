@@ -50,6 +50,18 @@ signed knob clicks and a turn made during a continuous hold. The [computer-led p
 uses the same records, receives events with the revision of the prompt that owned the input, and presents the
 next card when its matcher succeeds. The fit supplies request transport and a read-only state query.
 
+The [sequence reader](../player/course2.h) also validates each [scene](../player/scene.h) and
+[performance step](../player/sequence.h) before the fit mounts its separate song resource. Store authored
+data in the course so another lesson can use the same firmware. The computer presents one record at a time
+and decides when to advance using time-stamped events and a read-only observation of the instrument's clock.
+Measure demonstration gates from the instant the new prompt is visible. A learner's tap during a demonstration
+stays early even if the computer receives it later. A four-bar wait accumulates sixteen played beats and pauses
+when transport stops. [Computer interpreter](../tools/tater_sequence.py)
+
+While showing a strip, let the normal page draw above it. Retain stock lights except those the prompt explicitly
+guides. A full card may take the whole screen and panel. On a transition back to a smaller overlay, clear the
+newly exposed area using the current theme and request a normal page redraw.
+
 ### Who receives a press
 
 The player publishes the controls it wants to capture. A step can also *observe* a move that the instrument

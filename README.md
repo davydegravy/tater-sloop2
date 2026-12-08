@@ -1,6 +1,6 @@
 # TATER for SLOOP 2.8.5
 
-**Unfinished. Do not install this firmware yet.** This test branch runs a five-step control lesson on the emulator. The thirty-lesson course is still in development. [Five-step results and screenshots](port/STAGE-4-RESULTS.md)
+**Unfinished. Do not install this firmware yet.** This branch plays “Hello,” the first Teachie Beachie lesson, on the simulated FM-1. The lesson runs either disconnected or led by the computer. [See the screens and hear HOUSE ONE](port/HELLO-RESULTS.md) · [Five-step control test](port/STAGE-4-RESULTS.md)
 
 This project brings Teachie Beachie's thirty on-device lessons and their song, HOUSE ONE, to the M-VAVE FM-1
 running SLOOP 2.8.5. A learner will be able to play the instrument and follow each lesson on its own screen.

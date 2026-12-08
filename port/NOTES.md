@@ -98,3 +98,9 @@ recognises the installation mark in a separate page and allows the sender to ret
 the Google Sans completion title extending beyond the LCD. It now occupies two lines. An early [OCT+] press
 also exposed a race while the computer was taking control. The connection screen now offers just [OCT-]
 while the first computer-led card is in transit. [Results, traces, and remaining space](STAGE-4-RESULTS.md)
+
+### “Hello”, 2026-12-07
+
+Preserving SLOOP's stock artwork in a compressed form recovered 6,560 application bytes. The opening lesson now runs from a fresh local boot and under computer control, with all four sections and both fast phrases. The old five-step course still matches its original screens. The new sender queries supported course formats before it allows an older same-fit firmware to replace a course.
+
+The local lesson left HOUSE ONE as the working song after reboot. Choosing Just play preserved the previous song. The computer-led run also captured a restorable song before loading HOUSE ONE. The new mix awaits the owner's ear on the real instrument. [Hear four bars and see the emulator results](HELLO-RESULTS.md)

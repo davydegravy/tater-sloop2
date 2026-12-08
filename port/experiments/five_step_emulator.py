@@ -431,7 +431,11 @@ def main():
         parser.add_argument(name, type=Path)
     parser.add_argument("--lesson", type=Path, default=FIT_ROOT / "port/fixtures/01-control-check.md")
     parser.add_argument("--mode", choices=("all", "stock", "local", "host"), default="all")
+    parser.add_argument("--compare-screens", type=Path,
+                        help="compare LCD pixels with a previous complete evidence directory")
     args = parser.parse_args()
+    if args.compare_screens and args.mode != "all":
+        parser.error("--compare-screens requires --mode all")
     args.output.mkdir(parents=True, exist_ok=True)
     args.evidence.mkdir(parents=True, exist_ok=True)
     if args.mode in ("all", "stock"):
@@ -448,6 +452,16 @@ def main():
     if args.mode in ("all", "host"):
         require_complete_title(args.evidence / "host-complete.png")
         shutil.copyfile(args.output / "host-events.tsv", args.evidence / "host-events.tsv")
+    if args.compare_screens:
+        previous = {p.name for p in args.compare_screens.glob("*.png")}
+        captured = {p.name for p in args.evidence.glob("*.png")}
+        if not previous or captured != previous:
+            raise ValueError(f"Screen inventories differ: {sorted(captured ^ previous)}")
+        for name in sorted(previous):
+            with Image.open(args.compare_screens / name) as old, Image.open(args.evidence / name) as new:
+                if old.size != new.size or old.convert("RGB").tobytes() != new.convert("RGB").tobytes():
+                    raise ValueError(f"LCD differs from previous build: {name}")
+        print(f"All {len(previous)} images matched the previous build at every pixel.", flush=True)
 
 
 if __name__ == "__main__":

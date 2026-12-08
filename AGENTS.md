@@ -27,8 +27,8 @@ played until it is. Say so, and offer to start the fitting.
 |---|---|
 | `docs/` | The guides. They are the instructions for the jobs above |
 | `reference/teachie-beachie-sloop3/` | Teachie Beachie's player, tools and lesson guide as they run on SLOOP 3.4.2: the worked example. Read it; do not build from this folder |
-| `player/` | Shared start card, packed course reader and gesture matcher used by the first fit |
-| `tools/` | Packer and computer-led player for control lessons, with the default font and its license |
+| `player/` | Shared card, scene and sequence formats, readers and input matchers |
+| `tools/` | Packers, computer-led interpreters, scene layout and the default font with its license |
 | `firmware/` | In a fitted copy: the chosen firmware's source, brought in by the fitting |
 | `port/` | In a fitted copy: everything about this firmware's fit. `port/README.md` names the files |
 | `lessons/` | In a fitted copy: the lessons, one file each |

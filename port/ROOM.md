@@ -87,3 +87,14 @@ course, recognise an interrupted transfer and preserve both halves of a USR3+4 k
 On 2026-12-07 the owner answered “yes” to preferring USR2 when it is empty. That leaves USR1 available for an
 instrument and USR3+4 for a large kit. When USR2 is occupied, use another verified empty slot while preserving
 both halves of an existing paired kit. If all four slots are occupied, stop and let the learner choose what to free.
+
+## “Hello” with all stock features enabled
+
+| Build | Application used | Free | Above the 1,024-byte reserve | Ordinary RAM free |
+| --- | ---: | ---: | ---: | ---: |
+| Five-step control lesson | 579,352 | 2,212 | 1,188 | 38,228 |
+| Same player, stock art stored losslessly | 572,792 | 8,772 | 7,748 | 25,108 |
+| Complete “Hello”, including the original five-step player | 576,800 | 4,764 | 3,740 | 25,028 |
+
+The final package has SHA-256 `d7136506f66f1fb635cf2f309e8a8126e6e8e21fdf8e383f3fdcc490e6d928f2`.
+The course has SHA-256 `7732e8f4cf5d4c45b6c287e13f0c3833b562497586d686dfcef567159ac3631b`. Its payload takes 21,182 bytes of the 81,408-byte slot allowance, leaving 60,226 bytes there. Low RAM has 6,612 bytes free and the buffer pool has 10,164 bytes free. [Final build](https://github.com/davydegravy/tater-sloop2/actions/runs/47989175175) · [Lossless art](evidence/stock-art/README.md)
