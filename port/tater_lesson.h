@@ -71,6 +71,8 @@ static void tater_install(enum tater_start_view view,const uint8_t *record,const
         /* Between CLAIM and the first host card, only Just play can leave host control. */
         if (view==TATER_NO_COURSE || view==TATER_SETUP_ERROR || (view==TATER_WELCOME && tater_mode==2))
             tater_point_buttons=1u<<panel.btn[B_OCTDN];
+        else if (view==TATER_WELCOME)
+            tater_point_buttons=1u<<panel.btn[B_OCTUP];
         else
             tater_point_buttons=buttons;
     }

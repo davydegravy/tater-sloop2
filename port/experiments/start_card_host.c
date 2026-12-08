@@ -83,7 +83,9 @@ int main(void)
     assert(band_blits == 2 && tater_armed == (left | right));
     assert(tater_take_button(right, 1) && !tater_answer);
     memcpy(welcome, display, sizeof display);
-    assert(display[0][0] == TATER_PAPER && display[184][8] == TATER_INK);
+    assert(tater_point_buttons == right);
+    assert(display[0][0] == TATER_PAPER && display[188][218] == TATER_INK);
+    assert(display[188][24] == TATER_PAPER && display[216][228] == TATER_PAPER);
     tater_before_draw();
     lcd_fill(0, 10, 240, 180, C_BLACK);
     cv_begin(240, 120, C_BLACK);
@@ -108,7 +110,7 @@ int main(void)
     tater_before_draw();
     tater_after_draw();
     assert(tater_view == TATER_NO_COURSE && tater_armed == left);
-    assert(display[184][124] == TATER_PAPER && display[184][8] == TATER_INK);
+    assert(display[188][218] == TATER_PAPER && display[188][24] == TATER_INK);
     assert(tater_take_button(right, 1));
     assert(tater_take_button(left, 0));
     tater_before_draw();

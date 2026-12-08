@@ -9,7 +9,9 @@ static uint8_t tater_arm_after_paint;
 
 #ifdef TATER_COURSE_H
 #include "tater_font.h"
+#endif
 #include "tater_scene.h"
+#ifdef TATER_COURSE_H
 #include "tater_lesson.h"
 #endif
 
@@ -23,22 +25,34 @@ UI_SMALL static void tater_center_line(int y, int large, const char *text)
         cv_text((240 - text_w(font, text)) / 2, y, font, text, TATER_INK);
 }
 
-UI_SMALL static void tater_choice(int right, const char *control, const char *label)
+/* Bottom answers use the same geometry as the original lesson cards. Only
+ * the printed control name is framed. The caption aligns to the outer edge. */
+UI_SMALL static void tater_choice(int right, const char *label)
 {
-    int x = right ? 124 : 8;
-    if (cv_oy == 0)
-        return;
-    cv_rect(x, 184, 108, 48, TATER_INK);
-    cv_rect(x + 2, 186, 104, 44, TATER_PAPER);
+    if (cv_oy == 0) return;
+    const char *control = right ? "OCT+" : "OCT-";
+    int name_w = text_w(&FONT_S, control), label_w = text_w(&FONT_S, label);
+    int cap = FONT_S.h;
 #ifdef TATER_COURSE_H
     if (tater_data) {
-        tater_font_line(x+54,191,0,control,str_len(control));
-        tater_font_line(x+54,212,0,label,str_len(label));
+        const uint8_t *font = tater_font(0);
+        name_w = tater_text_width(font, control, 4);
+        label_w = tater_text_width(font, label, str_len(label));
+        cap = font[3];
+    }
+#endif
+    int x = right ? 220 - name_w : 12;
+    int label_x = right ? 228 - label_w : 12;
+    tater_frame(x, 188, name_w + 8, cap + 8, 0);
+#ifdef TATER_COURSE_H
+    if (tater_data) {
+        tater_font_line(x + 4 + name_w / 2, 192, 0, control, 4);
+        tater_font_line(label_x + label_w / 2, 216, 0, label, str_len(label));
         return;
     }
 #endif
-    cv_text(x + (108 - text_w(&FONT_S, control)) / 2, 189, &FONT_S, control, TATER_INK);
-    cv_text(x + (108 - text_w(&FONT_S, label)) / 2, 209, &FONT_S, label, TATER_INK);
+    cv_text(x + 4, 192, &FONT_S, control, TATER_INK);
+    cv_text(label_x, 216, &FONT_S, label, TATER_INK);
 }
 
 UI_SMALL static void tater_open(void)
@@ -50,7 +64,7 @@ UI_SMALL static void tater_open(void)
 #else
     uint32_t mask = (1u << panel.btn[B_OCTDN]) | (1u << panel.btn[B_OCTUP]);
     tater_capture = mask;
-    tater_point_buttons = mask;
+    tater_point_buttons = 1u << panel.btn[B_OCTUP];
     tater_view = TATER_WELCOME;
     tater_visible = tater_arm_after_paint = 1;
     tater_dirty_bands = 3;
@@ -95,8 +109,8 @@ static void tater_draw_lesson(void)
     if (tater_view==TATER_DONE) {
         tater_center_line(55,1,"Lesson");
         tater_center_line(98,1,"complete");
-        tater_choice(0,"[OCT-]","Just play");
-        tater_choice(1,"[OCT+]",tater_mode==1 && tater_lesson_no<tater_data[6]?"Next lesson":"Continue");
+        tater_choice(0,"Just play");
+        tater_choice(1,tater_mode==1 && tater_lesson_no<tater_data[6]?"Next lesson":"Continue");
         return;
     }
     if (tater_behavior) {
@@ -127,9 +141,6 @@ static void tater_draw_lesson(void)
 
 UI_SMALL static void tater_after_draw(void)
 {
-    static const char *const warning[3] = {
-        "Save your song in SLOOP's", "editor. Lessons may replace", "your loop and sections A-D."
-    };
     uint8_t bands = tater_dirty_bands;
     tater_cover_page = 0; /* Other consumers, including the card itself, may use the LCD. */
     if (!tater_visible || !bands)
@@ -147,13 +158,13 @@ UI_SMALL static void tater_after_draw(void)
         if (tater_view==TATER_STEP || tater_view==TATER_DONE) tater_draw_lesson();
         else if (tater_view==TATER_SETUP_ERROR) {
             tater_center_line(75,0,"Could not load the song");
-            tater_choice(0,"[OCT-]","Just play");
+            tater_choice(0,"Just play");
         } else if (tater_view==TATER_WELCOME && tater_mode==2) {
             tater_center_line(80,0,"Computer connected");
-            tater_choice(0,"[OCT-]","Just play");
+            tater_choice(0,"Just play");
         } else
 #endif
-        tater_start_card(tater_view, "Built on SLOOP 2.8.5", warning);
+        tater_start_card(tater_view, "Tater", "for Sloop 2.85");
         cv_oy = 0;
         cv_blit(0,top);
     }
@@ -172,6 +183,11 @@ UI_SMALL static void tater_after_draw(void)
         }
         else
 #endif
-        tater_armed = tater_point_buttons;
+        {
+            uint32_t answers = tater_point_buttons;
+            /* OCT- can always dismiss the title, including while only Start is lit. */
+            if (tater_view == TATER_WELCOME) answers |= 1u << panel.btn[B_OCTDN];
+            tater_armed = answers;
+        }
     }
 }

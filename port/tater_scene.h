@@ -1,22 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only
  * Draw a validated scene into the current full-width band of SLOOP's canvas. */
-static unsigned tater_panel_button(unsigned id);
-static int tater_scene_dial_fill(unsigned encoder);
-
-static void tater_scene_frame(unsigned tag, unsigned x, unsigned y, unsigned w, unsigned h)
+static void tater_frame(unsigned x, unsigned y, unsigned w, unsigned h, int fill)
 {
-    int fill = 0;
-    if (tag >= TC_DIAL_FRAME) {
-        fill = tater_scene_dial_fill(tag - TC_DIAL_FRAME);
-    } else if (tag >= TC_CONTROL_FRAME) {
-        unsigned held;
-        unsigned id = tag - TC_CONTROL_FRAME;
-        if (id < 14)
-            held = (fm1_in.buttons | tater_owned) >> tater_panel_button(id) & 1;
-        else
-            held = (fm1_in.notes | tater_owned_keys) >> (id - 14) & 1;
-        fill = held ? 255 : 0;
-    }
     unsigned amount = fill < 0 ? -fill : fill;
     unsigned columns = w > 2 ? amount * (w-2) / 255 : 0;
     unsigned start = fill < 0 ? w-1-columns : 1;
@@ -49,6 +34,27 @@ static void tater_scene_frame(unsigned tag, unsigned x, unsigned y, unsigned w, 
     }
 }
 
+#ifdef TATER_SCENE_FORMAT_H
+static unsigned tater_panel_button(unsigned id);
+static int tater_scene_dial_fill(unsigned encoder);
+
+static void tater_scene_frame(unsigned tag, unsigned x, unsigned y, unsigned w, unsigned h)
+{
+    int fill = 0;
+    if (tag >= TC_DIAL_FRAME) {
+        fill = tater_scene_dial_fill(tag - TC_DIAL_FRAME);
+    } else if (tag >= TC_CONTROL_FRAME) {
+        unsigned held;
+        unsigned id = tag - TC_CONTROL_FRAME;
+        if (id < 14)
+            held = (fm1_in.buttons | tater_owned) >> tater_panel_button(id) & 1;
+        else
+            held = (fm1_in.notes | tater_owned_keys) >> (id - 14) & 1;
+        fill = held ? 255 : 0;
+    }
+    tater_frame(x, y, w, h, fill);
+}
+
 static void tater_scene_draw(const uint8_t *p, unsigned size)
 {
     const uint8_t *end = p + size;
@@ -69,3 +75,4 @@ static void tater_scene_draw(const uint8_t *p, unsigned size)
         }
     }
 }
+#endif
