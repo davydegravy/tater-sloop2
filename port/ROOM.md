@@ -117,3 +117,11 @@ firmware package SHA-256 is `b03673e73f103a12aaf46a59c8cc34d5f133ccdd4b155a74e1c
 The combined file is 21,443 bytes including the 32-byte transfer header. Its SHA-256 is
 `23598c212687bd6502fac3bf9f4e55632da15822738880943d4a287d8aacbaff`.
 [Measured target build](https://github.com/davydegravy/tater-sloop2/actions/runs/47991394371) · [Dial results](NOTE-DIAL-RESULTS.md)
+
+## Simplified title and completion cards
+
+The firmware with the updated cards occupies 578,552 application bytes, leaving **3,012 bytes free**.
+It saves 152 bytes compared with the first hardware trial. Ordinary RAM still has 25,012 bytes free.
+The title-screen build kept the original course pack. The later bottom-strip change produced a new combined pack (SHA-256 `83c807d5e0045fc735de78e2b9bc7134a9d2a150fcd3576ea509ae32bc34dda7`), with identical firmware. Firmware SHA-256 is
+`212769ce133264bd915069da302a2f17437eb96db5521e75265f26ca8ab9d5bb`.
+[Build and checksums](https://github.com/davydegravy/tater-sloop2/actions/runs/48157318905)

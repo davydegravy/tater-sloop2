@@ -85,7 +85,12 @@ def check_walk(draw, steps, directory, host=False):
     count = 0
     for fields, target, start, labels in scenes:
         scene = compile_step_scene(fields)
-        assert scene[:2] == bytes((240, 35)), 'the top strip must leave NOTE visible'
+        if target == 4:
+            assert scene[:2] == bytes((240, 35)), 'box 4 keeps its original top strip'
+            top, bottom = 0, scene[1]
+        else:
+            top, bottom = scene[0], 240
+            assert 60 <= top < bottom, 'the final strip must expose the native NOTE label and value'
         with Image.open(directory/(start + '.png')) as im:
             origin = note_display(im)
         assert origin is not None, f'{start}: cannot read the starting NOTE digit'
@@ -101,8 +106,15 @@ def check_walk(draw, steps, directory, host=False):
                     fill = max(0, distance-abs(value-target))*255//distance
                     if value > target:
                         fill = -fill
-                expected = draw(scene, encoder=KNOB1, fill=fill)[:240*35*2]
-                assert rgb565(im.crop(STRIP)) == expected, (directory, label, fill)
+                if target == 2:
+                    # SLOOP's NOTE label starts above the first digit. The previous
+                    # top strip left the digit visible while obscuring that label.
+                    with Image.open(FIT/'port/evidence/note-dial/stock-after.png') as stock:
+                        header = (14, 24, 54, 41)
+                        assert rgb565(im.crop(header)) == rgb565(stock.crop(header)), (directory, label)
+                rendered = draw(scene, encoder=KNOB1, fill=fill)
+                expected = rendered[top*240*2:bottom*240*2]
+                assert rgb565(im.crop((0, top, 240, bottom))) == expected, (directory, label, fill)
                 count += 1
     return count
 

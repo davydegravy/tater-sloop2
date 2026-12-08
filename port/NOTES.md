@@ -108,3 +108,11 @@ The local lesson left HOUSE ONE as the working song after reboot. Choosing Just 
 ## December 7, 2026 · The piano-roll NOTE dial
 
 The first hardware-trial image runs Hello and the box-4 exercise together. The frame followed SLOOP's displayed NOTE value. The key light pulsed at the empty target and the written pattern determined completion, including when STEP ADVANCE moved the cursor on release. Both players and both preference settings passed on the emulator. This image leaves 2,860 application bytes free. [Screens and results](NOTE-DIAL-RESULTS.md)
+
+## December 8, 2026 · First feedback from the original FM-1
+
+The tester reported installing the trial firmware. On seeing the opening card, they asked for the Teachie Beachie layout and the title “Tater for Sloop 2.85” with the action “Start lesson”. Their follow-up was “same with the lesson complete the only thing that has a border should be a button”.
+
+The revised title keeps the physical OCT− shortcut to the instrument. OCT+ is the only prompt it displays and lights. At lesson completion the button names sit in small rounded frames above their plain action labels. [Title](evidence/title-screen/title-screen.png) · [Lesson complete](evidence/title-screen/lesson-complete.png)
+
+The tester also reported, “It says Knob1 to Note 2. I assume I am supposed to navigate to the second note. when I do it does not move to the next step. so I am just stuck”. They asked for the strip at the bottom on that step. The revision exposes the stock NOTE heading and explicitly asks for the box number 2/16. The original hardware report does not identify the value displayed when it stopped. [Revised prompt](evidence/title-screen/note-readout.png)
