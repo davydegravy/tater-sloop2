@@ -3,7 +3,7 @@ name: TATER for SLOOP 2.8.5
 on:
   workflow_dispatch:
   push:
-    branches: [main, 'stage4/start-card', 'hello/lesson-one', 'dial/note-check']
+    branches: [main, 'stage4/start-card', 'hello/lesson-one', 'dial/note-check', 'course/all-lessons']
     paths:
       - '.github/actions/sloop-toolchain/**'
       - '.github/workflows/sloop-fit.yml'
@@ -85,6 +85,15 @@ jobs:
           cp tools/assets/fonts/OFL.txt artifact/LICENSES/GoogleSans-OFL.txt
           cp tools/assets/fonts/TRADEMARKS.md artifact/LICENSES/GoogleSans-TRADEMARKS.md
           (cd artifact && sha256sum control-check.tater hello.tater hello-and-note-dial.tater tater-sloop-2.8.5.fwsc > SHA256SUMS)
+      - name: Keep linked symbols for application size comparisons
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tater-link
+          path: |
+            fitted/build/felucca.elf
+            fitted/build/felucca.dis
+          if-no-files-found: ignore
       - name: Keep the emulator build and measurements
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
