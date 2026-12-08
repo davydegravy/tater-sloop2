@@ -9,7 +9,9 @@ enum { B_OCTUP, B_PLAY, BEAT_U = 44100 * 60, TATER_SEQ_MASK = (1u << 21) - 1 };
 static const struct { unsigned btn[2]; } panel = {{1, 12}};
 static struct { unsigned playing; } song;
 static uint32_t tater_capture, tater_capture_keys, tater_capture_enc;
-static uint32_t tater_point_buttons, tater_point_keys, tater_demo_light, tater_revision;
+static uint32_t tater_demo_light, tater_revision;
+enum { FM1_NCOL = 12 };
+static uint8_t led_pos[41];
 static uint32_t fm1_ms, tater_music_units;
 static uint8_t response[16];
 static unsigned used;
@@ -18,6 +20,7 @@ static void irq_restore(unsigned f) { (void)f; }
 static void ed_b(uint32_t n) { assert(used < sizeof response); response[used++] = n & 127; }
 static void tater_ed21(uint32_t n) { ed_b(n); ed_b(n >> 7); ed_b(n >> 14); }
 
+#include "../tater_lights.h"
 #include "../tater_perform.h"
 
 static void demo_and_echo(void)
@@ -95,8 +98,35 @@ static void choices_and_silence(void)
     assert(tater_perform_tick());
 }
 
+static void strip_lights(void)
+{
+    uint8_t bright[FM1_NCOL] = {0}, dim[FM1_NCOL] = {0}, back[FM1_NCOL] = {0};
+    unsigned play = panel.btn[B_PLAY];
+    led_pos[play] = (2u << 3) | 1u;
+    led_pos[14+16] = (2u << 3) | 3u;
+    tater_visible = 1; tater_overlay_top = 205;
+    tater_point_buttons = 1u << play;
+    tater_point_keys = 0; tater_demo_light = 1u << 16;
+    for (unsigned bright_pulse=0; bright_pulse<2; bright_pulse++) {
+        fm1_ms = bright_pulse ? 0 : 250;
+        bright[2] = dim[2] = back[2] = 0x1e;
+        tater_panel_lights(bright,dim,back);
+        /* All other stock brightness levels survive. The demo key is solid and
+         * the existing bright, dim and background PLAY now pulse as one light. */
+        assert(bright[2] == (bright_pulse ? 0x1e : 0x1c));
+        assert(dim[2] == 0x14 && back[2] == 0x14);
+    }
+    tater_point_buttons = tater_demo_light = 0;
+    bright[2]=0x12; dim[2]=0x04; back[2]=0x08;
+    tater_panel_lights(bright,dim,back);
+    assert(bright[2]==0x12 && dim[2]==0x04 && back[2]==0x08);
+    tater_overlay_top = 0;
+    tater_panel_lights(bright,dim,back);
+    assert(!bright[2] && !dim[2] && !back[2]);
+}
+
 int main(void)
 {
-    demo_and_echo(); four_bars(); choices_and_silence();
-    puts("Passed note gates, early/wrong echoes, clock wrap, four bars, captures and release ownership.");
+    demo_and_echo(); four_bars(); choices_and_silence(); strip_lights();
+    puts("Passed note gates, early/wrong echoes, clock wrap, four bars, captures, release ownership and strip lights.");
 }

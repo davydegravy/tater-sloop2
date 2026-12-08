@@ -17,11 +17,18 @@ static void tater_font_line(int center,int y,int large,const char *s,unsigned n)
     const uint8_t *font=tater_font(large);
     int x=center-(int)tater_text_width(font,s,n)/2;
     int bits=font[5], max=(1<<bits)-1;
-    /* The original renderer blends in 32 coverage levels. Both font faces
-     * use this fixed ink and paper; the precomputed ramps preserve each shade. */
-    static const uint16_t small_ramp[]={0xfe54, 0xe550, 0xdc6e, 0xcb8b, 0xbaa8, 0xa9c5, 0xa0e3, 0x9000};
-    static const uint16_t large_ramp[]={0xfe54, 0xd40d, 0xb226, 0x9000};
-    const uint16_t *ramp=large?large_ramp:small_ramp;
+    /* V1 interpolated directly from each glyph's coverage. V2 follows
+     * Teachie Beachie's intermediate 32-level alpha before RGB565. */
+    static const uint16_t small_ramp[][8] = {
+        {0xfe54, 0xed51, 0xdc6e, 0xcb8b, 0xbaa8, 0xa9c5, 0x98e2, 0x9000},
+        {0xfe54, 0xe550, 0xdc6e, 0xcb8b, 0xbaa8, 0xa9c5, 0xa0e3, 0x9000},
+    };
+    static const uint16_t large_ramp[][4] = {
+        {0xfe54, 0xd42d, 0xb206, 0x9000},
+        {0xfe54, 0xd40d, 0xb226, 0x9000},
+    };
+    unsigned scene_format = tater_data[3] == '2';
+    const uint16_t *ramp = large ? large_ramp[scene_format] : small_ramp[scene_format];
     const uint8_t *data=font+6+8*font[0];
     for (unsigned i=0;i<n;i++) {
         const uint8_t *g=font+6+8*((uint8_t)s[i]-32);

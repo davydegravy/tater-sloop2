@@ -214,7 +214,10 @@ static void tater_read_events(unsigned cursor,int timed)
         tater_event e=tater_events[cursor%TATER_HISTORY];
         fm1_irq_on();
         tater_ed21(e.revision); ed_b(e.id); ed_b(64+e.change);
-        if (timed) tater_ed21(e.revision==tater_revision ? e.ms-tater_perform_start_ms : 0);
+        if (timed) {
+            uint32_t elapsed=e.revision==tater_revision ? e.ms-tater_perform_start_ms : 0;
+            tater_ed21(elapsed<TATER_SEQ_MASK?elapsed:TATER_SEQ_MASK);
+        }
     }
 }
 static void tater_guide(unsigned op,const uint8_t *a,unsigned n)

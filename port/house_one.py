@@ -100,7 +100,9 @@ def make_sections(spec):
             project[pos:pos + 64 * STEP_SIZE] = pattern(sec["clips"][track["name"]], length, drum)
         struct.pack_into("<I", project, PROJECT_SIZE - 4, fnv(project[:-4]))
         sections.append(bytes(project))
-    order = bytearray(ORDER_SIZE)
+    # SLOOP's SONG screen exposes existing entries when KNOB4 grows the order.
+    # Keep the dormant entries initialized just as arr_defaults() does.
+    order = bytearray(4) + bytearray(v for i in range(16) for v in (i % 4, 4))
     order[0] = len(spec["order"])
     for i, (name, bars) in enumerate(spec["order"]):
         struct.pack_into("BB", order, 4 + 2 * i, SECTIONS.index(name), bars)
