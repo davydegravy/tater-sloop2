@@ -5,6 +5,7 @@
 import argparse
 from array import array
 from concurrent.futures import ThreadPoolExecutor
+from itertools import groupby
 import os
 from pathlib import Path
 import subprocess
@@ -73,17 +74,26 @@ def main():
         empty[ms].save(output / f"{title}.png")
     assert stock[3290].size == (240, 240)
     # Some BMP writers expand RGB565 by shifting and some replicate bits.
-    # Compare the native color values and both button frames on the real LCD.
+    # Inspect the native colors. A framed control produces a long horizontal
+    # edge; the unframed action caption below it does not.
     def rgb565(screen, point):
         r, g, b = screen.getpixel(point)
         return (r >> 3) << 11 | (g >> 2) << 5 | b >> 3
 
     paper, ink = 0xfe54, 0x9000
-    for ms in (2000, 2630):
-        assert rgb565(empty[ms], (0, 0)) == paper
-        assert rgb565(empty[ms], (8, 184)) == ink
-    assert rgb565(empty[2000], (124, 184)) == ink
-    assert rgb565(empty[2630], (124, 184)) == paper
+    for ms, right in ((2000, True), (2630, False)):
+        screen = empty[ms]
+        assert rgb565(screen, (0, 0)) == paper
+        edges = []
+        for y in range(180, 240):
+            pixels = (rgb565(screen, (x, y)) for x in range(240))
+            for color, group in groupby(enumerate(pixels), key=lambda pixel: pixel[1]):
+                span = [x for x, _ in group]
+                if color == ink and len(span) >= 25:
+                    edges.append((span[0], span[-1], y))
+        assert edges and max(y for _, _, y in edges) - min(y for _, _, y in edges) >= 12, (ms, edges)
+        assert all(25 <= x1 - x0 + 1 <= 72 and (x0 >= 120 if right else x1 < 120)
+                   for x0, x1, _ in edges), (ms, edges)
     assert ImageChops.difference(stock[3290], stock[4050]).getbbox(), "Stock [PLAY] did not change the screen"
     assert ImageChops.difference(stock[2000], empty[2000]).getbbox(), "Missing startup card"
     assert ImageChops.difference(empty[2000], empty[2630]).getbbox(), "Missing empty-course reply"

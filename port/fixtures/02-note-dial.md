@@ -19,7 +19,7 @@ This is the second entry in the emulator test pack. It exercises the NOTE dial a
    - **Page:** NOTES
    - **Dial:** KNOB 1 says 4
    - **Until:** bass has notes on boxes 1 4
-5. **Strip top:** [KNOB1] to NOTE 2.
+5. **Strip:** Turn [KNOB1] until / NOTE reads 2/16. / No keypress needed.
    - **Do:** turn KNOB 1
    - **Page:** NOTES
    - **Until:** KNOB 1 says 2

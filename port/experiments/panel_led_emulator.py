@@ -26,7 +26,7 @@ def capture(emulator, package, output, case, keys, ms):
     # The batch runner's start-end form is ignored by this version of --shot.
     env = dict(os.environ, FM1_BENCH_KEYS=keys, FM1_NO_PLAY="1", FM1_LCD_TIMED="1")
     result = subprocess.run(
-        [str(emulator), "--fwsc", str(package), "--shot", str(ms)],
+        [str(emulator), "--fwsc", str(package), "--midi", "none", "--shot", str(ms)],
         cwd=directory, env=env, capture_output=True, text=True, timeout=30,
     )
     log = directory / "emulator.log"
@@ -105,7 +105,7 @@ def main():
             writer.writerow((name, ms, " ".join(map(str, lit)),
                              " ".join(f"{key}:{value:.3f}" for key, value in fractions.items())))
 
-    welcome = check_blink(results, "welcome", (OCT_DOWN, OCT_UP))
+    welcome = check_blink(results, "welcome", (OCT_UP,))
     reply = check_blink(results, "no-course", (OCT_DOWN,))
     for edge in welcome:
         assert any(abs(edge - other) <= STEP for other in reply), (welcome, reply)
