@@ -3,6 +3,7 @@
 import struct
 import zlib
 from tater_host import pack7, u21
+from tater_pack import validate_content
 
 FIT=b'sloop-2.8.5'
 
@@ -13,6 +14,8 @@ def send_course(image,exchange):
     data=image[32:]
     if (magic,version,fit)!=(b'T2PK',1,FIT) or data[:4]!=b'T2C1' or size!=len(data) or size>81408 or reserve!=1024 or at+reserve!=size or data[at:]!=b'\xff'*reserve or zlib.crc32(data)!=checksum:
         raise ValueError('course identity, layout or checksum is invalid')
+    validate_content(data[:at])
+
     def request(op,args=b''):
         reply=bytes(exchange(bytes([op])+args))
         if reply[:2]!=bytes([op,0]):

@@ -88,7 +88,8 @@ UI_SMALL static void tater_before_draw(void)
 static void tater_draw_lesson(void)
 {
     if (tater_view==TATER_DONE) {
-        tater_center_line(64,1,"Lesson complete");
+        tater_center_line(55,1,"Lesson");
+        tater_center_line(98,1,"complete");
         tater_choice(0,"[OCT-]","Just play");
         tater_choice(1,"[OCT+]",tater_mode==1 && tater_lesson_no<tater_data[6]?"Next lesson":"Continue");
         return;

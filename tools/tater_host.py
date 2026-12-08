@@ -92,10 +92,13 @@ class ComputerLesson:
 
     def show_next(self):
         self.step+=1
-        _,_,_,_,rev,_=state(self.send(bytes([1])))
+        _,_,_,_,rev,cursor=state(self.send(bytes([1])))
         active=self.step<=len(self.records)
         self.send(present(rev,self.number,self.step if active else 0,self.records[self.step-1] if active else b""))
-        _,_,_,_,self.revision,self.cursor=state(self.send(bytes([1])))
+        _,_,_,_,self.revision,_=state(self.send(bytes([1])))
+        # A learner can touch the new prompt before the state reply returns.
+        # Start at the pre-presentation cursor and filter on the new revision.
+        self.cursor=cursor
         self.matcher=Matcher(self.records[self.step-1]) if active else None
 
     def poll(self):
