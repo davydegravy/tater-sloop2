@@ -1,6 +1,12 @@
 --- a/firmware/src/seq.c
 +++ b/firmware/src/seq.c
-@@ -3335,6 +3335,7 @@
+@@ -2594,4 +2594,5 @@
+     if (!arrangement_start()) return;
+ #endif
++    tater_song_origin = tater_music_units; /* TATER: bar 1, across section boundaries. */
+     seq_reset_tracks(0);
+ }
+@@ -3335,6 +3336,7 @@
      if (song.playing && arrangement_clock.running) {
          int scene = arr_next(&arrangement_clock, &arrangement, FS);
          if (scene == ARR_DONE) {

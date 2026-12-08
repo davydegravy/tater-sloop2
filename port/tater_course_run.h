@@ -13,7 +13,7 @@ enum tc4_notice { C4_NORMAL, C4_WRONG_LANE, C4_NOT_YET, C4_STUCK, C4_YES, C4_NO 
 static struct {
     const uint8_t *step, *actions, *effect, *end, *setup, *setup_end;
     uint32_t since, music, arrangement_ends, hint_at, page_since, key_since, oct_since;
-    int latch[8], start_value[8], clicks[7], fill[7], note_start;
+    int latch[8], start_value[8], clicks[7], fill[7], note_start, drum_start;
     unsigned n_actions, action, phase, hint, notice, answer_down, next, echo, wrong_lane;
     unsigned target_key, held_buttons, held_keys;
     int turn, reply;
@@ -49,6 +49,9 @@ static void tater4_primary(void)
 }
 static uint32_t tater4_choice_mask(void)
 {
+    /* The free-composition reminder leaves stock octave controls available
+     * until the learner stops on SONG, where OCT+ becomes Finish. */
+    if (tater4.step[2]==CK_STRIP_CORNER && (song.playing || !tc4_page_is(10))) return 0;
     uint32_t mask=0;
     for (unsigned side=0;side<2;side++)
         if (tater4.phase==C4_HELP || tater4_has(CT_LEFT+side))
@@ -92,6 +95,7 @@ static void tater4_begin(void)
         unsigned size=*p+1u; p+=size; n-=size;
     }
     tater4.note_start=ui.cursor+1;
+    tater4.drum_start=drum_cursor+1;
     tater4.key_since=fm1_ms;
     tater4.hint_at=fm1_ms+25000;
     p=tater4_field(CT_PLAY,&n);
@@ -154,7 +158,11 @@ static void tater4_lights(uint32_t missing,int lane,uint32_t melodic)
     static const uint8_t white[]={0,2,4,6,7,9,11,12,14,16,18,19,21,23,24,26};
     unsigned n;
     tater_point_keys=0;
-    tater_point_buttons=tater4.phase==C4_CHOICE?tater4_choice_mask():0;
+    if (tater4.phase==C4_CHOICE) {
+        tater_capture=tater4_choice_mask();
+        tater4.answer_down &= (tater_capture?3u:0u);
+    }
+    tater_point_buttons=tater_capture;
     int until=tater4_has(CT_UNTIL);
     if (tater4.phase==C4_DO)
         for (unsigned i=0;i<tater4.n_actions;i++) {
@@ -184,6 +192,24 @@ static void tater4_lights(uint32_t missing,int lane,uint32_t melodic)
     uint32_t steady=0;
     for (unsigned i=0;i<n;i++) steady|=1u<<p[i];
     tater4_steady_keys=steady;
+    /* On GRID the STEP frame points to the first unfinished hit. The LEVEL
+     * frame reads that hit alone, after the learner selects its box and lane. */
+    unsigned until_size;
+    const uint8_t *until_field=tater4_field(CT_UNTIL,&until_size);
+    int drum_box=0, level_fill=0;
+    if (until_field && until_field[1]==CC_DRUMLEVEL) {
+        const uint8_t *c=until_field+1;
+        unsigned boxes=tc_u16(c+3);
+        for (unsigned i=0;i<16;i++) {
+            if (!(boxes & (1u<<i))) continue;
+            const dstep_t *hit=&TDRUM->dstep[i];
+            if (dstep_has(hit,c[1]) && dstep_lvl(hit,c[1])==c[2]) continue;
+            drum_box=i+1;
+            if (tc4_page_is(1) && drum_cursor==i && drum_lane==c[1] && dstep_has(hit,c[1]))
+                level_fill=hb_dial_fill(1,lvl_rank(dstep_lvl(hit,c[1])),lvl_rank(c[2]));
+            break;
+        }
+    }
     for (unsigned e=0;e<7;e++) {
         int goal=0;
         for (unsigned i=0;i<tater4.n_actions;i++) {
@@ -223,6 +249,8 @@ static void tater4_lights(uint32_t missing,int lane,uint32_t melodic)
             int value=tc4_dial_value(e);
             fill=value<0?0:hb_dial_fill(tater4.note_start,(unsigned)value,dial[1]);
         }
+        if (drum_box && e==3) fill=tc4_page_is(1)?hb_dial_fill(tater4.drum_start,drum_cursor+1,drum_box):0;
+        if (drum_box && e==5) fill=level_fill;
         if (fill!=tater4.fill[e]) { tater4.fill[e]=fill; tater_dirty_bands=3; }
     }
 }
@@ -294,6 +322,7 @@ static void tater4_event(unsigned id,int edge,unsigned ms)
         const uint8_t *echo=tater4_field(CT_ECHO,&n);
         if (echo[tater4.echo]==id-14 && ++tater4.echo==n) tater4_after_echo();
     } else if ((tater4.phase==C4_CHOICE || tater4.phase==C4_HELP) && id<2) {
+        if (!(tater_capture & (1u<<tater_panel_button(id)))) return;
         if (edge>0) tater4.answer_down|=1u<<id;
         else if (tater4.answer_down & (1u<<id)) {
             tater4.answer_down=0;
@@ -399,7 +428,7 @@ static void tater4_tick(void)
         unsigned v=p?tc_u16(p+1):12;
         int done;
         if (!p || *p==CW_SECOND) done=elapsed>=100u*v;
-        else if (*p==CW_UNTIL) done=clk_beat/4u>=v;
+        else if (*p==CW_UNTIL) done=(tater_music_units-tater_song_origin)/(4u*BEAT_U)>=v;
         else if (*p==CW_SONG_END) done=tater_arrangement_ends!=tater4.arrangement_ends;
         else done=(tater_music_units-tater4.music)/(BEAT_U/10u)>=v*(*p==CW_BAR?4u:1u);
         if (done) tater4_phase(C4_READY);
