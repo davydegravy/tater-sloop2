@@ -131,7 +131,10 @@ UI_SMALL static void tater_after_draw(void)
         cv_oy = -120 * band;
 #ifdef TATER_COURSE_H
         if (tater_view==TATER_STEP || tater_view==TATER_DONE) tater_draw_lesson();
-        else
+        else if (tater_view==TATER_WELCOME && tater_mode==2) {
+            tater_center_line(80,0,"Computer connected");
+            tater_choice(0,"[OCT-]","Just play");
+        } else
 #endif
         tater_start_card(tater_view, "Built on SLOOP 2.8.5", warning);
         cv_oy = 0;

@@ -42,7 +42,11 @@ static void tater_install_view(enum tater_start_view view,const uint8_t *record)
         if (!(record[1]&1)) buttons=keys=enc=0;
     } else if (view!=TATER_CLOSED) {
         buttons=(1u<<panel.btn[B_OCTUP])|(1u<<panel.btn[B_OCTDN]);
-        tater_point_buttons=view==TATER_NO_COURSE?(1u<<panel.btn[B_OCTDN]):buttons;
+        /* Between CLAIM and the first host card, only Just play can leave host control. */
+        if (view==TATER_NO_COURSE || (view==TATER_WELCOME && tater_mode==2))
+            tater_point_buttons=1u<<panel.btn[B_OCTDN];
+        else
+            tater_point_buttons=buttons;
     }
     fm1_irq_off();
     tater_listening=0;
