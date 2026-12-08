@@ -8,7 +8,7 @@ This is the second entry in the emulator test pack. It exercises the NOTE dial a
 2. **Strip:** Press [SEQ]: / the piano roll.
    - **Do:** press SEQ
    - **Until:** page is NOTES
-3. **Strip top:** NOTE says 1. Play [KEY 3].
+3. **Strip top:** NOTE 1: [KEY 3].
    - **Do:** tap A3
    - **Page:** NOTES
    - **Dial:** KNOB 1 says 1

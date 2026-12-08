@@ -17,7 +17,8 @@ def send_course(image,exchange):
     if data[:4] != b'T2C1':
         from tater_course2 import parse_content
         from house_one import validate_song
-        _, song = parse_content(data[:at])
+        from pack_lesson import validate_fit_behavior
+        _, song = parse_content(data[:at], fit_behavior=validate_fit_behavior)
         validate_song(song)
     else:
         validate_content(data[:at])

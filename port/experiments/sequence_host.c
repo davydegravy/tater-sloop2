@@ -8,7 +8,7 @@
 enum { B_OCTUP, B_PLAY, BEAT_U = 44100 * 60, TATER_SEQ_MASK = (1u << 21) - 1 };
 static const struct { unsigned btn[2]; } panel = {{1, 12}};
 static struct { unsigned playing, sel; } song;
-enum { LY_PLAY, LY_FX, NPART=3 };
+enum { LY_PLAY, LY_FX, NPART=3, NSTEP=64 };
 static struct { unsigned menu, sheet, layer, hold_kind, cursor, note_k; } ui;
 static unsigned rec_wait, ft_on, notes_page;
 typedef struct { unsigned note, n, continued; } step_t;
@@ -142,6 +142,12 @@ static void note_dial(void)
     const uint8_t numeric[] = {HB_DIAL,1,0,0,0,2,4};
     const uint8_t write[] = {HB_DIAL_NOTES,1,0,0,0,2,4,0,4,9,0};
     assert(hb_valid3(page,sizeof page) && hb_valid3(numeric,sizeof numeric) && hb_valid3(write,sizeof write));
+    assert(tater_supports_behavior(page) && tater_supports_behavior(numeric) && tater_supports_behavior(write));
+    uint8_t unsupported[sizeof write];
+    for (unsigned k=0;k<sizeof write;k++) unsupported[k]=write[k];
+    unsupported[7]=1; assert(!tater_supports_behavior(unsupported));
+    unsupported[7]=0; unsupported[5]=3; assert(!tater_supports_behavior(unsupported));
+    unsupported[5]=2; unsupported[1]=2; assert(!tater_supports_behavior(unsupported));
     assert(!hb_valid(page,sizeof page) && !hb_valid(numeric,sizeof numeric));
     assert(!hb_valid3(write,sizeof write - 1));
     tater_perform_stop();

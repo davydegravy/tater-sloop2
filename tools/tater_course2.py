@@ -57,7 +57,7 @@ def course_image(paths, song, fit, *, words=None):
     return image
 
 
-def parse_course(image):
+def parse_course(image, *, fit_behavior=None):
     if len(image) < HEADER.size:
         raise ValueError("incomplete course")
     magic, version, fit, size, crc, at, reserve = HEADER.unpack_from(image)
@@ -66,10 +66,10 @@ def parse_course(image):
             or at + RESERVE != size or reserve != RESERVE or content[at:] != b"\xff"*RESERVE
             or crc != zlib.crc32(content)):
         raise ValueError("invalid course header or checksum")
-    return parse_content(content[:at])
+    return parse_content(content[:at], fit_behavior=fit_behavior)
 
 
-def parse_content(content):
+def parse_content(content, *, fit_behavior=None):
     if len(content)<12:
         raise ValueError("incomplete course directory")
     magic, font_at, count, reserved, font_len = struct.unpack_from("<4sHBBH", content)
@@ -100,6 +100,8 @@ def parse_content(content):
             split=pos+3+beh_len
             behavior,scene=content[pos+3:split],content[split:pos+length]
             (validate_behavior if magic == b"T2C2" else validate_behavior3)(behavior)
+            if magic == b"T2C3" and fit_behavior:
+                fit_behavior(behavior)
             validate_scene(scene,version=magic[3]-48)
             steps.append((behavior,scene))
             pos+=length
