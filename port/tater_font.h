@@ -17,11 +17,11 @@ static void tater_font_line(int center,int y,int large,const char *s,unsigned n)
     const uint8_t *font=tater_font(large);
     int x=center-(int)tater_text_width(font,s,n)/2;
     int bits=font[5], max=(1<<bits)-1;
-    uint16_t ramp[8];
-    for (int a=0;a<=max;a++) {
-        int r=(31*(max-a)+18*a)/max, g=50*(max-a)/max, b=20*(max-a)/max;
-        ramp[a]=(uint16_t)(r<<11|g<<5|b);
-    }
+    /* The original renderer blends in 32 coverage levels. Both font faces
+     * use this fixed ink and paper; the precomputed ramps preserve each shade. */
+    static const uint16_t small_ramp[]={0xfe54, 0xe550, 0xdc6e, 0xcb8b, 0xbaa8, 0xa9c5, 0xa0e3, 0x9000};
+    static const uint16_t large_ramp[]={0xfe54, 0xd40d, 0xb226, 0x9000};
+    const uint16_t *ramp=large?large_ramp:small_ramp;
     const uint8_t *data=font+6+8*font[0];
     for (unsigned i=0;i<n;i++) {
         const uint8_t *g=font+6+8*((uint8_t)s[i]-32);

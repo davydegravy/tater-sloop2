@@ -79,7 +79,7 @@ index 9b0d354..dc6e853 100644
 +#include "tater_sloop.h"     /* TATER: the fit and shared card */
  #include "main.c"
 diff --git a/firmware/src/lcd.c b/firmware/src/lcd.c
-index a337a3c..5e72136 100644
+index a337a3c..35e219e 100644
 --- a/firmware/src/lcd.c
 +++ b/firmware/src/lcd.c
 @@ -45,9 +45,12 @@ static void lcd_data(const void *p, uint32_t n)
@@ -99,7 +99,7 @@ index a337a3c..5e72136 100644
  static void lcd_fill(uint32_t x, uint32_t y, uint32_t w, uint32_t h, uint16_t c)
  {
      uint32_t i, n, k, sw = (uint16_t)((c >> 8) | (c << 8));
-+    if (tater_cover_page) return; /* TATER: the full card covers this page fill */
++    h = tater_uncovered_rows(y,h); /* TATER: draw up to the top of the overlay */
      if (!w || !h || x >= 240u || y >= 240u)
          return;
      if (x + w > 240u)
@@ -107,7 +107,7 @@ index a337a3c..5e72136 100644
 
  static void lcd_blit(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint16_t *px)
  {
-+    if (tater_cover_page) return; /* TATER: the full card covers this page blit */
++    h = tater_uncovered_rows(y,h); /* TATER: draw up to the top of the overlay */
      if (!w || !h)
          return;
      lcd_window(x, y, x + w - 1u, y + h - 1u);
@@ -141,6 +141,33 @@ index be0702d..3f92dee 100644
          felucca_dbg.stage = 8;
          autosave_tick();                                /* the working project into flash, when quiet */
  #if FELUCCA_ARRANGER
+diff --git a/firmware/src/seq.c b/firmware/src/seq.c
+index 379606c..440a58d 100644
+--- a/firmware/src/seq.c
++++ b/firmware/src/seq.c
+@@ -2405,7 +2405,11 @@ static void audition_block(void)
+
+ static void keyboard_block(void)
+ {
+-    uint32_t cur = fm1_in.notes, ch = cur ^ kb_prev, k, r;
++    uint32_t cur = fm1_in.notes;
++#ifdef TATER_SLOOP_INPUT_H
++    cur |= tater_demo_keys(); /* TATER: the lesson's notes use the normal keyboard voice */
++#endif
++    uint32_t ch = cur ^ kb_prev, k, r;
+     audition_block();
+     /* (2.7: MUTE mode stays when EDIT is let go, until a black key again: the mutes at hand, live; 2.6 went back to
+      * erasing) */
+@@ -3566,6 +3570,9 @@ static void events_block(uint32_t n)
+     if (song.playing) {
+         song.tick++;
+         clk_pos += adv;
++#ifdef TATER_SLOOP_INPUT_H
++        tater_music_units += adv; /* TATER: musical time advances only while playing */
++#endif
+         while (clk_pos >= BEAT_U) {
+             clk_pos -= BEAT_U;
+             clk_beat++;
 diff --git a/firmware/src/ui_input.c b/firmware/src/ui_input.c
 index b25fbbf..437909d 100644
 --- a/firmware/src/ui_input.c

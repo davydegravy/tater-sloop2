@@ -12,6 +12,7 @@ on:
       - 'port/fixtures/**'
       - 'lessons/**'
       - 'songs/**'
+      - 'port/assets/**'
       - 'port/*.py'
       - 'port/send_course.py'
       - 'port/tater_midi.py'
@@ -44,6 +45,8 @@ jobs:
           python fitted/tools/gen_font.py card-test/felucca_font.h
           cc -std=c11 -O1 -fsanitize=undefined -Icard-test -Ifitted/firmware/hal -Ifitted/firmware/src port/experiments/start_card_host.c -o card-test/start_card
           card-test/start_card
+          cc -std=c11 -O1 -fsanitize=undefined port/experiments/sequence_host.c -o card-test/sequence
+          card-test/sequence
       - name: Build and measure the fitted application
         working-directory: fitted
         shell: bash
@@ -74,9 +77,10 @@ jobs:
       - name: Pack the five-step emulator lesson
         run: |
           python3 tools/tater_pack.py --fit sloop-2.8.5 artifact/control-check.tater port/fixtures/01-control-check.md
+          python3 port/pack_lesson.py artifact/hello.tater lessons/01-hello.md
           cp tools/assets/fonts/OFL.txt artifact/LICENSES/GoogleSans-OFL.txt
           cp tools/assets/fonts/TRADEMARKS.md artifact/LICENSES/GoogleSans-TRADEMARKS.md
-          (cd artifact && sha256sum control-check.tater tater-sloop-2.8.5.fwsc > SHA256SUMS)
+          (cd artifact && sha256sum control-check.tater hello.tater tater-sloop-2.8.5.fwsc > SHA256SUMS)
       - name: Keep the emulator build and measurements
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -9,6 +9,7 @@ static uint8_t tater_arm_after_paint;
 
 #ifdef TATER_COURSE_H
 #include "tater_font.h"
+#include "tater_scene.h"
 #include "tater_lesson.h"
 #endif
 
@@ -61,7 +62,11 @@ UI_SMALL static void tater_before_draw(void)
     uint32_t answer = tater_answer;
     tater_cover_page = tater_visible; /* While ui_draw runs, the full card covers all page writes. */
 #ifdef TATER_COURSE_H
-    if (tater_view==TATER_STEP) { tater_tick_lesson(); return; }
+    if (tater_view==TATER_STEP) {
+        tater_tick_lesson();
+        tater_cover_page=tater_visible;
+        return;
+    }
 #endif
     if (!answer)
         return;
@@ -92,6 +97,11 @@ static void tater_draw_lesson(void)
         tater_center_line(98,1,"complete");
         tater_choice(0,"[OCT-]","Just play");
         tater_choice(1,"[OCT+]",tater_mode==1 && tater_lesson_no<tater_data[6]?"Next lesson":"Continue");
+        return;
+    }
+    if (tater_behavior) {
+        if (tater_scene) tater_scene_draw(tater_scene,tater_scene_size);
+        else tater_center_line(90,0,"Preparing lesson");
         return;
     }
     const uint8_t *rec=tater_prompt;
@@ -127,25 +137,38 @@ UI_SMALL static void tater_after_draw(void)
     for (int band = 0; band < 2; band++) {
         if (!(bands & (1u << band)))
             continue;
-        cv_begin(240, 120, TATER_PAPER);
-        cv_oy = -120 * band;
+        unsigned end=120u*(band+1u), top=120u*band;
+        if (top<tater_overlay_top) top=tater_overlay_top;
+        if (end<=top) continue;
+        cv_begin(240,end-top,TATER_PAPER);
+        cv_oy=-(int)top;
 #ifdef TATER_COURSE_H
         if (tater_view==TATER_STEP || tater_view==TATER_DONE) tater_draw_lesson();
-        else if (tater_view==TATER_WELCOME && tater_mode==2) {
+        else if (tater_view==TATER_SETUP_ERROR) {
+            tater_center_line(75,0,"Could not load the song");
+            tater_choice(0,"[OCT-]","Just play");
+        } else if (tater_view==TATER_WELCOME && tater_mode==2) {
             tater_center_line(80,0,"Computer connected");
             tater_choice(0,"[OCT-]","Just play");
         } else
 #endif
         tater_start_card(tater_view, "Built on SLOOP 2.8.5", warning);
         cv_oy = 0;
-        cv_blit(0, 120 * band);
+        cv_blit(0,top);
     }
     tater_dirty_bands = 0; /* Our own LCD windows have just repainted these rows. */
     if (tater_arm_after_paint) {
         lcd_sync();
         tater_arm_after_paint = 0;
 #ifdef TATER_COURSE_H
-        if (tater_view==TATER_STEP) tater_listening=1;
+        if (tater_view==TATER_STEP) {
+            if (tater_setup_pending) {
+                tater_arm_after_paint=1;
+                return;
+            }
+            if (tater_behavior) tater_perform_begin(tater_behavior);
+            tater_listening=1;
+        }
         else
 #endif
         tater_armed = tater_point_buttons;

@@ -2,6 +2,8 @@
  * Slot operations run in the editor/main context. BEGIN writes an intent mark,
  * and COMMIT publishes the course by writing the validated header last. */
 #include "tater_course.h"
+#include "tater_course2.h"
+static int tater_song_ok(const uint8_t *p, unsigned n);
 static const char tater_fit[]="sloop-2.8.5";
 static const uint8_t tater_intent[]="TATER:install:sloop-2.8.5";
 static uint8_t tater_header[32];
@@ -37,7 +39,11 @@ static int tater_valid_image(const uint8_t *h,const uint8_t *p,int installing)
 {
     if (!tater_header_ok(h)) return 0;
     unsigned at=tc_u32(h+24);
-    if (!tc_course_ok(p,at)) return 0;
+    if (p[3]=='2') {
+        if (!tc2_course_ok(p,at)) return 0;
+        unsigned off=tc2_song_offset(p);
+        if (!tater_song_ok(p+off,at-off)) return 0;
+    } else if (!tc_course_ok(p,at)) return 0;
     if (installing)
         return tater_blank(p+at,1024) && st_crc32(p,at+1024)==tc_u32(h+20);
     uint32_t c=~st_crc32(p,at);

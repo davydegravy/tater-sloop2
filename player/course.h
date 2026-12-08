@@ -36,6 +36,13 @@ static int tc_font_ok(const uint8_t *p, unsigned len, unsigned bpp)
     }
     return 1;
 }
+static int tc_fonts_ok(const uint8_t *f, unsigned size)
+{
+    if (size < 8) return 0;
+    unsigned middle=tc_u16(f+6);
+    return !memcmp(f,"TPF1",4) && tc_u16(f+4)==8 && middle>=8 && middle<=size &&
+        tc_font_ok(f+8,middle-8,3) && tc_font_ok(f+middle,size-middle,2);
+}
 static int tc_course_ok(const uint8_t *p, unsigned len)
 {
     if (len<10 || memcmp(p,"T2C1",4) || !p[6] || p[6]>63 || p[7]) return 0;
@@ -57,10 +64,7 @@ static int tc_course_ok(const uint8_t *p, unsigned len)
         }
         if (at!=end && !(i+1==p[6] && at+1==end && p[at]==0)) return 0;
     }
-    const uint8_t *f=p+font;
-    unsigned middle=tc_u16(f+6), size=len-font;
-    return !memcmp(f,"TPF1",4) && tc_u16(f+4)==8 && middle>=8 && middle<=size &&
-        tc_font_ok(f+8,middle-8,3) && tc_font_ok(f+middle,size-middle,2);
+    return tc_fonts_ok(p+font,len-font);
 }
 static const uint8_t *tc_lesson(const uint8_t *p,unsigned n)
 {

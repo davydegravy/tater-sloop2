@@ -160,7 +160,12 @@ def validate_content(content):
         if at != end and not (number == count and content[at:end] == b"\0"):
             raise ValueError("unexpected bytes after last step")
 
-    font = content[font_at:]
+    validate_fonts(content[font_at:])
+
+
+def validate_fonts(font):
+    if len(font) < 8:
+        raise ValueError("incomplete font")
     magic, small, large = struct.unpack_from("<4sHH", font)
     if magic != b"TPF1" or small != 8 or not small <= large <= len(font):
         raise ValueError("invalid font directory")
