@@ -28,6 +28,9 @@ UI_SMALL static void tater_choice(int right, const char *control, const char *la
 UI_SMALL static void tater_open(void)
 {
     uint32_t mask = (1u << panel.btn[B_OCTDN]) | (1u << panel.btn[B_OCTUP]);
+#ifdef TATER_COURSE_H
+    tater_find_course();
+#endif
     tater_capture = mask;
     tater_point_buttons = mask;
     tater_view = TATER_WELCOME;
@@ -81,3 +84,16 @@ UI_SMALL static void tater_after_draw(void)
         tater_armed = tater_point_buttons;
     }
 }
+
+#ifdef TATER_COURSE_H
+static void tater_detached(void) { if (tater_visible) tater_dirty_bands=3; }
+static void tater_mounted(void) { if (tater_visible) tater_dirty_bands=3; }
+static void tater_guide(unsigned op,const uint8_t *a,unsigned n)
+{
+    (void)a;
+    if (op==1 && !n) {
+        ed_b(0); ed_b(0); ed_b(0); ed_b(0); ed_b(tater_view);
+        for (unsigned i=0;i<6;i++) ed_b(0);
+    } else ed_b(1);
+}
+#endif

@@ -25,6 +25,40 @@ index 24ac28a..07d3355 100644
      if (note) {
          if (!on)
              fm1_in.notes_pressed |= bit;
+diff --git a/firmware/src/editor.c b/firmware/src/editor.c
+index 8c70a41..f802350 100644
+--- a/firmware/src/editor.c
++++ b/firmware/src/editor.c
+@@ -110,10 +110,12 @@ UI_SMALL static void ed_smp_inval(uint32_t k)
+     fl_inval(ed_smp_slot(k), SMP_USER_SIZE);
+     fm1_irq_on();
+ }
++static void tater_forget_slot(unsigned k); /* TATER: release borrowed slot data */
+ UI_SMALL static int ed_smp_erase(uint32_t k, uint32_t all)  /* header sector, or the whole slot */
+ {
+     uint32_t i, took;
+     int rc = 0;
++    tater_forget_slot(k); /* TATER: before the first erase */
+     usr_nz[k] = 0;
+     for (i = 0; i < 16u; i++)
+         usr_zone[k][i].n = 0;                     /* a sounding voice ends instead of reading 0xFF */
+@@ -149,6 +151,8 @@ UI_SMALL static int ed_smp_end(uint32_t k, const uint8_t *a, uint32_t na)
+     return usr_nz[k] ? 0 : 5;
+ }
+
++#include "tater_storage.h" /* TATER: bounded course storage over the editor */
++
+ /* the engine byte of DUMP / RELOAD / TRACK: NENGINES = the drum track (no engine) */
+ UI_SMALL static uint32_t ed_eng(const track_t *t) { return is_drum(t) ? NENGINES : t->eng_req % NENGINES; }
+
+@@ -842,6 +846,7 @@ UI_SMALL static void ed_handle(const uint8_t *f, uint32_t n)   /* f: the bytes b
+         ed_b(a[0]);
+         ed_b((uint32_t)ed_smp_end(a[0], a + 1, na - 1u));
+         break;
++    case 78: tater_command(a, na); break; /* TATER: fit discovery, course and guide */
+     case ED_SMP_INFO:                                      /* -> per slot: zones (0 = empty), name, data KiB */
+         ed_b(SMP_USER_SLOTS);
+         ed_b(SMP_USER_SIZE / 1024u);
 diff --git a/firmware/src/felucca.c b/firmware/src/felucca.c
 index 9b0d354..dc6e853 100644
 --- a/firmware/src/felucca.c
