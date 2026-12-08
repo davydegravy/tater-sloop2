@@ -1,0 +1,46 @@
+diff --git a/firmware/src/main.c b/firmware/src/main.c
+index be0702d..477414c 100644
+--- a/firmware/src/main.c
++++ b/firmware/src/main.c
+@@ -5,6 +5,9 @@
+ #ifndef UI_SMALL                 /* (2.7) compiled for size: not the audio path (gfx.c UI_SMALL); the host tests: nothing */
+ #define UI_SMALL
+ #endif
++#ifdef TATER_PACKED_FONT_S_DATA
++#include "tater_stock_art.h"  /* TATER: lossless stock artwork */
++#endif
+ extern uint32_t _data_start[], _data_end[], _data_load[], _bss_start[], _bss_end[];
+ extern uint32_t _pool_start[], _pool_end[], _rt_start[], _rt_end[], _rt_load[];
+ extern uint32_t _c1_start[], _c1_end[], _c1_load[];
+@@ -400,6 +403,9 @@ UI_SMALL void fm1_cstart(void)
+         *d = *s;                                /* flash driver code that must run from RAM */
+     for (s = _c1_load, d = _c1_start; d < _c1_end; s++, d++)
+         *d = *s;                                /* the second core's waiting loop (fm1_cpu1.h) */
++#ifdef TATER_PACKED_FONT_S_DATA
++    tater_expand_stock_art();  /* TATER: recovery also draws text */
++#endif
+     fm1_mailbox_clear();
+     fm1_guard_enable(FM1_GUARD_STACK | FM1_GUARD_WRITE | FM1_GUARD_BUS | FM1_GUARD_PC);
+     fm1_boot.p3_rst = (uint8_t)p3;
+diff --git a/tools/build.py b/tools/build.py
+index 9297331..ada23e6 100644
+--- a/tools/build.py
++++ b/tools/build.py
+@@ -113,6 +113,8 @@ def generate():
+             failed.append(c[0].name)
+     if failed:
+         raise SystemExit(f"build: {', '.join(failed)} failed")
++    from pack_stock_art import pack_stock_art  # TATER: lossless target-only UI artwork
++    pack_stock_art(GEN)
+ 
+ 
+ # ---- update loader
+@@ -178,7 +180,7 @@ def build_loader():
+ # ---- app
+ 
+ def build_app():
+-    flags = [*CFLAGS, "-Ifirmware/hal", "-Ifirmware/src", "-Ibuild/gen"]
++    flags = [*CFLAGS, "-Ifirmware/hal", "-Ifirmware/src", "-Ibuild/stock-art", "-Ibuild/gen"]  # TATER
+     for flag in ("FELUCCA_FLASH", "FELUCCA_OTA", "FELUCCA_OTA_DRYRUN", "FELUCCA_CDC", "FELUCCA_UART",
+                  "FELUCCA_ICONS", "FELUCCA_SLICE", "FELUCCA_CPU1", "FELUCCA_LOGO_TEXT"):
+         v = os.environ.get(flag)    # unset: the default in firmware/src/felucca.c

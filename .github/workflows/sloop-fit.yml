@@ -3,13 +3,16 @@ name: TATER for SLOOP 2.8.5
 on:
   workflow_dispatch:
   push:
-    branches: [main, 'stage4/start-card']
+    branches: [main, 'stage4/start-card', 'hello/lesson-one']
     paths:
       - '.github/actions/sloop-toolchain/**'
       - '.github/workflows/sloop-fit.yml'
       - 'player/**'
       - 'tools/**'
       - 'port/fixtures/**'
+      - 'lessons/**'
+      - 'songs/**'
+      - 'port/*.py'
       - 'port/send_course.py'
       - 'port/tater_midi.py'
       - 'port/*.h'
