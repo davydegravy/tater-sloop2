@@ -34,8 +34,15 @@ static void tater_unpack_art(uint8_t *out, const uint8_t *src, unsigned size)
     }
 }
 
+#ifdef TATER_PACKED_KITS
+#include "course_room.h"
+#endif
+
 static void tater_expand_stock_art(void)
 {
+#ifdef TATER_PACKED_KITS
+    tater_expand_stock_sounds();
+#endif
     tater_unpack_art(FONT_S_DATA, FONT_S_DATA_LZ4, sizeof FONT_S_DATA_LZ4);
 #ifdef TATER_PACKED_ICON_DATA
     tater_unpack_art((uint8_t *)&ICON_DATA, ICON_DATA_LZ4, sizeof ICON_DATA_LZ4);

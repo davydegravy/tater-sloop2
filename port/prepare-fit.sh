@@ -22,3 +22,7 @@ cp "$root/player/sequence.h" "$dest/firmware/src/sequence.h"
 cp "$root/player/scene.h" "$dest/firmware/src/scene.h"
 cp "$root/player/course2.h" "$dest/firmware/src/tater_course2.h"
 cp "$root/port/tater_perform.h" "$root/port/tater_dial.h" "$root/port/tater_scene.h" "$root/port/tater_house.h" "$dest/firmware/src/"
+
+# Losslessly compact stock sound data for this fitted build.
+cp "$root/port/pack_course_room.py" "$dest/tools/"
+cp "$root/port/course_room.h" "$dest/firmware/src/"

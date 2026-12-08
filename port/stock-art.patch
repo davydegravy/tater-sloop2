@@ -26,16 +26,18 @@ diff --git a/tools/build.py b/tools/build.py
 index 9297331..ada23e6 100644
 --- a/tools/build.py
 +++ b/tools/build.py
-@@ -113,6 +113,8 @@ def generate():
+@@ -113,6 +113,10 @@ def generate():
              failed.append(c[0].name)
      if failed:
          raise SystemExit(f"build: {', '.join(failed)} failed")
 +    from pack_stock_art import pack_stock_art  # TATER: lossless target-only UI artwork
 +    pack_stock_art(GEN)
++    from pack_course_room import pack_course_room  # TATER: lossless stock sounds
++    pack_course_room(GEN)
  
  
  # ---- update loader
-@@ -178,7 +180,7 @@ def build_loader():
+@@ -178,7 +182,7 @@ def build_loader():
  # ---- app
  
  def build_app():
