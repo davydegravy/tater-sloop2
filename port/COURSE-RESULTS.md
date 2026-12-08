@@ -21,6 +21,8 @@ The chooser reached lessons 1, 15 and 30 with real SELECT detents. A power cycle
 
 The install files come from source commit `95949e9`. The fitted application has 3,076 bytes of flash free. The course uses 71,343 of 81,408 bytes in one sample slot, including room to remember the lesson. [Verified GitHub build](https://github.com/davydegravy/tater-sloop2/actions/runs/48165529359) · [Installer and course checksums](https://davydegravy.github.io/tater-sloop2/firmware/SHA256SUMS)
 
+The `main` build reproduced the published firmware and lesson checksums. SLOOP’s separate stock test suite flags four audio routines against its historical instruction-cost limits. Comparing the tagged binary with the fitted binary gives sample playback 593 → 567, grain playback 2,387 → 2,387, drum mixing 6,811 → 6,807 and the audio interrupt 268 → 268. The other 14 routines stayed within the upstream thresholds. These are static instruction scores. The playback comparison above measured actual audio. [Fitted build](https://github.com/davydegravy/tater-sloop2/actions/runs/48166639931) · [Unchanged stock results](NOTES.md#second-github-build)
+
 ## Try it on a real FM-1
 
 The physical trial to date used the earlier Hello and NOTE-dial build. The complete course still needs the owner's playthrough. Start with these checks on the original FM-1 and record newer-panel results separately.
