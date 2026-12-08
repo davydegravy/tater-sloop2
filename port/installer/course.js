@@ -54,12 +54,12 @@ export async function inspectCourse(request, format) {
   if (format !== 1 && !(await request(14)).includes(format))
     throw new Error("Install this version of TATER first. The FM-1 cannot read these lessons.");
   const slots = await request(2);
-  if (slots.length !== 4 || slots.some(v => v > 3)) throw new Error("Invalid sample-slot inventory.");
+  if (slots.length !== 4 || slots.some(v => v > 3)) throw new Error("Couldn’t check which sample slots are free. Check the FM-1 again.");
   for (const kind of [1, 2, 0]) {
     const slot = [1, 0, 2, 3].find(k => slots[k] === kind);
     if (slot !== undefined) return {slot, kind};
   }
-  throw new Error("All four slots are occupied. Use the SLOOP editor to choose what to free.");
+  throw new Error("All four sample slots are in use. Open the SLOOP editor and choose which slot to free for the lessons.");
 }
 
 export async function sendLessons(bytes, request, approve, progress) {

@@ -97,15 +97,16 @@
       assert(msg.includes(expected),id+" expected "+expected+"; got "+msg);
     };
     await until(()=>!el("go").disabled);
-    reset(); await press("tater-send","verified in USR2"); assert(requests.includes(5) && prompts.length === 1,"new pack");
+    reset(); await press("tater-send","Your lessons are ready"); assert(requests.includes(5) && prompts.length === 1 && prompts[0].includes("empty sample slot 2 (USR2)"),"new pack");
+    reset(); slot=[3,3,0,3];approve=false; await press("tater-send","cancelled"); assert(!requests.includes(3) && prompts[0].includes("empty sample slot 3 (USR3)"),"alternate slot label");
     reset(); slot[1]=1;approve=false; await press("tater-send","cancelled"); assert(!requests.includes(3) && prompts[0].includes("reset"),"existing progress");
-    reset(); slot=[3,3,3,3];await press("tater-send","occupied"); assert(!requests.includes(3),"full slots");
+    reset(); slot=[3,3,3,3];await press("tater-send","All four sample slots are in use"); assert(!requests.includes(3),"full slots");
     reset("old");await press("tater-send","cannot read"); assert(!requests.includes(3),"format preflight");
     reset("wrong");await press("tater-send","No matching"); assert(!requests.includes(3),"fit preflight");
-    reset();changes=true;await press("tater-send","occupied"); assert(!requests.includes(3),"slot change");
+    reset();changes=true;await press("tater-send","All four sample slots are in use"); assert(!requests.includes(3),"slot change");
     reset();corrupt=true;await press("tater-send","fingerprint mismatch"); assert(!requests.length,"corrupt course");
     reset();replyError=true;await press("tater-send","refused"); assert(slot[1]===2 && !requests.includes(5),"interrupted status");
-    await press("tater-send","verified in USR2"); assert(prompts[1].includes("Retry"),"interrupted retry");
+    await press("tater-send","Your lessons are ready"); assert(prompts[1].includes("Retry"),"interrupted retry");
     for(const id of [0x856014,0xb36014]) {
       reset("boot");chip=id;await press("tater-boot","finished the write");
       assert(upgrades===1 && replies===3 && prompts.length===1,"m-bootloader success");

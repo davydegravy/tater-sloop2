@@ -71,14 +71,16 @@ export function attachTater(api, spec) {
     try {
       const slot = await sendLessons(bytes, (op, args) => exchange(unit.link, op, args),
         ({slot, kind}) => {
-          const action = kind === 1 ? "Replace the course and reset its saved lesson" :
-                         kind === 2 ? "Retry the interrupted course installation" : "Install the lessons";
-          const approved = window.confirm(`${action} in USR${slot + 1}?`);
-          if (approved) message(`Sending lessons to USR${slot + 1}. Keep USB connected.`);
+          const destination = `sample slot ${slot + 1} (USR${slot + 1})`;
+          const question = kind === 1 ? `Replace the lessons in ${destination} and reset your lesson progress?` :
+                           kind === 2 ? `Retry sending the lessons to ${destination}?` :
+                                        `Save the lessons in empty ${destination} on your FM-1?`;
+          const approved = window.confirm(question);
+          if (approved) message("Sending lessons to your FM-1. Keep USB connected.");
           return approved;
         }, progress);
       message(slot === null ? "Lesson installation cancelled." :
-        `Lessons verified in USR${slot + 1}. Unplug USB and press OCT+ to begin.`);
+        "Your lessons are ready. Unplug USB and press OCT+ to begin.");
     } finally { unit.link.close(); }
   }));
 }
