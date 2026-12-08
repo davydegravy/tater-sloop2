@@ -7,6 +7,8 @@ running SLOOP 2.8.5. A learner will be able to play the instrument and follow ea
 Starting a lesson may replace the working loop and all four saved sections. Save your own song with SLOOP's editor
 before starting a lesson.
 
+The [course inventory](port/COURSE-PORT.md) covers all 30 lessons. The next lesson is [Sixteen boxes](port/LESSON-02-PORT.md), where the learner puts a kick on four beats.
+
 ## Source and credit
 
 The instrument is SLOOP 2.8.5 by the SLOOP project, built on Felucca. The player and tools come from TATER.
