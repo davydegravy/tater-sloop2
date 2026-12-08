@@ -37,7 +37,7 @@ static inline int tater_take_button(uint32_t bit, uint32_t was_down)
 #define TATER_SEQ_MASK 0x1fffffu
 #define TATER_HISTORY 16u
 typedef struct { uint32_t revision, ms; uint8_t id; int8_t change; } tater_event;
-static volatile uint32_t fm1_ms, tater_music_units, tater_demo_light;
+static volatile uint32_t fm1_ms, tater_music_units, tater_demo_light, tater_arrangement_ends;
 static uint32_t tater_demo_keys(void);
 static volatile tater_event tater_events[TATER_HISTORY];
 static volatile uint32_t tater_seq, tater_revision;

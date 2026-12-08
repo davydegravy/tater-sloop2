@@ -12,13 +12,16 @@ def send_course(image,exchange):
     if len(image)<32: raise ValueError('course header is incomplete')
     magic,version,fit,size,checksum,at,reserve=struct.unpack_from('<4sB11sIIII',image)
     data=image[32:]
-    if (magic,version,fit)!=(b'T2PK',1,FIT) or data[:4] not in (b'T2C1',b'T2C2',b'T2C3') or size!=len(data) or size>81408 or reserve!=1024 or at+reserve!=size or data[at:]!=b'\xff'*reserve or zlib.crc32(data)!=checksum:
+    if (magic,version,fit)!=(b'T2PK',1,FIT) or data[:4] not in (b'T2C1',b'T2C2',b'T2C3',b'T2C4') or size!=len(data) or size>81408 or reserve!=1024 or at+reserve!=size or data[at:]!=b'\xff'*reserve or zlib.crc32(data)!=checksum:
         raise ValueError('course identity, layout or checksum is invalid')
     if data[:4] != b'T2C1':
-        from tater_course2 import parse_content
+        if data[:4] == b'T2C4':
+            from tater_course4 import parse_content
+        else:
+            from tater_course2 import parse_content
         from house_one import validate_song
         from pack_lesson import validate_fit_behavior
-        _, song = parse_content(data[:at], fit_behavior=validate_fit_behavior)
+        _, song = parse_content(data[:at]) if data[:4] == b'T2C4' else parse_content(data[:at], fit_behavior=validate_fit_behavior)
         validate_song(song)
     else:
         validate_content(data[:at])

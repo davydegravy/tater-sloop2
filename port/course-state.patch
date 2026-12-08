@@ -1,0 +1,38 @@
+diff --git a/firmware/src/ui.c b/firmware/src/ui.c
+--- a/firmware/src/ui.c
++++ b/firmware/src/ui.c
+@@ -110,6 +110,7 @@ UI_SMALL static uint32_t page_first(uint32_t fam)
+ }
+
+ /* transient message in the top bar: a + b */
++static uint16_t tater_toast_epoch; /* TATER: distinguish an earlier message with identical words. */
+ UI_SMALL static void ui_say(const char *a, const char *b)
+ {
+     uint32_t n;
+@@ -117,6 +118,7 @@ UI_SMALL static void ui_say(const char *a, const char *b)
+     n = str_len(ui.msg);
+     str_cpy(ui.msg + n, b, sizeof ui.msg - n);
+     ui.msg_t = 40;
++    tater_toast_epoch++; /* TATER: a fresh native confirmation. */
+ }
+
+ UI_SMALL static void ui_message(const char *s) { ui_say(s, ""); }
+diff --git a/firmware/src/seq.c b/firmware/src/seq.c
+--- a/firmware/src/seq.c
++++ b/firmware/src/seq.c
+@@ -2469,6 +2469,7 @@ static volatile uint8_t chain_bars;                /* the bars it plays */
+ static volatile uint8_t srec;                      /* SONG REC: 0 off, 1 armed (from the next bar), 2 recording */
+ static arr_entry_t srec_e[ARR_STEPS];
+ static volatile uint8_t srec_n;                    /* entries so far (the last one still growing) */
++static volatile uint32_t tater_recorded_take; /* TATER: generation and line count of the last finished recording. */
+ static volatile uint8_t srec_done;                 /* the chain was written: n parts (0xFF: nothing played) */
+
+ static void srec_finish(void)                      /* (audio ISR, or the UI with the IRQ off) */
+@@ -2485,6 +2486,7 @@ static void srec_finish(void)                      /* (audio ISR, or the UI with
+             arrangement.entry[i] = srec_e[i];
+     }
+     srec_done = (uint8_t)(n ? n : 0xFFu);
++    tater_recorded_take = ((tater_recorded_take + 256u) & ~255u) | n; /* TATER: one atomic publication. */
+     srec = 0;
+     srec_n = 0;
+ }

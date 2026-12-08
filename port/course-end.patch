@@ -1,0 +1,10 @@
+--- a/firmware/src/seq.c
++++ b/firmware/src/seq.c
+@@ -3335,6 +3335,7 @@
+     if (song.playing && arrangement_clock.running) {
+         int scene = arr_next(&arrangement_clock, &arrangement, FS);
+         if (scene == ARR_DONE) {
++            tater_arrangement_ends++; /* TATER: a whole arrangement finished naturally. */
+             arrangement_clock.running = 1;          /* (arr_next cleared it: seq_stop brings the loop back) */
+             seq_stop();
+         }

@@ -30,6 +30,6 @@ static void tater_panel_lights(uint8_t *bright, uint8_t *dim, uint8_t *back)
     uint32_t phase = fm1_ms % 500u;
     int pulse = phase < 63u || (phase >= 125u && phase < 188u);
     tater_light_group(bright, dim, back, 0, tater_point_buttons, 0, pulse);
-    tater_light_group(bright, dim, back, 14, tater_point_keys, tater_demo_light, pulse);
+    tater_light_group(bright, dim, back, 14, tater_point_keys, tater_demo_light | (tater4_steady_keys & ~tater_point_keys), pulse);
 }
 #endif

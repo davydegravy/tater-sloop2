@@ -14,7 +14,7 @@ static int tater_scene_dial_fill(unsigned encoder)
 {
     if (tater_behavior && (tater_behavior[0] == HB_DIAL || tater_behavior[0] == HB_DIAL_NOTES)
         && tater_behavior[5] == encoder) return tater_dial_frame;
-    return 0;
+    return tater4_dial_fill(encoder);
 }
 
 static void tater_dial_frame_update(const uint8_t *b, hb_observation obs)

@@ -32,6 +32,8 @@ static void ed_b(uint32_t n) { assert(used < sizeof response); response[used++] 
 static void tater_ed21(uint32_t n) { ed_b(n); ed_b(n >> 7); ed_b(n >> 14); }
 
 #include "../tater_lights.h"
+/* This fixture exercises the legacy C2/C3 performer. */
+static int tater4_dial_fill(unsigned encoder) { (void)encoder; return 0; }
 #include "../tater_perform.h"
 
 static void demo_and_echo(void)

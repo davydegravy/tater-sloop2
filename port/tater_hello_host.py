@@ -37,7 +37,7 @@ def dial_observation(reply, revision):
 class HelloLesson:
     """The computer decides when to present each card, using the emulator or device's observations."""
 
-    def __init__(self, exchange, image, number=1, *, before_setup):
+    def __init__(self, exchange, image, number=1, *, before_setup, experienced=False):
         from pack_lesson import validate_fit_behavior
         from tater_course2 import parse_course
         from tater_sequence import Behavior
@@ -46,12 +46,19 @@ class HelloLesson:
         self.number = number
         self.step = 0
         self.claimed = False
-        lessons, _song = parse_course(image, fit_behavior=validate_fit_behavior)
+        self.full_course = image[32:36] == b"T2C4"
+        self.experienced = experienced
+        if self.full_course:
+            from tater_course4 import parse_course as parse_full_course
+            lessons, _song = parse_full_course(image)
+        else:
+            lessons, _song = parse_course(image, fit_behavior=validate_fit_behavior)
         if image[5:16] != FIT.encode("ascii").ljust(11, b"\0"):
             raise ValueError("the course was packed for a different fit")
         if not 1 <= number <= len(lessons):
             raise ValueError(f"course has no lesson {number}")
-        self.behaviors = [Behavior(behavior) for behavior, _scene in lessons[number-1]]
+        self.behaviors = lessons[number-1] if self.full_course else [
+            Behavior(behavior) for behavior, _scene in lessons[number-1]]
         if self.request(b"\x00") != b"\x01" + FIT.encode() + b"\0":
             raise ValueError("the connected instrument has a different fit")
         mounted = self.request(bytes([RESOURCE_INFO]))
@@ -83,6 +90,9 @@ class HelloLesson:
         mode, _, _, _, revision, cursor = self.read_state()
         if mode != 2 or revision != self.revision:
             raise RuntimeError("the instrument left the current computer prompt")
+        if self.full_course and self.experienced:
+            while next_step <= len(self.behaviors) and self.behaviors[next_step-1].flags & 1:
+                next_step += 1
         if next_step > len(self.behaviors):
             self.request(present(revision, self.number, 0))
             self.step = 0
@@ -93,11 +103,23 @@ class HelloLesson:
             raise RuntimeError("the instrument did not enter the requested lesson step")
         # Read the first new edge even if it arrived during the PRESENT/STATE exchange.
         self.step, self.revision, self.cursor = next_step, new_revision, cursor
-        self.behaviors[self.step-1].reset_input()
+        if not self.full_course:
+            self.behaviors[self.step-1].reset_input()
 
     def poll(self):
         if not self.step:
             return True
+        if self.full_course:
+            packet = bytes((16,)) + u21(self.revision)
+            data = self.request(packet)
+            if len(data) != 9 or from_u21(data[:3]) != self.revision:
+                raise RuntimeError("The FM-1 left this lesson step")
+            listening, phase, destination = data[3:6]
+            if listening and phase == 9:
+                if not 1 <= destination <= len(self.behaviors)+1:
+                    raise ValueError("Invalid next lesson step")
+                self.present_step(destination)
+            return self.step == 0
         behavior = self.behaviors[self.step-1]
         self.cursor, entries = timed_events(self.exchange(bytes([TIMED_EVENTS]) + u21(self.cursor)))
         if entries is None:
@@ -140,11 +162,11 @@ class HelloLesson:
                 pass
 
 
-def begin_hello(guide_exchange, editor_exchange, image, backup_dir, number=1, *, on_backup=None):
+def begin_hello(guide_exchange, editor_exchange, image, backup_dir, number=1, *, on_backup=None, experienced=False):
     def before_setup():
         saved = save_before_lesson(editor_exchange, backup_dir)
         if on_backup:
             on_backup(saved)
         return saved
 
-    return HelloLesson(guide_exchange, image, number, before_setup=before_setup)
+    return HelloLesson(guide_exchange, image, number, before_setup=before_setup, experienced=experienced)

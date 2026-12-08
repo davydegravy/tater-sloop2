@@ -59,7 +59,7 @@ static void tater_scene_draw(const uint8_t *p, unsigned size)
 {
     const uint8_t *end = p + size;
     if (!size) return;
-    p += 1 + (*p == TC_TOP_STRIP); /* Canvas is clipped to the overlay bounds. */
+    p += tc_scene_header_size(p); /* Canvas is clipped to the overlay bounds. */
     while (p != end) {
         unsigned tag = *p++, x = *p++, y = *p++;
         if (tag < TC_RECT) {

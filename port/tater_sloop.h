@@ -76,7 +76,18 @@ UI_SMALL static void tater_before_draw(void)
     uint32_t answer = tater_answer;
     tater_cover_page = tater_visible; /* While ui_draw runs, the full card covers all page writes. */
 #ifdef TATER_COURSE_H
+    if (tater_view==TATER_LESSON_SELECT) tater4_select_turns();
     if (tater_view==TATER_STEP) {
+        if (tater4.step) {
+            uint32_t both=(1u<<panel.btn[B_OCTDN])|(1u<<panel.btn[B_OCTUP]);
+            if (((fm1_in.buttons|tater_owned)&both)==both) {
+                if (!tater4.oct_since) tater4.oct_since=fm1_ms;
+                else if (fm1_ms-tater4.oct_since>=1500) {
+                    if (song.playing) transport_req=2;
+                    tater4_select(tater_lesson_no); return;
+                }
+            } else tater4.oct_since=0;
+        }
         tater_tick_lesson();
         tater_cover_page=tater_visible;
         return;
@@ -106,6 +117,17 @@ UI_SMALL static void tater_before_draw(void)
 #ifdef TATER_COURSE_H
 static void tater_draw_lesson(void)
 {
+    if (tater_view==TATER_LESSON_SELECT) {
+        const uint8_t *lesson=tc2_lesson(tater_data,tater_lesson_no);
+        char label[16]="Lesson ";
+        fmt_int(label+7,tater_lesson_no);
+        tater_center_line(18,0,label);
+        tater_center_line(52,0,(const char *)lesson+2);
+        tater_center_line(97,0,"SELECT: choose lesson");
+        tater_center_line(130,0,tater4_experienced?"KNOB1: experienced":"KNOB1: beginner");
+        tater_choice(0,"Just play"); tater_choice(1,"Begin");
+        return;
+    }
     if (tater_view==TATER_DONE) {
         tater_center_line(55,1,"Lesson");
         tater_center_line(98,1,"complete");
@@ -113,7 +135,22 @@ static void tater_draw_lesson(void)
         tater_choice(1,tater_mode==1 && tater_lesson_no<tater_data[6]?"Next lesson":"Continue");
         return;
     }
-    if (tater_behavior) {
+    if (tater4.step && tater4.notice) {
+        switch (tater4.notice) {
+        case C4_WRONG_LANE:
+            tater_center_line(8,0,"Another drum is picked.");
+            tater_center_line(31,0,"Tap the blinking key."); break;
+        case C4_STUCK:
+            tater_center_line(67,0,"Need a hand?");
+            tater_center_line(101,0,"I can do this step for you.");
+            tater_choice(0,"Keep trying"); tater_choice(1,"Show me"); break;
+        case C4_NOT_YET: tater_center_line(96,1,"Not yet."); break;
+        case C4_YES: tater_center_line(96,1,"Yes."); break;
+        case C4_NO: tater_center_line(96,0,"Not quite."); break;
+        }
+        return;
+    }
+    if (tater_behavior || tater4.step) {
         if (tater_scene) tater_scene_draw(tater_scene,tater_scene_size);
         else tater_center_line(90,0,"Preparing lesson");
         return;
@@ -152,10 +189,10 @@ UI_SMALL static void tater_after_draw(void)
         if (top<tater_overlay_top) top=tater_overlay_top;
         if (end>tater_overlay_end) end=tater_overlay_end;
         if (end<=top) continue;
-        cv_begin(240,end-top,TATER_PAPER);
+        cv_begin(tater_overlay_width,end-top,TATER_PAPER);
         cv_oy=-(int)top;
 #ifdef TATER_COURSE_H
-        if (tater_view==TATER_STEP || tater_view==TATER_DONE) tater_draw_lesson();
+        if (tater_view==TATER_STEP || tater_view==TATER_DONE || tater_view==TATER_LESSON_SELECT) tater_draw_lesson();
         else if (tater_view==TATER_SETUP_ERROR) {
             tater_center_line(75,0,"Could not load the song");
             tater_choice(0,"Just play");
@@ -178,7 +215,8 @@ UI_SMALL static void tater_after_draw(void)
                 tater_arm_after_paint=1;
                 return;
             }
-            if (tater_behavior) tater_perform_begin(tater_behavior);
+            if (tater4.step) tater4_begin();
+            else if (tater_behavior) tater_perform_begin(tater_behavior);
             tater_listening=1;
         }
         else
@@ -188,6 +226,9 @@ UI_SMALL static void tater_after_draw(void)
             /* OCT- can always dismiss the title, including while only Start is lit. */
             if (tater_view == TATER_WELCOME) answers |= 1u << panel.btn[B_OCTDN];
             tater_armed = answers;
+#ifdef TATER_COURSE_H
+            if (tater_view==TATER_LESSON_SELECT) tater_listening=1;
+#endif
         }
     }
 }

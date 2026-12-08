@@ -1,0 +1,59 @@
+# Lesson 29: Keep it and share it
+
+- **Part:** 4, make a song
+- **The idea:** a finished song deserves to be kept.
+- **The learner does:** saves the working loop into A, clears its drums, recalls A, and hears the drums return.
+- **Got it when:** they save before trying something risky, without being told.
+- **Song:** HOUSE ONE, section C, all four bars.
+- **Style in the end:** HOUSE ONE, then the learner’s own music
+
+## Steps
+
+1. **Setup:** song HOUSE ONE section C; track drums; page TRACKS
+2. **Card:** A section holds a loop: / all four tracks together. // Save this loop in A. / Then try changing it.
+   - **OCT+:** Go
+3. **Card:** Hold [SAVE] to see / four sections. // [1] to [4]: load A to D. / [5] to [8]: save A to D.
+   - **OCT+:** Next
+4. **Strip:** Hold [SAVE]. / Find save A on key [5].
+   - **Do:** hold SAVE
+   - **Until:** page is SAVE layer
+5. **Strip:** Hold [SAVE]. Tap [5]. / If it says AGAIN: A, / tap [5] again.
+   - **Do:** hold SAVE, tap box 5 5
+   - **Until:** says only SAVED A
+   - **Hint:** Keep holding [SAVE]. / Tap [5] again within / three seconds.
+6. **Strip:** Press [PLAY].
+   - **Do:** press PLAY
+   - **Until:** playing
+7. **Card:** Listen for the drums. / Now clear them from / the loop you are hearing. / Section A keeps a copy.
+   - **OCT+:** Next
+8. **Strip:** Hold [REC] for 2 seconds.
+   - **Do:** hold REC, wait 2.5
+   - **Until:** drums is empty
+   - **Hint:** Keep holding until / TRACK 4 CLEARED appears.
+9. **Strip:** No drums. / Listen to the gap.
+   - **Wait:** 2 bars
+10. **Strip:** Press [PLAY] to stop.
+   - **Do:** press PLAY
+   - **Until:** stopped
+11. **Strip:** Hold [SAVE]. Tap [1] / to load section A.
+   - **Do:** hold SAVE, tap box 1
+   - **Until:** says only LOADED A and drums has 4 notes or more
+   - **Hint:** Keep [SAVE] held. / Tap the first white key.
+12. **Strip:** Press [PLAY]. / Hear the drums return.
+   - **Do:** press PLAY
+   - **Until:** playing
+13. **Strip:** Your saved drums.
+   - **Wait:** 2 bars
+14. **Strip:** Press [PLAY] to stop.
+   - **Do:** press PLAY
+   - **Until:** stopped
+15. **Card:** For the whole song, / open SLOOP's editor. / In Song & sections, / choose Export this song.
+   - **OCT+:** Next
+16. **Card:** The song file keeps / the loop, A to D, and / their playing order. // To share the sound, / record the FM-1 over USB.
+   - **OCT+:** Next
+17. **Card:** _Keep your music / Hold [SAVE]. / Tap [5] to save A. / Tap [1] to load A. // Whole song with all parts: / Export this song.
+   - **OCT+:** Done
+
+## Notes for the tutor
+
+The stopped working loop begins as HOUSE ONE section C. Saving deliberately replaces section A in the lesson song. Hold SAVE and tap white key 5 twice within three seconds when A is occupied. The stock message SAVED A confirms the copy. After clearing the playing drum track, stop before recalling A with white key 1. The restored drum notes and the next listening step demonstrate recovery. SLOOP’s Song & sections editor exports the working loop, stored A–D and their order together in a .sloopsong file. USB audio recording is a separate way to share the performance.
