@@ -16,5 +16,7 @@ static void tater_panel_lights(uint8_t *bright, uint8_t *dim, uint8_t *back)
     for (unsigned id = 0; id < NB; id++)
         if (tater_point_buttons & (1u << id))
             led_put(bright, id, 1);
+    for (unsigned key=0;key<27;key++)
+        if (tater_point_keys & (1u<<key)) led_put(bright, 14+key, 1);
 }
 #endif

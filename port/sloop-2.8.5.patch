@@ -1,5 +1,5 @@
 diff --git a/firmware/hal/fm1_input.h b/firmware/hal/fm1_input.h
-index 24ac28a..07d3355 100644
+index 24ac28a..95b23ac 100644
 --- a/firmware/hal/fm1_input.h
 +++ b/firmware/hal/fm1_input.h
 @@ -185,11 +185,13 @@ static void fm1_input_init(void)
@@ -13,7 +13,7 @@ index 24ac28a..07d3355 100644
      volatile uint8_t *c = &fm1_in.cnt[id];
      uint32_t note = id >= 14u, bit = note ? 1u << (id - 14u) : 1u << id;
 -    uint32_t on = ((note ? fm1_in.notes : fm1_in.buttons) & bit) != 0u;
-+    uint32_t on = ((note ? fm1_in.notes : tater_source_buttons(fm1_in.buttons)) /* TATER */ & bit) != 0u;
++    uint32_t on = ((note ? (fm1_in.notes | tater_owned_keys) : tater_source_buttons(fm1_in.buttons)) /* TATER */ & bit) != 0u;
      if (!note && (fm1_remote_btn & bit))
          closed = 1;                                /* (2.7) held over MIDI */
      if (closed == on) {                            /* agrees with the state: start over */
@@ -21,10 +21,19 @@ index 24ac28a..07d3355 100644
      if (++*c < (on ? FM1_DEB_RELEASE : FM1_DEB_PRESS))
          return;
      *c = 0;
-+    if (!note && tater_take_button(bit, on)) return; /* TATER: keep both edges */
++    if (tater_input_edge(id, bit, on)) return; /* TATER: keep both edges */
      if (note) {
          if (!on)
              fm1_in.notes_pressed |= bit;
+@@ -280,7 +283,7 @@ static void fm1__frame(void)
+         if (cur == fm1_in.enc_rest[e]) {           /* back on the detent: whole cycles, a lost transition */
+             int32_t n = *sub < 0 ? -*sub : *sub;   /* or two forgiven (one click = 4 transitions) */
+             n = n >= 2 ? (n + 2) / 4 : 0;
+-            fm1_in.enc_steps[e] = (int16_t)(fm1_in.enc_steps[e] + (*sub < 0 ? -n : n));
++            fm1_in.enc_steps[e] = (int16_t)(fm1_in.enc_steps[e] + tater_input_turn(e, *sub < 0 ? -n : n) /* TATER: signed detent */);
+             *sub = 0;
+         }
+     }
 diff --git a/firmware/src/editor.c b/firmware/src/editor.c
 index 8c70a41..f802350 100644
 --- a/firmware/src/editor.c

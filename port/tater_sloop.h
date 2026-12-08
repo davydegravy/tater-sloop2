@@ -7,8 +7,16 @@
 static enum tater_start_view tater_view;
 static uint8_t tater_arm_after_paint;
 
+#ifdef TATER_COURSE_H
+#include "tater_font.h"
+#include "tater_lesson.h"
+#endif
+
 UI_SMALL static void tater_center_line(int y, int large, const char *text)
 {
+#ifdef TATER_COURSE_H
+    if (tater_data) { tater_font_line(120,y,large,text,str_len(text)); return; }
+#endif
     const felucca_font_t *font = large ? &FONT_L : &FONT_S;
     if (y + cv_oy < (int)cv_h && y + cv_oy + font->h > 0)
         cv_text((240 - text_w(font, text)) / 2, y, font, text, TATER_INK);
@@ -21,30 +29,46 @@ UI_SMALL static void tater_choice(int right, const char *control, const char *la
         return;
     cv_rect(x, 184, 108, 48, TATER_INK);
     cv_rect(x + 2, 186, 104, 44, TATER_PAPER);
+#ifdef TATER_COURSE_H
+    if (tater_data) {
+        tater_font_line(x+54,191,0,control,str_len(control));
+        tater_font_line(x+54,212,0,label,str_len(label));
+        return;
+    }
+#endif
     cv_text(x + (108 - text_w(&FONT_S, control)) / 2, 189, &FONT_S, control, TATER_INK);
     cv_text(x + (108 - text_w(&FONT_S, label)) / 2, 209, &FONT_S, label, TATER_INK);
 }
 
 UI_SMALL static void tater_open(void)
 {
-    uint32_t mask = (1u << panel.btn[B_OCTDN]) | (1u << panel.btn[B_OCTUP]);
 #ifdef TATER_COURSE_H
+    tater_map_panel();
     tater_find_course();
-#endif
+    tater_install_view(TATER_WELCOME,0);
+#else
+    uint32_t mask = (1u << panel.btn[B_OCTDN]) | (1u << panel.btn[B_OCTUP]);
     tater_capture = mask;
     tater_point_buttons = mask;
     tater_view = TATER_WELCOME;
     tater_visible = tater_arm_after_paint = 1;
     tater_dirty_bands = 3;
+#endif
 }
 
 UI_SMALL static void tater_before_draw(void)
 {
     uint32_t answer = tater_answer;
     tater_cover_page = tater_visible; /* While ui_draw runs, the full card covers all page writes. */
+#ifdef TATER_COURSE_H
+    if (tater_view==TATER_STEP) { tater_tick_lesson(); return; }
+#endif
     if (!answer)
         return;
     tater_answer = 0; /* The interrupt disarmed the prompt when it posted this choice. */
+#ifdef TATER_COURSE_H
+    tater_view_answer(answer);
+#else
     if (answer & (1u << panel.btn[B_OCTDN])) {
         tater_capture = 0; /* A held button stays in tater_owned until released. */
         tater_cover_page = tater_visible = 0;
@@ -57,7 +81,38 @@ UI_SMALL static void tater_before_draw(void)
         tater_arm_after_paint = 1;
         tater_dirty_bands = 3;
     }
+#endif
 }
+
+#ifdef TATER_COURSE_H
+static void tater_draw_lesson(void)
+{
+    if (tater_view==TATER_DONE) {
+        tater_center_line(64,1,"Lesson complete");
+        tater_choice(0,"[OCT-]","Just play");
+        tater_choice(1,"[OCT+]",tater_mode==1 && tater_lesson_no<tater_data[6]?"Next lesson":"Continue");
+        return;
+    }
+    const uint8_t *rec=tater_prompt;
+    char heading[16]="Step ";
+    fmt_int(heading+5,tater_step_no);
+    tater_center_line(28,1,heading);
+    const char *s=(const char *)rec+3+3*rec[2];
+    for (int y=86;*s;y+=26) {
+        unsigned len=0;
+        while (s[len] && s[len]!='\n') len++;
+        if (tater_data) tater_font_line(120,y,0,s,len);
+        else {
+            char line[32];
+            unsigned n=len<sizeof(line)-1?len:sizeof(line)-1;
+            memcpy(line,s,n); line[n]=0;
+            tater_center_line(y,0,line);
+        }
+        s+=len;
+        if (*s) s++;
+    }
+}
+#endif
 
 UI_SMALL static void tater_after_draw(void)
 {
@@ -73,6 +128,10 @@ UI_SMALL static void tater_after_draw(void)
             continue;
         cv_begin(240, 120, TATER_PAPER);
         cv_oy = -120 * band;
+#ifdef TATER_COURSE_H
+        if (tater_view==TATER_STEP || tater_view==TATER_DONE) tater_draw_lesson();
+        else
+#endif
         tater_start_card(tater_view, "Built on SLOOP 2.8.5", warning);
         cv_oy = 0;
         cv_blit(0, 120 * band);
@@ -81,19 +140,10 @@ UI_SMALL static void tater_after_draw(void)
     if (tater_arm_after_paint) {
         lcd_sync();
         tater_arm_after_paint = 0;
+#ifdef TATER_COURSE_H
+        if (tater_view==TATER_STEP) tater_listening=1;
+        else
+#endif
         tater_armed = tater_point_buttons;
     }
 }
-
-#ifdef TATER_COURSE_H
-static void tater_detached(void) { if (tater_visible) tater_dirty_bands=3; }
-static void tater_mounted(void) { if (tater_visible) tater_dirty_bands=3; }
-static void tater_guide(unsigned op,const uint8_t *a,unsigned n)
-{
-    (void)a;
-    if (op==1 && !n) {
-        ed_b(0); ed_b(0); ed_b(0); ed_b(0); ed_b(tater_view);
-        for (unsigned i=0;i<6;i++) ed_b(0);
-    } else ed_b(1);
-}
-#endif

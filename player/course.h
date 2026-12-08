@@ -32,7 +32,7 @@ static int tc_font_ok(const uint8_t *p, unsigned len, unsigned bpp)
     unsigned bits_len=len-6u-8u*p[0];
     for (unsigned i=0;i<p[0];i++) {
         const uint8_t *g=p+6+8*i;
-        if (tc_u16(g+6)+(g[0]*g[1]*bpp+7u)/8u > bits_len) return 0;
+        if (tc_u16(g+6)+(g[0]*g[1]*bpp+7u)/8u + 1u > bits_len) return 0;
     }
     return 1;
 }

@@ -30,7 +30,7 @@ static unsigned tater_slot_kind(unsigned slot)
     const uint8_t *p=smp_user_xip(slot);
     if (tater_mount==(int)slot) return 1;
     if (!memcmp(p+256,tater_intent,sizeof tater_intent) &&
-        (tater_blank(p,32) || tater_header_ok(p))) return 2;
+        tc_u32(p)!=SMP_USER_MAGIC) return 2; /* Includes a torn final header. */
     return tater_blank(p,SMP_USER_SIZE)?0:3;
 }
 static int tater_valid_image(const uint8_t *h,const uint8_t *p,int installing)
