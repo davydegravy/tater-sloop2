@@ -37,5 +37,36 @@ All 182 reference audio renders matched. One host test program failed to link be
 defines `FL_JEDEC_OK`. In fm1-emu 0.4.0 the downloaded build produced byte-identical screenshots to the release
 at both 2,000 ms (TRACKS, stopped) and 3,150 ms (playing, beat 1.2).
 
-The next run will set the release date when compiling this stock baseline and supply SLOOP's own flash-chip
-header to the host compiler. The strict package comparison and full host suite still need to pass on GitHub.
+### Second GitHub build
+
+Commit `b855a2a` set the stock build date and supplied SLOOP's flash-chip header to the host compiler. GitHub
+rebuilt the 610,076-byte package and matched it byte for byte to the published 2.8.5 release. The downloaded
+artifact also matched the local release copy. The previously unlinked test program ran and all 182 reference
+audio renders matched again.
+[Build, comparison and host-test logs](https://github.com/davydegravy/tater-sloop2/actions/runs/47945359469)
+
+The final downloaded artifact was replayed in fm1-emu 0.4.0 from fresh state. Both captured screens matched
+the release byte for byte. TRACKS was stopped at 2,000 ms. A press of [PLAY] at 2,200 ms started the transport
+and the screen showed beat 1.2 at 3,150 ms.
+
+The host suite still returned a failure. Its target-cost check counts weighted instructions in the compiled
+audio loops and allows 10% above each recorded budget. The same four routines exceeded their budgets by the
+same amounts on both runs. The last change to the budget file in the tagged history was for SLOOP 2.4.
+
+| Routine | Recorded budget | Stock 2.8.5 cost | Above budget |
+| --- | ---: | ---: | ---: |
+| Sample playback (`sample_render`) | 126 | 593 | 371% |
+| Grain playback (`grain_render`) | 1,734 | 2,387 | 38% |
+| Drum mixing (`drums_mix`) | 6,153 | 6,811 | 11% |
+| Audio interrupt (`fm1_alnk0_irq`) | 174 | 268 | 54% |
+
+Keep these stock measurements alongside the upstream thresholds when checking what TATER adds. The browser
+offline test reported its expected skip because Playwright was absent.
+[Upstream budget file](https://github.com/isod89/sloop-fm1/blob/v2.8.5/tests/target_budget.txt)
+
+### Opening design for Stage 4, 2026-12-07
+
+Host checks exercised short taps and releases, simulated LCD writes over a card and saved progress in a
+30-lesson reference pack. The results determined where SLOOP must keep track of a held key, when it must
+repaint a card and which bytes to check when reopening a course. The first fitted emulator build will test
+the startup card and its **Just play** exit. [Design, results and commands](STAGE-4-DESIGN.md)

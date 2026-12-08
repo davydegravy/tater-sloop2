@@ -15,7 +15,7 @@ to set a lesson up, 9 for input. The patch in `reference/` shows every place.
 
 | Hook | What it does | Where it goes in a firmware |
 |---|---|---|
-| **Draw** | The player draws a card, a strip or a reply over the page the firmware just drew | After the firmware has drawn its page into its buffer, before the buffer goes to the display |
+| **Draw** | The player draws a card, a strip or a reply over the live page | With a framebuffer, composite before sending it. With a display that accepts rectangles, let the fit draw the overlay after stock drawing and restore the page when the overlay closes. |
 | **Redraw, please** | The player asks for the screen to be drawn again (a new step, a frame that filled) | The firmware's own "this page changed" flag |
 | **Text** | Draw a line of words in the lessons' font at a place, in a color; say how wide a line would be | The firmware's own drawing code, with the lessons' font read from the pack |
 | **A press** | The firmware tells the player of each button down and up, each key down and up, each knob click and its direction, **before acting on it.** The player answers "mine" or "yours": a button a lesson takes for itself (an answer on `[OCT+]`, a silent key) is not acted on | Where the firmware first learns of each |
@@ -31,6 +31,59 @@ to set a lesson up, 9 for input. The patch in `reference/` shows every place.
 | **The start** | The first card after power-up: "Ready for a lesson?", with `[OCT-]` to just play and `[OCT+]` to start | In place of, or after, the firmware's start screen |
 
 With these alone a lesson can do everything of level 1 (`docs/DESIGN.md`). A step is done when its move was seen.
+
+## Stage 4 design for the first implementation
+
+The shared player owns the current lesson, step and phase, the expected gesture, hint timing, card layout,
+frame fill and requested lights. The fit translates printed controls to its panel IDs, paints the card, routes
+sound and provides storage, time and editor transport. The fit also decodes its song data and implements the
+setups and checks that name its instrument. Use ordinary C calls bound at build time. Start with the calls
+needed by the five-step test. The names and signatures of the remaining hooks can follow their first callers.
+
+### Who receives a press
+
+The player publishes the controls it wants to capture. A step can also *observe* a move that the instrument
+must receive, such as PLAY starting the music. The fit decides where to deliver each debounced down before any
+instrument consumer acts. It remembers that decision until the matching up. Changing a card, ending a course
+or handing control to the computer changes the policy for future presses. An already sounding note still gets its
+release. A lesson-owned press stays hidden from the instrument through its release.
+
+| At the interface | Data and behavior |
+| --- | --- |
+| Publish a view | In one foreground operation install a card revision and its capture policy. Mark the input prompt ready when the new card is visible. Keep observing and releasing already-held controls during the transition. |
+| Observe learner input | The input producer records the printed control, edge or signed turn, observation time and input revision. It preserves the order of taps and reversals between ticks. The player checks the revision again after every event that could advance a step. A previous card’s tap can finish releasing without answering the next card. |
+| Read held controls | Expose current learner-held levels for frames and sustained holds. Count a new press only when its edge is seen. In a multi-action step, completing a hold-and-turn requires the named control to remain held during the turn. |
+| Demonstrate a move | Keep demonstration-held controls separate from learner-held controls. Feed the instrument the union of its forwarded sources and deliver an edge only when that union changes. A robot acting as the learner uses the learner path. “Show me” and phrase playback cannot answer their own prompt. A demonstration note keeps its destination track until release. |
+| Handle an event gap | A bounded event history reports overrun explicitly. Preserve the instrument’s delivery and release ownership, discard incomplete gesture evidence, take a fresh held snapshot, and re-arm the current prompt after the relevant controls are released. A gap cannot complete a step. |
+| Advance the lesson | Only the foreground player interprets inputs, runs a setup, changes the display, or advances timeouts. A producer in an interrupt may classify, forward and record a transition using already-published masks. Keep this work bounded and independent of card rendering. |
+
+Use separate counters for **input revision** (which prompt may accept an action) and **paint changes** (a
+frame filled, a light blinked). Redrawing a held frame must not lose that press. Use elapsed time from the
+recorded edges when a hold is timed. Releases required by the instrument must be delivered even when the event
+history has overrun or the course has been removed.
+
+### Who leads the lesson
+
+Both modes present the same cards, use the same printed-control IDs and observe the same learner input.
+With a computer leading, its lesson interpreter sends the next view and can read its own event history.
+With the FM-1 leading, the shared player reads the mounted pack. A read-only state request returns the mode,
+lesson number, step, phase and input revision. It cannot claim control, advance a step, or consume the local
+player’s events. Encode the fit identity and protocol version in a read-only discovery reply. Only a matching
+fit accepts presentation or transfer commands.
+
+### What the player borrows
+
+The fit lends the player bounded, read-only spans for the course, font and picture. Validate fit identity,
+format, lengths and referenced data before making the pack visible. The player releases all borrowed views
+and ends its demonstrations before the slot can be erased. A pending progress write belongs to a particular
+mounted pack. Cancel it on removal. Apply the same lifetime rule to cached glyph or picture pointers in the
+renderer. A successful install makes the new course visible only after its final validated header is written.
+
+The full-image checksum verifies the transfer while the progress reserve is blank. The reserve changes during
+normal use. For a format that retains that checksum, check immutable content at startup by treating the declared
+progress span as erased when recomputing it, after checking the bounds against the validated layout. Read
+progress records separately and fall back to the last valid record. Resending a course starts with a fresh
+progress area. [Reference pack layout](../reference/teachie-beachie-sloop3/tools/mkcourse.py)
 
 ## Level 2: the page and the dials
 
