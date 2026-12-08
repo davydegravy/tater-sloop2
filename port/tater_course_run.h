@@ -8,7 +8,7 @@
 
 enum tc4_phase { C4_SETUP, C4_PLAY, C4_ECHO, C4_DO, C4_CHOICE, C4_WAIT,
                  C4_EFFECT, C4_MESSAGE, C4_HELP, C4_READY, C4_PUNCH_DEMO };
-enum tc4_notice { C4_NORMAL, C4_WRONG_LANE, C4_NOT_YET, C4_STUCK, C4_YES, C4_NO };
+enum tc4_notice { C4_NORMAL, C4_WRONG_LANE, C4_NOT_YET, C4_STUCK, C4_YES, C4_NO, C4_MOVE_ON };
 
 static struct {
     const uint8_t *step, *actions, *effect, *end, *setup, *setup_end;
@@ -283,39 +283,54 @@ static void tater4_answer(unsigned side)
     tater4.effect=p;
     tater4_phase(C4_EFFECT);
 }
-/* SHOW ME applies the same directly supported repairs as Teachie Beachie.
- * For exploratory moves it offers an explicit, learner-chosen way forward. */
-static void tater4_fix(void)
+/* Classify every clause before offering Show me. A mixed step gets Move on
+ * without partially editing the learner's loop. */
+static int tater4_fix(int apply)
 {
     unsigned n;
     const uint8_t *p=tater4_field(CT_UNTIL,&n);
-    while (p && n) {
+    const uint8_t *first=p;
+    if (!p || !n) return 0;
+    while (n) {
         const uint8_t *c=p+1;
         uint8_t op[7]={0};
         switch(c[0]) {
         case CC_HAS: {
             unsigned lack=tc_u16(c+3)&~tc4_note_mask(c[1],c[2]);
             op[0]=CS_ADD; op[1]=c[1];
-            op[2]=c[2]==255?(uint8_t)last_note:c[2]; op[3]=100;
+            op[2]=c[2]==255?(c[1]==TRK_DRUM?drum_lane:(uint8_t)last_note):c[2]; op[3]=100;
             op[5]=(uint8_t)lack; op[6]=(uint8_t)(lack>>8); break;
         }
         case CC_PLAYING: op[0]=CS_PLAY; break;
         case CC_STOPPED: op[0]=CS_STOP; break;
         case CC_TRACKIS: op[0]=CS_TRACK; op[1]=c[1]; break;
-        case CC_PAGEIS: op[0]=CS_PAGE; op[1]=c[1]; break;
+        case CC_PAGEIS: {
+            int idx=tc4_page_index(c[1]);
+            if (idx<0 || !page_shown(&PAGES[idx]) ||
+                (PAGES[idx].scope==SC_DRUM && song.sel!=TRK_DRUM)) return 0;
+            op[0]=CS_PAGE; op[1]=c[1]; break;
+        }
         case CC_NOMUTE: op[0]=CS_UNMUTE; break;
-        case CC_NOSOLO: op[0]=CS_SOLO; break;
+        case CC_NOSOLO: if (apply) song.solo=0; break;
         case CC_PICKED: op[0]=CS_PICK; op[1]=c[1]; break;
         case CC_PUNCH_FX:
+            if (p!=first || n!=*p+1u) return 0;
+            if (!apply) return 1;
             tater4.effect=c+1;
             tater4_phase(C4_PUNCH_DEMO);
             tater4_primary();
-            return;
+            return 1;
+        default: return 0;
         }
-        if (op[0]) tc4_setup_op(op);
+        if (apply && op[0]) tc4_setup_op(op);
         unsigned k=*p+1u; p+=k; n-=k;
     }
-    tater4_wait();
+    if (apply) {
+        tater4_phase(C4_DO);
+        tater4_primary();
+        tater4.hint_at=fm1_ms+25000;
+    }
+    return 1;
 }
 static void tater4_event(unsigned id,int edge,unsigned ms)
 {
@@ -339,7 +354,9 @@ static void tater4_event(unsigned id,int edge,unsigned ms)
         else if (tater4.answer_down & (1u<<id)) {
             tater4.answer_down=0;
             if (tater4.phase==C4_CHOICE) tater4_answer(id);
-            else if (id) tater4_fix();
+            else if (id && tater4.notice==C4_MOVE_ON) { tater4_primary(); tater4_wait(); }
+            else if (id && tater4_fix(0)) tater4_fix(1);
+            else if (id) tater4_show(0,0,C4_MOVE_ON);
             else { tater4.hint=0; tater4.hint_at=ms+25000; tater4_primary(); tater4_phase(C4_DO); }
         }
     } else if (tater4.phase==C4_DO && tater4.action<tater4.n_actions) {
@@ -442,7 +459,7 @@ static void tater4_tick(void)
                 tater4_show(p,n,C4_NORMAL); tater4.hint++;
                 tater4.hint_at=fm1_ms+25000;
             } else if (fm1_ms-tater4.hint_at>=20000) {
-                tater4_phase(C4_HELP); tater4_show(0,0,C4_STUCK);
+                tater4_phase(C4_HELP); tater4_show(0,0,tater4_fix(0)?C4_STUCK:C4_MOVE_ON);
             }
         }
         break;

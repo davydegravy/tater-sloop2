@@ -140,10 +140,10 @@ static void tater_draw_lesson(void)
         case C4_WRONG_LANE:
             tater_center_line(8,0,"Another drum is picked.");
             tater_center_line(31,0,"Tap the blinking key."); break;
-        case C4_STUCK:
+        case C4_STUCK: case C4_MOVE_ON:
             tater_center_line(67,0,"Need a hand?");
-            tater_center_line(101,0,"I can do this step for you.");
-            tater_choice(0,"Keep trying"); tater_choice(1,"Show me"); break;
+            tater_center_line(101,0,tater4.notice==C4_MOVE_ON?"Continue to the next step?":"I can do this step for you.");
+            tater_choice(0,"Keep trying"); tater_choice(1,tater4.notice==C4_MOVE_ON?"Move on":"Show me"); break;
         case C4_NOT_YET: tater_center_line(96,1,"Not yet."); break;
         case C4_YES: tater_center_line(96,1,"Yes."); break;
         case C4_NO: tater_center_line(96,0,"Not quite."); break;
