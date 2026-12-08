@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 
 # This module is copied beside tools/lz4blk.py in the prepared SLOOP tree.
-import lz4blk
+from stock_lz4 import compress
 
 
 def compact_header(source, destination, array):
@@ -28,9 +28,7 @@ def compact_header(source, destination, array):
     if not raw or len(raw) != expected:
         raise ValueError(f"{array}: expected {expected} stock bytes, found {len(raw)}")
 
-    packed = lz4blk.compress(raw)
-    if lz4blk.decompress(packed) != raw:
-        raise ValueError(f"{array}: LZ4 round trip failed")
+    packed = compress(raw)
     rows = ["    " + ", ".join(f"0x{x:02x}" for x in packed[i:i + 16]) + ","
             for i in range(0, len(packed), 16)]
     replacement = "\n".join((

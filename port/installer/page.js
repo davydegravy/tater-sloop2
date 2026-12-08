@@ -1,0 +1,84 @@
+// SPDX-License-Identifier: GPL-3.0-only
+import {courseHeader, exchange, sendLessons} from "./course.js";
+import {readLoader, checkLoader, writeLoader} from "./boot.js";
+
+export function attachTater(api, spec) {
+  const el = id => document.getElementById(id);
+  const boot = el("tater-boot"), send = el("tater-send"), status = el("tater-status"), bar = el("tater-bar");
+  const message = value => { status.textContent = value; };
+  const progress = percent => { bar.value = percent; };
+  async function fetchChecked(url, hash) {
+    const r = await fetch(url, {cache: "no-cache"});
+    if (!r.ok) throw new Error(`File download failed (${r.status}). Reload this page.`);
+    const bytes = new Uint8Array(await r.arrayBuffer());
+    if (await api.sha256hex(bytes) !== hash) throw new Error("File fingerprint mismatch. Reload this page.");
+    return bytes;
+  }
+  async function find(access, probe) {
+    const outputs = [...access.outputs.values()].filter(p => p.state !== "disconnected");
+    for (const input of access.inputs.values()) {
+      if (input.state === "disconnected" || !/fm[- ]?1|felucca|sloop|mboot|m-boot|update|ota|usb.?midi|sinco/i.test(input.name)) continue;
+      const named = outputs.filter(p => p.name === input.name || (p.name && input.name &&
+        (p.name.includes(input.name) || input.name.includes(p.name))));
+      for (const output of named.length ? named : outputs.filter(p => /fm[- ]?1|felucca|sloop|update|ota|usb.?midi|sinco/i.test(p.name))) {
+        await input.open(); await output.open();
+        const link = new api.Link(input, output);
+        try {
+          const info = await probe(link);
+          if (info) return {link, info};
+        } catch (e) { link.close(); throw e; }
+        link.close();
+      }
+    }
+    return null;
+  }
+  async function operate(handle) {
+    if (api.busy()) return;
+    api.lock(true); boot.disabled = send.disabled = true; progress(0);
+    try {
+      if (!navigator.requestMIDIAccess || !window.isSecureContext)
+        throw new Error("Open this page over HTTPS or localhost in Chrome or Edge to use MIDI.");
+      const access = await navigator.requestMIDIAccess({sysex: true});
+      await handle(access);
+    } catch (e) { message(e.name === "NotAllowedError" ? "Allow MIDI system-exclusive access, then try again." : e.message); }
+    finally { api.lock(false); boot.disabled = send.disabled = false; }
+  }
+  boot.addEventListener("click", () => operate(async access => {
+    message("Checking m-bootloader MIDI MODE…");
+    const device = await find(access, link => readLoader(link, api));
+    if (!device) throw new Error("No m-bootloader in MIDI MODE. Hold PLAY at power-on and select MIDI MODE.");
+    try {
+      const chip = checkLoader(device.info, spec);
+      const pkg = await fetchChecked(spec.firmware, spec.firmwareSHA);
+      const image = api.logicalImage(pkg);
+      if (!window.confirm(`Install TATER for SLOOP 2.8.5 on the FM-1 with ${chip} flash? Keep USB connected until the write finishes.`)) {
+        message("Firmware installation cancelled."); return;
+      }
+      message(`Writing firmware to the FM-1 (${chip}). Keep USB connected.`);
+      await writeLoader(device.link, api, image, spec, progress);
+      message("m-bootloader finished the write. Restart into TATER, then send the lessons.");
+    } finally { device.link.close(); }
+  }));
+  send.addEventListener("click", () => operate(async access => {
+    message("Checking the course and the connected FM-1…");
+    const bytes = await fetchChecked(spec.course, spec.courseSHA);
+    courseHeader(bytes);
+    const unit = await find(access, async link => {
+      try { const id = await exchange(link, 0, [], 600); return String.fromCharCode(...id) === "\x01sloop-2.8.5\0"; }
+      catch { return false; }
+    });
+    if (!unit) throw new Error("No matching TATER firmware replied. Restart into TATER and check the USB cable.");
+    try {
+      const slot = await sendLessons(bytes, (op, args) => exchange(unit.link, op, args),
+        ({slot, kind}) => {
+          const action = kind === 1 ? "Replace the course and reset its saved lesson" :
+                         kind === 2 ? "Retry the interrupted course installation" : "Install the lessons";
+          const approved = window.confirm(`${action} in USR${slot + 1}?`);
+          if (approved) message(`Sending lessons to USR${slot + 1}. Keep USB connected.`);
+          return approved;
+        }, progress);
+      message(slot === null ? "Lesson installation cancelled." :
+        `Lessons verified in USR${slot + 1}. Unplug USB and press OCT+ to begin.`);
+    } finally { unit.link.close(); }
+  }));
+}

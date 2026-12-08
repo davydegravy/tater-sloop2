@@ -5,7 +5,9 @@
 #ifndef TATER_HOUSE_H
 #define TATER_HOUSE_H
 
-static int tater_song_sections(const uint8_t *p, unsigned n, int publish)
+/* mode 0 verifies the whole song, 1 publishes it, and -1-slot decodes one
+ * validated section into autosave_buf for an independent course operation. */
+static int tater_song_sections(const uint8_t *p, unsigned n, int mode)
 {
     uint8_t *image=(uint8_t *)&autosave_buf;
     memset(image,0,sizeof autosave_buf);
@@ -24,7 +26,8 @@ static int tater_song_sections(const uint8_t *p, unsigned n, int publish)
             memcpy(image+off,p,size);
             p+=size; n-=size;
         }
-        if (publish) {
+        if (mode==-(int)(s+1)) return proj_ok(&autosave_buf);
+        if (mode>0) {
             if (memcmp(&proj_slot[s],image,sizeof autosave_buf)) {
                 memcpy(&proj_slot[s],image,sizeof autosave_buf);
                 sec_dirty |= (uint8_t)(1u<<s);

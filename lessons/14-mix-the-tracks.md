@@ -25,6 +25,7 @@
    - **Do:** turn KNOB 2 left 5
    - **Until:** chords level below 46
    - **Page:** TRACKS
+   - **Robot:** turn KNOB 2 left 76
 7. **Strip:** [ALGORITHM] to track 2: the lead.
    - **Do:** turn ALGORITHM left 1
    - **Until:** track is lead
@@ -32,6 +33,7 @@
    - **Do:** turn KNOB 2 left 5
    - **Until:** lead level below 76
    - **Page:** TRACKS
+   - **Robot:** turn KNOB 2 left 38
 9. **Strip top:** Mix by ear, then [OCT+].
    - **OCT+:** Done
    - **Robot:** turn KNOB 2 left 3

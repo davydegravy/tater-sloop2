@@ -25,7 +25,7 @@
    - **Do:** press PLAY
    - **Until:** playing
 7. **Card:** Listen for the drums. / Now clear them from / the loop you are hearing. / Section A keeps a copy.
-   - **OCT+:** Next
+   - **OCT+:** Next → page TRACKS
 8. **Strip:** Hold [REC] for 2 seconds.
    - **Do:** hold REC, wait 2.5
    - **Until:** drums is empty

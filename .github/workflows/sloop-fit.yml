@@ -19,6 +19,13 @@ on:
       - 'port/*.h'
       - 'port/*.patch'
       - 'port/prepare-fit.sh'
+      - 'port/installer/**'
+      - 'port/experiments/course4_schema_check.py'
+      - 'port/experiments/course_scene_check.py'
+      - 'port/experiments/course_state_host.*'
+      - 'port/experiments/course_setup_host.c'
+      - 'port/experiments/course_room.py'
+      - 'port/experiments/installer_browser*'
       - 'port/experiments/start_card_host.c'
       - 'port/experiments/sequence_host.c'
       - 'port/experiments/course_schema_check.py'
@@ -41,7 +48,7 @@ jobs:
       - uses: ./.github/actions/sloop-toolchain
       - name: Prepare the fitted source
         run: sh port/prepare-fit.sh fitted
-      - name: Test the fitted input and rendering on the host
+      - name: Check panel input, course formats and flash layout
         run: |
           mkdir -p card-test
           python fitted/tools/gen_font.py card-test/felucca_font.h
@@ -49,7 +56,8 @@ jobs:
           card-test/start_card
           cc -std=c11 -O1 -fsanitize=undefined port/experiments/sequence_host.c -o card-test/sequence
           card-test/sequence
-          python3 port/experiments/course_schema_check.py
+          python3 -B port/experiments/course_schema_check.py
+          python3 -B port/experiments/course4_schema_check.py
           python3 port/experiments/course_room.py firmware --asan
       - name: Build and measure the fitted application
         working-directory: fitted
@@ -78,7 +86,9 @@ jobs:
           cp assets/fonts/Terminus-LICENSE.txt assets/samples-cc0/{ATTRIBUTION,CREDITS}.txt ../artifact/LICENSES/
           cp ../README.md ../artifact/TATER-README.md
           sha256sum ../artifact/tater-sloop-2.8.5.fwsc
-      - name: Pack the five-step emulator lesson
+      - name: Test course conditions and setups against native SLOOP
+        run: sh port/experiments/course_state_host.sh fitted/build/gen
+      - name: Pack the 30 lessons and compatibility fixtures
         run: |
           python3 tools/tater_pack.py --fit sloop-2.8.5 artifact/control-check.tater port/fixtures/01-control-check.md
           python3 port/pack_lesson.py artifact/hello.tater lessons/01-hello.md
@@ -87,6 +97,17 @@ jobs:
           cp tools/assets/fonts/OFL.txt artifact/LICENSES/GoogleSans-OFL.txt
           cp tools/assets/fonts/TRADEMARKS.md artifact/LICENSES/GoogleSans-TRADEMARKS.md
           (cd artifact && sha256sum control-check.tater hello.tater hello-and-note-dial.tater tater-sloop-2.8.5.tater tater-sloop-2.8.5.fwsc > SHA256SUMS)
+      - name: Render all course screens and construct the installer
+        run: |
+          python3 -B port/experiments/course_scene_check.py artifact/tater-sloop-2.8.5.tater
+          python3 -B port/build_install_page.py artifact/tater-sloop-2.8.5.fwsc artifact/tater-sloop-2.8.5.tater artifact/SHA256SUMS install-site
+          python3 -B port/experiments/installer_browser.py install-site
+      - name: Keep the install page and its verified files
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: install-site
+          path: install-site/
+          if-no-files-found: error
       - name: Keep linked symbols for application size comparisons
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -96,7 +117,7 @@ jobs:
             fitted/build/felucca.elf
             fitted/build/felucca.dis
           if-no-files-found: ignore
-      - name: Keep the emulator build and measurements
+      - name: Keep the firmware, courses and flash measurements
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

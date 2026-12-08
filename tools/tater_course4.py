@@ -1,26 +1,23 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Encode TATER's complete course using the pinned Teachie Beachie instruction numbers."""
 from collections import Counter
-from dataclasses import dataclass
 from pathlib import Path
 import re
 import struct
 import sys
-import zlib
 
-from tater_course2 import HEADER, RESERVE
-from tater_pack import FONT, validate_fonts
+from tater_course2 import HEADER
+from tater_course_stream import FIELD as TAG, Step, read_transfer, read_content, write_transfer, printable
 from tater_scene import validate_scene
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'reference/teachie-beachie-sloop3/tools'))
-import mkcourse as source
+sys.path.insert(0, str(ROOT / 'port'))
+import sloop_course_words as source
 
-TAG = dict(source.TAG, ROBOT=17, DIAL=18)
 SET = dict(source.SET, SONGLEN=26, ENTRY=27)
-CON = dict(source.CON, DIAL=33, LAYER=34, LIVE_SECTION=35, CHAIN=36, ENTRY=37, SONGMODE=38, DRUMLEVEL=39, FAVORITE=40, SECTION_SAVED=41)
+CON = dict(source.CON, DIAL=33, LAYER=34, LIVE_SECTION=35, CHAIN=36, ENTRY=37, SONGMODE=38, DRUMLEVEL=39, FAVORITE=40, SECTION_SAVED=41, PUNCH_FX=42)
 PROP = dict(source.PROP, scale=10, chord=11, **{'arp mode':12, 'arp rate':13, 'arp octave':14})
-PAGE = dict(source.L.PAGES)
+PAGE = dict(source.PAGES)
 PAGE.update({'DRUMS GRID':1, 'GRID':1, 'PRESETS':32, 'SECTION':44, 'FX':7, 'SEL':12, 'DLY':18,
              'LFO DEST':14, 'SAVE LAYER':45})
 FLAGS = {'beginners only':1, 'connected only':2}
@@ -96,12 +93,14 @@ class Compiler(source.Pack):
             return rec(CON['PAGEIS'], PAGE[clause[8:].upper()])
         m = re.fullmatch(r'(knob [1-4]|algorithm|select|presets) says (\d+)', l)
         if m:
-            return rec(CON['DIAL'], source.L.KNOB_NAMES[m[1].upper()], int(m[2]))
+            return rec(CON['DIAL'], source.KNOB_NAMES[m[1].upper()], int(m[2]))
         m = re.fullmatch(r'(\S+) layer (locked|unlocked)', l)
         if m:
-            return rec(CON['LAYER'], source.L.BTN_NAMES[m[1].upper()], int(m[2]=='locked'))
+            return rec(CON['LAYER'], source.BTN_NAMES[m[1].upper()], int(m[2]=='locked'))
         if l.startswith('live section is '):
             return rec(CON['LIVE_SECTION'], part(words[-1]))
+        if l.startswith('punch is '):
+            return rec(CON['PUNCH_FX'], {'stop':6,'loop16':2,'low':8,'echo':14,'rev':5,'crush':11}[l[9:]])
         if l=='section saved':
             return rec(CON['SECTION_SAVED'])
         if l.startswith('chain is '):
@@ -120,7 +119,7 @@ class Compiler(source.Pack):
                        source.CMP['at least' if m[3] else 'is'],source.i16(int(m[2])))
         m = re.fullmatch(r'(.+) is (normal|ghost|soft|hard) in box(?:es)? ([\d ]+)', l)
         if m:
-            return rec(CON['DRUMLEVEL'], source.L.PADS.index(m[1].upper()),
+            return rec(CON['DRUMLEVEL'], source.PADS.index(m[1].upper()),
                        ('normal','ghost','soft','hard').index(m[2]), masks(m[3]))
         m = re.fullmatch(r'(bass|lead|chords|drums) (scale|chord|arp mode|arp rate|arp octave) is (\d+)', l)
         if m:
@@ -130,9 +129,9 @@ class Compiler(source.Pack):
 
 def moves(text, phrases):
     result = bytearray()
-    if text.upper().startswith("TURN ") and text[5:].upper() in source.L.KNOB_NAMES:
-        return bytes((source.DO["TURN"],source.L.KNOB_NAMES[text[5:].upper()],0))
-    for op in source.L.parse_do(text, phrases):
+    if text.upper().startswith("TURN ") and text[5:].upper() in source.KNOB_NAMES:
+        return bytes((source.DO["TURN"],source.KNOB_NAMES[text[5:].upper()],0))
+    for op in source.parse_do(text, phrases):
         verb = op[0]
         if verb == 'wait':
             ticks = round(op[1]*100)
@@ -154,28 +153,14 @@ def moves(text, phrases):
 
 def performance(text, phrases, *, timed):
     words = text.replace(',', ' ').split()
-    speed = next((int(source.L.SPEED[w.lower()]*100) for w in words if w.lower() in source.L.SPEED),38)
-    keys = bytes(source.L.keys_of(' '.join(w for w in words if w.lower() not in source.L.SPEED), phrases))
+    speed = next((int(source.SPEED[w.lower()]*100) for w in words if w.lower() in source.SPEED),38)
+    keys = bytes(source.keys_of(' '.join(w for w in words if w.lower() not in source.SPEED), phrases))
     return bytes((speed,))+keys if timed else keys
 
 
-@dataclass(frozen=True)
-class Step:
-    kind: int
-    flags: int
-    fields: tuple
-
-    def all(self, tag):
-        return [data for ident,data in self.fields if ident==TAG[tag]]
-
-
 def compile_step(compiler, lesson, step, render):
-    # The pinned reader adds Teachie Beachie's direction glyph. The fitter's
-    # scene compiler derives that glyph from the authored gestures itself.
-    def plain(text):
-        return re.sub(r' ([{}|])\]', ']', text)
-    subs = [(k,plain(v)) for k,v in step.subs]
-    scenes = render(step.kind, plain(step.text), subs)
+    subs=step.subs
+    scenes=render(step.kind, step.text, subs)
     if set(scenes)-DISPLAYS:
         raise ValueError('unknown scene variant')
     unused = {k:list(v) for k,v in scenes.items()}
@@ -218,7 +203,7 @@ def compile_step(compiler, lesson, step, render):
             m=re.fullmatch(r'(.+) says (\d+)',text,re.I)
             if not m:
                 raise ValueError('dial needs an encoder and value')
-            field('DIAL',bytes((source.L.KNOB_NAMES[m[1].upper()],int(m[2]))))
+            field('DIAL',bytes((source.KNOB_NAMES[m[1].upper()],int(m[2]))))
         else:
             raise ValueError(f'unknown authored field {key}: {text}')
     if any(unused.values()):
@@ -231,96 +216,31 @@ def compile_step(compiler, lesson, step, render):
 def course_image(paths, song, fit='sloop-2.8.5'):
     from tater_course_scenes import course_scenes
     compiler = Compiler()
-    payload = bytearray(10+2*len(paths))
-    if not 1 <= len(paths) <= 63:
-        raise ValueError('course needs 1–63 lessons')
-    for n,path in enumerate(paths,1):
-        lesson = source.L.Lesson(str(path))
-        if lesson.number!=n or not 1<=len(lesson.steps)<=127:
-            raise ValueError(f'{path}: invalid number or step count')
-        struct.pack_into('<H',payload,10+2*(n-1),len(payload))
-        payload.extend(bytes((n,len(lesson.steps)))+source.s0(lesson.title))
+    lessons=[]
+    for path in paths:
+        lesson = source.Lesson(str(path))
+        steps=[]
         for s in lesson.steps:
             try:
                 step = compile_step(compiler, lesson, s, course_scenes)
                 validate_step(step,len(lesson.steps))
-                body = bytes((step.kind,step.flags)) + b''.join(struct.pack('<BH',k,len(v))+v for k,v in step.fields)
-                payload.extend(struct.pack('<H',len(body)+2)+body)
-            except (ValueError, KeyError, IndexError, TypeError, AttributeError, struct.error, source.Cant, source.L.Bad) as error:
+                steps.append(step)
+            except (ValueError, KeyError, IndexError, TypeError, AttributeError, struct.error, source.Cant, source.Bad) as error:
                 raise ValueError(f'{path}, step {s.n}: {error}') from error
-    font = FONT.read_bytes()
-    struct.pack_into('<4sHBBH',payload,0,b'T2C4',len(payload),len(paths),0,len(font))
-    payload.extend(font+song)
-    at = len(payload)
-    payload.extend(b'\xff'*RESERVE)
-    if len(payload)>81408:
-        raise ValueError(f'course exceeds a sample slot by {len(payload)-81408} bytes')
-    image = HEADER.pack(b'T2PK',1,fit.encode('ascii'),len(payload),zlib.crc32(payload),at,RESERVE)+payload
+        lessons.append((lesson.number,lesson.title,steps))
+    image=write_transfer(lessons,song,fit)
     parse_course(image)
     return image
 
 
 def parse_course(image):
-    if len(image)<HEADER.size:
-        raise ValueError('truncated course transfer')
-    magic,version,fit,size,crc,at,reserve = HEADER.unpack_from(image)
-    data = image[HEADER.size:]
-    if (magic!=b'T2PK' or version!=1 or not fit.rstrip(b'\0') or len(data)!=size or size>81408
-            or at+RESERVE!=size or reserve!=RESERVE or data[at:]!=b'\xff'*RESERVE or zlib.crc32(data)!=crc):
-        raise ValueError('invalid course header, checksum, or progress reserve')
-    return parse_content(data[:at])
+    if len(image)>HEADER.size+81408:
+        raise ValueError('course exceeds fit slot capacity')
+    return read_transfer(image,validate_step)
 
 
 def parse_content(content, *, supports=None):
-    if len(content)<12:
-        raise ValueError('truncated course directory')
-    magic,font,count,reserved,font_len = struct.unpack_from('<4sHBBH',content)
-    first = 10+2*count
-    if (magic!=b'T2C4' or not 1<=count<=63 or reserved or not first<=font<=len(content)-font_len):
-        raise ValueError('invalid course directory')
-    offsets = (*struct.unpack_from(f'<{count}H',content,10), font)
-    if offsets[0]!=first:
-        raise ValueError('invalid first lesson offset')
-    lessons = []
-    for number,(i,end) in enumerate(zip(offsets,offsets[1:]),1):
-        if i+4>end or end>font or content[i]!=number:
-            raise ValueError('invalid lesson bounds or number')
-        n=content[i+1]
-        title_end=content.find(b'\0',i+2,end)
-        if not 1<=n<=127 or title_end<i+3 or not printable(content[i+2:title_end]):
-            raise ValueError('invalid lesson name or step count')
-        i=title_end+1
-        steps=[]
-        for _ in range(n):
-            if i+4>end:
-                raise ValueError('truncated step')
-            size,kind,flags=struct.unpack_from('<HBB',content,i)
-            stop = i+size
-            if size<4 or stop>end:
-                raise ValueError('invalid step bounds')
-            i+=4
-            fields=[]
-            while i<stop:
-                if i+3>stop:
-                    raise ValueError('truncated step field')
-                tag, size=struct.unpack_from('<BH',content,i)
-                i+=3
-                if size>stop-i:
-                    raise ValueError('field extends past step')
-                fields.append((tag,content[i:i+size]))
-                i+=size
-            step=Step(kind,flags,tuple(fields))
-            validate_step(step,n,supports)
-            steps.append(step)
-        if i!=end:
-            raise ValueError('trailing lesson data')
-        lessons.append(steps)
-    validate_fonts(content[font:font+font_len])
-    return lessons,content[font+font_len:]
-
-
-def printable(data):
-    return bool(data) and all(32<=x<=126 for x in data)
+    return read_content(content,validate_step,supports=supports)
 
 
 def require(condition, message):
@@ -349,7 +269,7 @@ def validate_op(tag, record, supports):
     global SCHEMAS
     if SCHEMAS is None:
         SCHEMAS=_schemas()
-    opcode,*_ = record
+    opcode=record[0]
     schemas = SCHEMAS[tag]
     require(0<opcode<len(schemas),'unknown target instruction')
     shape=schemas[opcode]
@@ -383,9 +303,11 @@ def validate_op(tag, record, supports):
             require(i<len(a),'truncated instruction arguments')
             x=a[i]
             limits={'t':3,'b':1,'e':6,'d':15,'k':13,'v':127,'s':3,'c':19,'m':15,
-                    'p':11,'a':8,'j':2,'u':255,'l':15}
+                    'p':11,'a':8,'j':2,'u':255,'l':15,'F':26}
             if token=='P':
                 ok=x<=35 or x in (44,45)
+            elif token=='E':
+                ok=x in (2,4)
             elif token=='q':
                 ok=x==255 or x<=(15 if a[0]==3 else 127)
             elif token=='n':
@@ -406,6 +328,8 @@ def validate_op(tag, record, supports):
 def validate_step(step, count, supports=None):
     require(0<=step.kind<=9 and not step.flags & ~3,'invalid step kind or flags')
     seen=Counter()
+    notes_page=False
+    dial_gate=False
     for tag,v in step.fields:
         seen[tag]+=1
         require(tag in TAG.values() and (tag==TAG['HINT'] or seen[tag]==1),'unknown or duplicate field')
@@ -437,8 +361,11 @@ def validate_step(step, count, supports=None):
                 require(ok,'invalid panel gesture')
         elif tag in (5,13):
             require(bool(v),'empty condition or setup')
-            for op in opgrams(v):
+            for number,op in enumerate(opgrams(v),1):
+                require(tag!=TAG["UNTIL"] or number<=8,"more than eight condition latches")
                 validate_op(tag,op,supports)
+                if tag==TAG["UNTIL"] and op[0]==CON["DIAL"]:
+                    dial_gate=True
         elif tag in (7,8,12,16):
             keys = v[1:] if tag==7 else v
             require(keys and len(keys)<=255 and all(k<27 for k in keys) and (tag!=7 or v[0]),'invalid key phrase')
@@ -450,8 +377,11 @@ def validate_step(step, count, supports=None):
             require(not v,'invalid silent field')
         elif tag==11:
             require(len(v)==1 and (v[0]<=35 or v[0] in (44,45)), 'invalid page')
+            notes_page=v[0]==23
         elif tag==18:
-            require(len(v)==2 and v[0]<=6 and v[1]<=127,'invalid displayed dial')
+            require(len(v)==2 and v[0] in (2,4) and 1<=v[1]<=64,'invalid displayed dial')
+            dial_gate=True
     expected={0:13,7:9,8:7,9:8}.get(step.kind,1)
     require(expected in seen,'missing main step field')
-    require(not (18 in seen and (5 not in seen or 11 not in seen)), 'a guarded dial requires a target and page')
+    require(not dial_gate or notes_page, 'displayed NOTE/LEN dials require the NOTES page')
+    require(not (18 in seen and 5 not in seen),'a guarded dial requires an Until target')

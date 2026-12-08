@@ -33,14 +33,14 @@
    - **Wait:** 2 bars
 9. **Card:** With quantize on, / each note lands on / the nearest box. // Turn it off to keep / your own timing. *(beginners only)*
    - **OCT+:** Next
-10. **Card:** Not happy with a take? // One undo removes / the whole take.
+10. **Card:** Each time the loop / goes round is a pass. // Undo removes the notes / from your last pass.
     - **OCT+:** Next
 11. **Strip:** Hold [EDIT], press [OCT-].
     - **Do:** hold EDIT, press OCT-
-    - **Until:** lead is empty
+    - **Until:** says only UNDO
 12. **Strip:** Redo brings it back: / hold [EDIT], press [OCT+].
     - **Do:** hold EDIT, press OCT+
-    - **Until:** lead has 3 notes or more
+    - **Until:** says only REDO and lead has 3 notes or more
 13. **Card:** There is a bigger eraser. // Hold [REC] for 2 seconds: / the whole track is empty. // Undo brings it back.
     - **OCT+:** Next
 14. **Strip:** Hold [REC] for two seconds.
@@ -65,4 +65,4 @@
 
 ## Notes for the tutor
 
-Pressing REC while the loop plays starts a take immediately. One undo removes that take, and redo restores it. Keep holding REC until the clear ring fills. A short press toggles recording. With quantize off, SLOOP keeps timing offsets as per-step nudges.
+Pressing REC while the loop plays starts a take immediately. Undo restores the pattern from the start of its last recorded pass. If the take crossed the end of the bar, notes from the previous pass remain. Redo brings back the removed notes. Keep holding REC until the clear ring fills. A short press toggles recording. With quantize off, SLOOP keeps timing offsets as per-step nudges.

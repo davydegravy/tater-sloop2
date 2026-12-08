@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only
- * Lossless expansion of factory sounds and four stock DSP lookup tables. Called
+ * Lossless expansion of factory sounds and stock DSP lookup tables. Called
  * once while both audio and the second core are stopped. No lesson data is used. */
 #ifndef TATER_COURSE_ROOM_H
 #define TATER_COURSE_ROOM_H
@@ -50,9 +50,9 @@ static void tater_expand_stock_sounds(void)
         SINE[512 + i] = (int16_t)-sample;
         SINE[1024 - i] = (int16_t)-sample;
     }
-    TATER_EXPAND_TABLE(PITCH_OCT, sizeof PITCH_OCT / sizeof PITCH_OCT[0]);
-    TATER_EXPAND_TABLE(TANH_Q15, sizeof TANH_Q15 / sizeof TANH_Q15[0]);
-    TATER_EXPAND_TABLE(FM6_EXP2, sizeof FM6_EXP2 / sizeof FM6_EXP2[0]);
+#define TATER_EXPAND_WHOLE(name) TATER_EXPAND_TABLE(name, sizeof name / sizeof name[0]);
+    TATER_WHOLE_TABLES(TATER_EXPAND_WHOLE)
+#undef TATER_EXPAND_WHOLE
 }
 
 #undef TATER_EXPAND_TABLE

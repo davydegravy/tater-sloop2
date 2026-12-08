@@ -32,7 +32,7 @@
 9. **Strip top:** [LFO] until the bottom / corner says LFO 1/3.
    - **Do:** press LFO
    - **Until:** page is LFO
-   - **Robot:** press LFO, press LFO, press LFO
+   - **Robot:** press LFO
 10. **Strip:** [KNOB1], RATE: try it.
    - **Do:** turn KNOB 1 right 5
    - **Until:** bass LRATE changed

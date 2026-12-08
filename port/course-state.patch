@@ -20,7 +20,37 @@ diff --git a/firmware/src/ui.c b/firmware/src/ui.c
 diff --git a/firmware/src/seq.c b/firmware/src/seq.c
 --- a/firmware/src/seq.c
 +++ b/firmware/src/seq.c
-@@ -2469,6 +2469,7 @@ static volatile uint8_t chain_bars;                /* the bars it plays */
+@@ -2171,6 +2171,13 @@
+ /* 2.7: the punch-in FX over MIDI. On GLO > MIDI 3's FX CH, the notes F3 .. G5 (53 .. 79) are the FM-1's 27 keys with
+  * FX held: a note on holds its effect (white keys 1..16, black keys 17..27), its note off lets it go. A key of the
+  * FM-1's own (FX + key) takes over at once, and its release ends it; a note off then leaves it alone */
++/* TATER: remember a genuine stock punch activation, even if its release
++ * arrives between display frames. The low byte is the played effect. */
++static volatile uint32_t tater_punch_event;
++static void tater_punch_started(unsigned fx)
++{
++    tater_punch_event = ((tater_punch_event + 256u) & ~255u) | fx;
++}
+ static uint8_t mfx_key;                          /* the key the FX channel holds, + 1 (0: none) */
+ static void midi_fx(uint32_t note, int on)
+ {
+@@ -2184,6 +2191,7 @@
+         return;
+     if (on) {
+         punch.req = (int8_t)fx;
++        tater_punch_started((unsigned)fx); /* TATER: native MIDI effect. */
+         punch.keybit = 0;                        /* (no FM-1 key holds it: a key's release does not end it) */
+         mfx_key = (uint8_t)(k + 1u);
+     } else if (mfx_key == k + 1u) {
+@@ -2206,6 +2214,7 @@
+         kb_kind[k] = KS_FX;
+         if (fx >= 0 && fx < (int32_t)PUNCH_NFX) {
+             punch.req = (int8_t)fx;
++            tater_punch_started((unsigned)fx); /* TATER: native panel effect. */
+             punch.keybit = 1u << k;
+         }
+         return;
+@@ -2470,6 +2479,7 @@
  static volatile uint8_t srec;                      /* SONG REC: 0 off, 1 armed (from the next bar), 2 recording */
  static arr_entry_t srec_e[ARR_STEPS];
  static volatile uint8_t srec_n;                    /* entries so far (the last one still growing) */
@@ -28,7 +58,7 @@ diff --git a/firmware/src/seq.c b/firmware/src/seq.c
  static volatile uint8_t srec_done;                 /* the chain was written: n parts (0xFF: nothing played) */
 
  static void srec_finish(void)                      /* (audio ISR, or the UI with the IRQ off) */
-@@ -2485,6 +2486,7 @@ static void srec_finish(void)                      /* (audio ISR, or the UI with
+@@ -2485,6 +2495,7 @@
              arrangement.entry[i] = srec_e[i];
      }
      srec_done = (uint8_t)(n ? n : 0xFFu);

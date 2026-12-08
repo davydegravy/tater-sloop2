@@ -18,7 +18,7 @@ def main():
     stock = args.stock.resolve()
     port = Path(__file__).resolve().parents[1]
     sys.path[:0] = [str(port), str(stock / "tools")]
-    from pack_course_room import pack_course_room
+    from pack_course_room import TABLES, pack_course_room
     from pack_stock_art import pack_stock_art
 
     with TemporaryDirectory() as temp:
@@ -38,7 +38,8 @@ def main():
         font = gfx.split("typedef struct {", 1)[1].split("} felucca_font_t;", 1)[0]
         code = root / "check.c"
         code.write_text("#include <stdint.h>\n#include <stdio.h>\n#include <string.h>\n" +
-                        declarations + "typedef struct {" + font + "} felucca_font_t;\n" + r"""
+                        declarations + "typedef struct {" + font + "} felucca_font_t;\n" +
+                        "#define ALL_TABLES(F) " + " ".join(f"F({name})" for name in TABLES) + r"""
 #include "felucca_tables.h"
 #include "felucca_drumkits.h"
 #include "felucca_font.h"
@@ -52,10 +53,8 @@ int main(void)
 #ifdef TATER_PACKED_KITS
     /* Poison the destinations to detect accidental reliance on zeroed storage. */
     memset(DS_KITS, 0xaa, sizeof DS_KITS);
-    memset(SINE, 0xaa, sizeof SINE);
-    memset(PITCH_OCT, 0xaa, sizeof PITCH_OCT);
-    memset(TANH_Q15, 0xaa, sizeof TANH_Q15);
-    memset(FM6_EXP2, 0xaa, sizeof FM6_EXP2);
+#define POISON_TABLE(name) memset(name, 0xaa, sizeof name);
+    ALL_TABLES(POISON_TABLE)
     tater_expand_stock_art();
 #endif
     for (unsigned i = 0; i < DS_NKITS; i++) {
@@ -65,10 +64,8 @@ int main(void)
         putchar(kit->crush);
         fwrite(kit->s, 1, sizeof kit->s, stdout);
     }
-    fwrite(SINE, 1, sizeof SINE, stdout);
-    fwrite(PITCH_OCT, 1, sizeof PITCH_OCT, stdout);
-    fwrite(TANH_Q15, 1, sizeof TANH_Q15, stdout);
-    fwrite(FM6_EXP2, 1, sizeof FM6_EXP2, stdout);
+#define WRITE_TABLE(name) fwrite(name, 1, sizeof name, stdout);
+    ALL_TABLES(WRITE_TABLE)
     return ferror(stdout) != 0;
 }
 """)
@@ -83,7 +80,7 @@ int main(void)
         if output[0] != output[1]:
             first = next((i for i, (ref, got) in enumerate(zip(*output)) if ref != got), None)
             raise ValueError(f"stock and decoded sounds differ at byte {first}")
-        print(f"All 32 named kits, 512 sounds and four DSP tables match stock ({len(output[0]):,} bytes).")
+        print(f"All 32 named kits, 512 sounds and {len(TABLES)} DSP tables match stock ({len(output[0]):,} bytes).")
 
 
 if __name__ == "__main__":

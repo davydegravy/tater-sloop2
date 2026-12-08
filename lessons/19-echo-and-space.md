@@ -19,23 +19,26 @@
 4. **Strip top:** Tap [FX] until the bottom / corner says FX 1/7.
    - **Do:** press FX
    - **Until:** page is SENDS
-   - **Robot:** press FX, press FX, press FX, press FX, press FX, press FX, press FX
+   - **Robot:** press FX
 5. **Strip top:** There: the corner says / FX 1/7, the FX page.
    - **Wait:** 3 seconds
 6. **Strip:** [KNOB3], DLY: echo. / Turn it up.
    - **Do:** turn KNOB 3 right 5
    - **Until:** lead delay above 50
    - **Page:** SENDS
+   - **Robot:** turn KNOB 3 right 37
 7. **Strip:** [KNOB4], REV: reverb. / Turn it up.
    - **Do:** turn KNOB 4 right 5
    - **Until:** lead reverb above 55
    - **Page:** SENDS
+   - **Robot:** turn KNOB 4 right 41
 8. **Card:** Too much of both / turns to mud. // Pull the reverb back / until the tune is clear.
    - **OCT+:** Next
 9. **Strip:** [KNOB4] down past 30.
    - **Do:** turn KNOB 4 left 5
    - **Until:** lead reverb below 30
    - **Page:** SENDS
+   - **Robot:** turn KNOB 4 left 34
 10. **Card:** The echo has a page / of its own. // It is called DLY.
    - **OCT+:** Next
 11. **Strip top:** Tap [FX] until the bottom / corner says DLY 6/7.

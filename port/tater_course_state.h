@@ -203,6 +203,7 @@ static int tc4_sound(unsigned t)
 
 static int tc4_state_latch(const uint8_t *c)
 {
+    if (c[0] == CC_PUNCHON || c[0] == CC_PUNCH_FX) return (int)tater_punch_event;
     if (c[0] == CC_NUM && c[1] == CN_RECORDED) return (int)tater_recorded_take;
     if (c[0] == CC_NUM && c[4] == CM_CHANGED) return tc4_numeric(c);
     if (c[0] == CC_SOUNDCHG) return tc4_sound(c[1]);
@@ -243,7 +244,10 @@ static int tc4_test_condition(const uint8_t *c, int *latch)
     case CC_SONGPLAY: return arrangement_clock.running;
     case CC_SONGREC: return srec == 2;
     case CC_FILLON: return fill_held || fill_bar_on;
-    case CC_PUNCHON: return punch.req >= 0;
+    case CC_PUNCHON: case CC_PUNCH_FX: {
+        unsigned fired = tater_punch_event;
+        return (unsigned)*latch != fired && (c[0] == CC_PUNCHON || c[1] == (fired & 255u));
+    }
     case CC_NOMUTE:
         for (unsigned t = 0; t < NTRK; t++) if (trk[t].p[P_MUTE]) return 0;
         return 1;

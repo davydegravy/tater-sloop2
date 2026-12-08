@@ -18,7 +18,7 @@
 4. **Strip top:** Tap [FX] until the bottom / corner says INSERT 4/7.
    - **Do:** press FX
    - **Until:** page is INSERT
-   - **Robot:** press FX, press FX, press FX, press FX, press FX, press FX, press FX
+   - **Robot:** press FX, press FX, press FX, press FX
 5. **Strip top:** [KNOB1], INSRT: / turn it to FUZZ.
    - **Do:** turn KNOB 1 right 4
    - **Until:** bass insert is FUZZ
@@ -45,15 +45,19 @@
     - **Do:** hold FX, turn KNOB 1 left 9
     - **Until:** master filter below -70
     - **Hint:** Hold [FX]. FILTER is / the first dial below.
+    - **Robot:** hold FX, turn KNOB 1 left 46
 14. **Strip top:** [FX] and [KNOB1] until / FILTER says OFF.
     - **Do:** hold FX, turn KNOB 1 right 6
     - **Until:** master filter is 0
+    - **Robot:** hold FX, turn KNOB 1 right 46
 15. **Strip top:** Keep turning [KNOB1]: / FILTER past HP 70.
     - **Do:** hold FX, turn KNOB 1 right 9
     - **Until:** master filter above 70
+    - **Robot:** hold FX, turn KNOB 1 right 46
 16. **Strip top:** [FX] and [KNOB1] until / FILTER says OFF.
     - **Do:** hold FX, turn KNOB 1 left 6
     - **Until:** master filter is 0
+    - **Robot:** hold FX, turn KNOB 1 left 46
 17. **Strip:** Press [HOME].
     - **Do:** press HOME
     - **Until:** page is TRACKS

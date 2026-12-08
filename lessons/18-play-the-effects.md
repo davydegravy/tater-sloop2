@@ -18,24 +18,24 @@
    - **Until:** playing
 4. **Strip:** Hold [FX], hold [7]: STOP.
    - **Do:** hold FX, long box 7
-   - **Until:** punch on
+   - **Until:** punch is STOP
    - **Hint:** Keep holding [FX], then hold the blinking key.
 5. **Card:** While [FX] is held, / the screen is a map. // 4 bright rows of 4: / the 16 white keys. / The dim names between / the rows: the black keys.
    - **OCT+:** Next
 6. **Strip:** Hold [FX] + [3]: 1/16. / A stutter.
    - **Do:** hold FX, long box 3
-   - **Until:** punch on
+   - **Until:** punch is LOOP16
 7. **Strip:** Hold [FX] + [9]: LP. / A filter closes.
    - **Do:** hold FX, long box 9
-   - **Until:** punch on
+   - **Until:** punch is LOW
 8. **Strip:** Hold [FX] + [15]: ECHO.
    - **Do:** hold FX, long box 15
-   - **Until:** punch on
+   - **Until:** punch is ECHO
 9. **Strip:** Hold [FX] + [6]: REV. / Backwards.
    - **Do:** hold FX, long box 6
-   - **Until:** punch on
+   - **Until:** punch is REV
 10. **Strip:** Now find CRUSH / on the map. Play it.
-    - **Until:** punch on
+    - **Until:** punch is CRUSH
     - **Hint:** CRUSH is in row 3, the last one: hold [FX] + [12].
     - **Robot:** hold FX, long box 12
 11. **Card:** Tired of holding [FX]? / Lock it, and the keys / stay effects. // To lock: [FX] + [HOME].

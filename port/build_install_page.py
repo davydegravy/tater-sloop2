@@ -1,0 +1,164 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-only
+"""Build an unpublished install site from a fitted release, its course and SHA256SUMS."""
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import re
+import shutil
+import struct
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+PORT = ROOT / "port"
+STOCK = ROOT / "firmware"
+sys.path[:0] = [str(ROOT / "tools"), str(PORT), str(STOCK / "tools")]
+from fm1pkg_make import enc, crc16, KEY, FLASH_SIZE
+from house_one import validate_song
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def verified(path, checksums):
+    data = path.read_bytes()
+    if checksums.get(path.name) != digest(data):
+        raise ValueError(f"{path.name}: SHA-256 differs from the release checksum list")
+    return data
+
+
+def replace_one(text, old, new):
+    if text.count(old) != 1:
+        raise ValueError(f"expected exactly one stock page marker {old[:72]!r}")
+    return text.replace(old, new, 1)
+
+
+def validate_firmware(pkg):
+    if len(pkg) < 960:
+        raise ValueError("firmware package is truncated")
+    product = "".join(chr((v - i - 1) & 255) for i, v in enumerate(pkg[47:960:48]) if v != 125)
+    if product != "FM-1_900":
+        raise ValueError("unexpected fitted firmware identity")
+    logical = b"".join(pkg[i:i + 47] for i in range(0, 960, 48)) + pkg[960:]
+    header = bytearray(logical[:64])
+    enc(header, 0, 64)
+    file_crc, list_crc, size, count = struct.unpack_from("<HHIH", header)
+    entries = logical[64:64 + 80 * count]
+    if (size != len(logical) or count != 2 or crc16(header[2:]) != file_crc or
+            header[16:22] != b"AC791N" or crc16(entries) != list_crc):
+        raise ValueError("unexpected package header or damaged file list")
+    for i, (kind, name) in enumerate(((0, b"flash.bin"), (100, b"ota.bin"))):
+        entry = bytearray(entries[i * 80:(i + 1) * 80])
+        enc(entry, 0, 80)
+        typ, index, crc, _, start, length = struct.unpack_from("<HHHHII", entry)
+        part = logical[start:start + length]
+        if ((typ, index, entry[64:].split(b"\0", 1)[0]) != (kind, i, name) or not length or
+                start < 64 + len(entries) or len(part) != length or crc16(part) != crc):
+            raise ValueError(f"invalid package entry {name!r}")
+        if kind == 0:
+            area = bytearray(part[0x4000:0x4020])
+            if len(part) != FLASH_SIZE or len(area) != 32:
+                raise ValueError("unexpected stock flash bounds")
+            enc(area, 0, 32, KEY)
+            if struct.unpack_from("<H", area)[0] != crc16(area[2:]):
+                raise ValueError("firmware does not use the stock package key")
+        elif b"FELUCCA-LOADER-1" not in part:
+            raise ValueError("stock update loader marker missing")
+    return product
+
+
+def lesson_count(image):
+    if image[:16] != b"T2PK\x01sloop-2.8.5":
+        raise ValueError("course uses a different fit")
+    if image[32:36] == b"T2C4":
+        from tater_course4 import parse_course
+        lessons, song = parse_course(image)
+    else:
+        from pack_lesson import validate_fit_behavior
+        from tater_course2 import parse_course
+        lessons, song = parse_course(image, fit_behavior=validate_fit_behavior)
+    validate_song(song)
+    return len(lessons)
+
+
+def build(firmware, course, sums, output):
+    # A separate empty destination prevents mixing candidates or publishing partial updates.
+    if output.exists() and any(output.iterdir()):
+        raise ValueError("choose an empty output folder for this site")
+    checksums = {}
+    for line in sums.read_text().splitlines():
+        sha, filename = line.split(None, 1)
+        checksums[filename.strip().lstrip("*")] = sha.lower()
+    pkg, image = verified(firmware, checksums), verified(course, checksums)
+    product, count = validate_firmware(pkg), lesson_count(image)
+    stock_docs, assets = STOCK / "docs", PORT / "installer"
+    app = output / "webapp"
+    shutil.copytree(stock_docs / "webapp", app)
+    licenses = output / "licenses"
+    shutil.copytree(sums.parent / "LICENSES", licenses)
+    for name in ("LICENSE", "LICENSING.md"):
+        shutil.copyfile(sums.parent / name, licenses / name)
+    files = output / "firmware"
+    files.mkdir()
+    fw_name, course_name = "tater-" + digest(pkg)[:12] + ".fwsc", "lessons-" + digest(image)[:12] + ".tater"
+    (files / fw_name).write_bytes(pkg)
+    (files / course_name).write_bytes(image)
+    (files / "SHA256SUMS").write_text(f"{digest(pkg)}  {fw_name}\n{digest(image)}  {course_name}\n")
+    page = app / "installer/index.html"
+    html = page.read_text()
+    meta = re.search(r"(?m)^const meta = (\{.*\});$", html)
+    if not meta or json.loads(meta[1]).get("product") != product:
+        raise ValueError("upstream installer metadata changed")
+    manifest = json.loads(meta[1])
+    manifest.update(pkg="../../firmware/" + fw_name, sha256=digest(pkg))
+    html = replace_one(html, meta[0], "const meta = " + json.dumps(manifest) + ";")
+    html = replace_one(html, "<title>SLOOP installer</title>", "<title>Install TATER for SLOOP 2.8.5</title>")
+    panel = (assets / "panel.html").read_text().replace("__COUNT__", str(count))
+    html = replace_one(html, '  <p data-t="intro">', panel + '\n  <p data-t="intro">')
+    html = replace_one(html, '  <a class="ed" href="../editor/"', (assets / "lessons.html").read_text() +
+                       '\n  <a class="ed" href="../editor/"')
+    spec = dict(firmware=manifest["pkg"], firmwareSHA=digest(pkg), course="../../firmware/" + course_name,
+                courseSHA=digest(image), flashBytes=FLASH_SIZE, key=KEY)
+    bridge = ('\nimport {attachTater} from "./page.js";\n'
+              'attachTater({Link, pack7, unpack7, parseRequest, response, UPGRADE, logicalImage, '
+              'sha256hex, busy: () => writing, lock: lockAll}, ' + json.dumps(spec) + ');\n')
+    html = replace_one(html, "\n</script>", bridge + "</script>")
+    for credit in ("SLOOP 2.8.5 by isod89", "Leo Kuroshita", "Hügelton Instruments", "Hügelton Sample Pack"):
+        if credit not in html:
+            raise ValueError(f"required upstream credit missing: {credit}")
+    page.write_text(html)
+    for script in ("boot.js", "course.js", "page.js"):
+        shutil.copy(assets / script, app / "installer" / script)
+    root = (stock_docs / "index.html").read_text().replace("SLOOP", "TATER for SLOOP 2.8.5")
+    (output / "index.html").write_text(root)
+    # Preserve the stock offline editor and its network-first service worker. Its cache
+    # also receives both versioned files plus the installer modules, with an isolated prefix.
+    sw_path = app / "sw.js"
+    worker = sw_path.read_text().replace('"sloop-site-"', '"tater-sloop2-site-"')
+    files_line = re.search(r"(?m)^const FILES = (\[.*?\]);", worker)
+    if not files_line:
+        raise ValueError("upstream offline file list changed")
+    offline = [f for f in json.loads(files_line[1]) if not f.endswith(".fwsc")]
+    offline += ["../firmware/" + fw_name, "../firmware/" + course_name,
+                "installer/page.js", "installer/boot.js", "installer/course.js"]
+    stamp = hashlib.sha256()
+    for url in sorted(offline):
+        p = app / url
+        stamp.update(url.encode() + b"\0" + (p / "index.html" if p.is_dir() else p).read_bytes())
+    worker = replace_one(worker, files_line[0], "const FILES = " + json.dumps(offline) + ";")
+    worker, changed = re.subn(r'(?m)^const STAMP = "[^"]+";', f'const STAMP = "{stamp.hexdigest()[:20]}";', worker)
+    if changed != 1:
+        raise ValueError("upstream offline cache stamp changed")
+    sw_path.write_text(worker)
+    print(f"{page}: {count} lessons, firmware {digest(pkg)}, course {digest(image)}")
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    for name in ("firmware", "course", "checksums", "output"):
+        p.add_argument(name, type=Path)
+    a = p.parse_args()
+    build(a.firmware, a.course, a.checksums, a.output)

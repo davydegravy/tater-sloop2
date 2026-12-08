@@ -14,17 +14,9 @@ static uint8_t tc4_work_clip;
 static int tc4_clip(unsigned code)
 {
     if (!tater_data || tater_mount < 0 || code >= 20) return 0;
-    const uint8_t *p=tater_data+tc2_song_offset(tater_data)+sizeof arrangement;
-    uint8_t *image=(uint8_t *)&autosave_buf;
-    memset(image,0,sizeof autosave_buf);
-    for (unsigned s=0;s<=(code&3u);s++) {
-        while (tc_u16(p)!=65535) {
-            unsigned off=tc_u16(p), size=tc_u16(p+2);
-            memcpy(image+off,p+4,size);
-            p+=size+4;
-        }
-        p+=2;
-    }
+    unsigned off=tc2_song_offset(tater_data)+sizeof arrangement;
+    unsigned end=tc_u32(smp_user_xip(tater_mount)+24);
+    if (end<off || !tater_song_sections(tater_data+off,end-off,-1-(int)(code&3u))) return 0;
     if (code>=4) {
         unsigned start=((code>>2)-1u)*16u;
         for (unsigned k=0;k<NTRK;k++) {
@@ -91,6 +83,7 @@ static int tc4_setup_op(const uint8_t *op)
         track_select(0);
         return tc4_setup_page(0);
     case CS_SONG: {
+        if (!tater_data || tater_mount<0) return -1;
         if (!tc4_stopped()) return 0;
         unsigned off=tc2_song_offset(tater_data), end=tc_u32(smp_user_xip(tater_mount)+24);
         int rc=tater_song_load(tater_data+off,end-off,a[0]&3u,0);
@@ -100,7 +93,8 @@ static int tc4_setup_op(const uint8_t *op)
             if (!tc4_clip(a[0])) return -1;
             project_apply(&autosave_buf);
         }
-        ui.fam_last[FAM_SEQ]=ui.zoom=ui.sheet=0;
+        memset(ui.fam_last,0,sizeof ui.fam_last);
+        ui.zoom=ui.sheet=0;
         cursor_set(0);
         drum_cursor=drum_lane=drum_page=song_cursor=0;
         return 1;

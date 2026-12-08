@@ -20,7 +20,7 @@ enum { CP_SCALE = 10, CP_CHORD = 11, CP_ARP_MODE = 12, CP_ARP_RATE = 13, CP_ARP_
 enum { CC_DIAL = 33, CC_LAYER = 34, CC_LIVE_SECTION = 35, CC_CHAIN = 36,
        CC_ENTRY = 37, CC_SONGMODE = 38, CC_DRUMLEVEL = 39 };
 enum { CN_RECORDED = 18, CS_SONGLEN = 26, CS_ENTRY = 27 };
-enum { CT_DIAL = 18, CW_SONG_END = 4, CC_FAVORITE = 40, CC_SECTION_SAVED = 41 };
+enum { CT_DIAL = 18, CW_SONG_END = 4, CC_FAVORITE = 40, CC_SECTION_SAVED = 41, CC_PUNCH_FX = 42 };
 #define TC4_SET_ARGS "","","c","sc","t","tn","tqvbM","t","H","v","P","","","m","m","","tS","tv","d","pj","","L","b","u","tjv","","i","l"
-#define TC4_CON_ARGS "","","","","","","","","","","","","t","P","tb","tb","tqM","tqM","t","N","t","tbS","tab","ts","tsb","S","S","k","k","e","ls","ln","d","ev","kb","s","C","l","b","dsM","t",""
+#define TC4_CON_ARGS "","","","","","","","","","","","","t","P","tb","tb","tqM","tqM","t","N","t","tbS","tab","ts","tsb","S","S","k","k","e","ls","ln","d","En","kb","s","C","l","b","dsM","j","","F"
 #endif

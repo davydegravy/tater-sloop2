@@ -18,7 +18,7 @@
    - **Do:** press PLAY
    - **Until:** playing
 4. **Strip top:** [KNOB1] to SWING 70.
-   - **Do:** turn KNOB 1 right 35
+   - **Do:** turn KNOB 1 right 70
    - **Until:** swing above 65
    - **Page:** TRACKS
 5. **Reply:** It dances.
@@ -72,6 +72,8 @@
     - **OCT+:** Done
 
 ## Notes for the AI assistant
+
+At a slow turn, one TRACKS detent adds one unit of SWING. The exercise aims for 70 from straight and accepts a value above 65.
 
 On DRUMS → GRID, the four bottom labels are SOUND, STEP, HIT and LEVEL. Nothing is held. SOUND should read HAT. The working loop has a soft HAT in each of boxes 4, 8, 12 and 16. The exercise changes those four individual hats. A hard kick in the same box or a loud hat in a different box must not pass. Overshoot on either knob and come back. The two indicators should follow STEP and LEVEL separately.
 

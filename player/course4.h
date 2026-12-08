@@ -6,34 +6,11 @@
 #define TATER_COURSE4_H
 #include "course4_words.h"
 
-static const uint8_t *tc4_field(const uint8_t *step, unsigned tag, unsigned occurrence, unsigned *size)
-{
-    const uint8_t *end = step + tc_u16(step);
-    for (const uint8_t *f = step + 4; f < end; f += 3 + tc_u16(f+1)) {
-        if (f[0] == tag && !occurrence--) {
-            *size = tc_u16(f+1);
-            return f+3;
-        }
-    }
-    *size = 0;
-    return 0;
-}
-
-typedef int (*tc4_supports_fn)(unsigned tag, const uint8_t *op, unsigned size);
+#include "course4_stream.h"
 
 static int tc4_page_ok(unsigned p)
 {
     return p<=35 || p==44 || p==45;
-}
-
-static int tc4_text(const uint8_t *p, const uint8_t *end)
-{
-    if (p==end) return 0;
-    while (p<end) {
-        if (*p<32 || *p>126) return 0;
-        ++p;
-    }
-    return 1;
 }
 
 /* The compact argument schemas are shared with the sender. Every subscript
@@ -79,12 +56,14 @@ static int tc4_op_ok(unsigned tag, const uint8_t *op, unsigned size)
         case 'b': max=1; break;
         case 'j': max=2; break;
         case 'e': max=6; break;
+        case 'E': if (x!=2 && x!=4) return 0; continue;
         case 'a': max=8; break;
         case 'p': max=11; break;
         case 'k': max=13; break;
         case 'd': case 'm': case 'l': max=15; break;
         case 'c': max=19; break;
         case 'v': max=127; break;
+        case 'F': max=26; break;
         case 'u': max=255; break;
         case 'P': if (!tc4_page_ok(x)) return 0; continue;
         case 'q':
@@ -103,12 +82,15 @@ static int tc4_op_ok(unsigned tag, const uint8_t *op, unsigned size)
     return a==end;
 }
 
-static int tc4_ops_ok(unsigned tag,const uint8_t *p,const uint8_t *end,tc4_supports_fn supports)
+static int tc4_ops_ok(unsigned tag,const uint8_t *p,const uint8_t *end,tc4_supports_fn supports,int *needs_notes)
 {
     if (p==end) return 0;
+    unsigned clauses=0;
     while (p<end) {
         unsigned n=*p++;
+        if (tag==CT_UNTIL && ++clauses>8) return 0;
         if (n>(unsigned)(end-p) || !tc4_op_ok(tag,p,n) || (supports && !supports(tag,p,n))) return 0;
+        if (tag==CT_UNTIL && *p==CC_DIAL) *needs_notes=1;
         p+=n;
     }
     return 1;
@@ -126,7 +108,7 @@ static int tc4_answer_ok(const uint8_t *p,const uint8_t *end,unsigned count,tc4_
         switch (*p) {
         case CE_GOTO: if (n!=2 || p[1]>=count) return 0; break;
         case CE_RIGHT: case CE_WRONG: if (n!=1) return 0; break;
-        case CE_SETUP: if (!tc4_ops_ok(CT_SETUP,p+1,p+n,supports)) return 0; break;
+        case CE_SETUP: if (!tc4_ops_ok(CT_SETUP,p+1,p+n,supports,0)) return 0; break;
         default: return 0;
         }
         p+=n;
@@ -153,6 +135,7 @@ static int tc4_step_ok(const uint8_t *r,unsigned size,unsigned count,tc4_support
 {
     if (size<4 || r[2]>CK_ECHO || r[3]>3) return 0;
     unsigned seen=0, main_tag=CT_TEXT;
+    int needs_notes=0, notes_page=0;
     const uint8_t *field=r+4, *end=r+size;
     while (field<end) {
         if (end-field<3) return 0;
@@ -172,7 +155,7 @@ static int tc4_step_ok(const uint8_t *r,unsigned size,unsigned count,tc4_support
             if (!tc4_moves_ok(p,n)) return 0;
             break;
         case CT_SETUP: case CT_UNTIL:
-            if (!tc4_ops_ok(tag,p,field,supports)) return 0;
+            if (!tc4_ops_ok(tag,p,field,supports,&needs_notes)) return 0;
             break;
         case CT_PLAY:
             if (!n || !*p++) return 0;
@@ -186,11 +169,12 @@ static int tc4_step_ok(const uint8_t *r,unsigned size,unsigned count,tc4_support
             if (n!=3 || *p>CW_SONG_END || ((*p<CW_UNTIL || *p==CW_SONG_END) && !!tc_u16(p+1)!=(*p<CW_UNTIL))) return 0;
             break;
         case CT_SILENT: if (n) return 0; break;
-        case CT_PAGE: if (n!=1 || !tc4_page_ok(*p)) return 0; break;
-        case CT_DIAL: if (n!=2 || p[0]>6 || p[1]>127) return 0; break;
+        case CT_PAGE: if (n!=1 || !tc4_page_ok(*p)) return 0; notes_page=*p==23; break;
+        case CT_DIAL: if (n!=2 || (p[0]!=2 && p[0]!=4) || !p[1] || p[1]>64) return 0; needs_notes=1; break;
         default: return 0;
         }
     }
+    if (needs_notes && !notes_page) return 0;
     if (seen&(1u<<CT_DIAL)) {
         unsigned gates=(1u<<CT_PAGE)|(1u<<CT_UNTIL);
         if ((seen&gates)!=gates) return 0;
@@ -204,25 +188,6 @@ static int tc4_step_ok(const uint8_t *r,unsigned size,unsigned count,tc4_support
 
 static int tc4_course_ok(const uint8_t *p,unsigned len,tc4_supports_fn supports)
 {
-    if (len<12 || memcmp(p,"T2C4",4) || !p[6] || p[6]>63 || p[7]) return 0;
-    unsigned font=tc_u16(p+4), first=10+2u*p[6];
-    if (first>font || tc_u16(p+10)!=first || font+tc_u16(p+8)>len) return 0;
-    for (unsigned l=0;l<p[6];l++) {
-        unsigned at=tc_u16(p+10+2*l), end=l+1u<p[6]?tc_u16(p+12+2*l):font;
-        if (at+4>end || end>font || p[at]!=l+1u) return 0;
-        unsigned count=p[at+1], title=at+2;
-        if (!count || count>127) return 0;
-        for (at=title;at<end && p[at];at++) {}
-        if (at==end || !tc4_text(p+title,p+at)) return 0;
-        at++;
-        for (unsigned step=0;step<count;step++) {
-            if (end-at<4) return 0;
-            unsigned n=tc_u16(p+at);
-            if (n>end-at || !tc4_step_ok(p+at,n,count,supports)) return 0;
-            at+=n;
-        }
-        if (at!=end) return 0;
-    }
-    return tc_fonts_ok(p+font,tc_u16(p+8));
+    return tc4_stream_ok(p,len,tc4_step_ok,supports);
 }
 #endif

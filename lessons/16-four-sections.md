@@ -42,9 +42,11 @@
 11. **Strip:** Hold [SAVE], tap [1]. / It waits for the bar's end.
     - **Do:** hold SAVE, tap box 1
     - **Until:** drums has no KICK on boxes 8 16
+    - **Robot:** hold SAVE, tap box 1, let go, wait 2.1
 12. **Strip:** And to section B: / hold [SAVE], tap [2].
     - **Do:** hold SAVE, tap box 2
     - **Until:** drums has KICK on boxes 8 16
+    - **Robot:** hold SAVE, tap box 2, let go, wait 2.1
 13. **Strip:** Switch: hold [SAVE], / tap [1] or [2]. / [OCT+] when done.
     - **OCT+:** Done
 14. **Strip:** Press [PLAY] to stop.

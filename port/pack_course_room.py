@@ -1,10 +1,13 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""Pack the pinned stock drum kits and four DSP tables for boot-time expansion."""
+"""Pack the pinned stock drum kits and DSP tables for boot-time expansion."""
 
 import re
 from pathlib import Path
 
-import lz4blk  # copied alongside the upstream generator and its LZ4 module
+from stock_lz4 import compress
+
+TABLES = ("SINE", "PITCH_OCT", "TANH_Q15", "FM6_EXP2", "TIME_MS_X10", "ENV_EXP",
+          "LFO_HZ_X100", "CUTOFF_HZ", "DECAY_K", "FM6_DETUNE", "FM6_FINE")
 
 
 def byte_array(name, data):
@@ -36,9 +39,7 @@ def pack_kits(text):
         meta.append(f"    {{{name}, {style}, {crush}}},")
     if len(meta) != count:
         raise ValueError(f"expected {count} drum kits, found {len(meta)}")
-    packed = lz4blk.compress(bytes(raw))
-    if lz4blk.decompress(packed) != raw:
-        raise ValueError("stock drum kit LZ4 round trip failed")
+    packed = compress(bytes(raw))
     replacement = "\n".join((
         "#define TATER_PACKED_KITS 1",
         '_Static_assert(DS_LANES == 16 && sizeof(dsnd_t) == 22, "stock kit layout changed");',
@@ -52,7 +53,7 @@ def pack_kits(text):
 
 
 def pack_tables(text):
-    for name in ("SINE", "PITCH_OCT", "TANH_Q15", "FM6_EXP2"):
+    for name in TABLES:
         pattern = rf"static const (u?int(?:16|32)_t) {name}\[(\d+)\] = \{{(.*?)\}};"
         array = re.search(pattern, text, re.S)
         if not array:
@@ -90,7 +91,7 @@ def pack_tables(text):
         text = text[:array.start()] + replacement + text[array.end():]
         print(f"TATER stock DSP {name}: {int(count) * (4 if '32' in ctype else 2)}"
               f" -> {len(packed) + 16} bytes (lossless)")
-    return text
+    return text + "\n#define TATER_WHOLE_TABLES(F) " + " ".join(f"F({n})" for n in TABLES if n != "SINE") + "\n"
 
 
 def pack_course_room(generated):

@@ -38,14 +38,14 @@
 11. **Strip top:** [EDIT] until the bottom / corner says FLT.
     - **Do:** press EDIT
     - **Until:** page is FILTER
-    - **Robot:** press EDIT, press EDIT, press EDIT, press EDIT, press EDIT, press EDIT
+    - **Robot:** press EDIT, press EDIT
 12. **Strip top:** [KNOB1], CUT: low. / Keep playing keys.
     - **Do:** turn KNOB 1 left 55
     - **Until:** lead E4 below 20
     - **Page:** FILTER
 13. **Reply:** Darker.
 14. **Strip top:** [KNOB1], CUT: up high. / Keep playing keys.
-    - **Do:** turn KNOB 1 right 100
+    - **Do:** turn KNOB 1 right 110
     - **Until:** lead E4 above 115
     - **Page:** FILTER
 15. **Reply:** Brighter.
