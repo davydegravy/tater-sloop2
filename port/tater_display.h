@@ -5,19 +5,31 @@
 /* LCD windows have inclusive bounds. All LCD writes are synchronous with
  * the UI thread, even when DMA is still transferring the last rectangle. */
 static unsigned char tater_visible, tater_dirty_bands, tater_cover_page;
-/* Rows above the active strip remain available to the stock display. */
-static unsigned char tater_overlay_top;
-static inline unsigned tater_uncovered_rows(unsigned y, unsigned h)
+/* A strip occupies one edge of the screen. The default is a full card. */
+static unsigned char tater_overlay_top, tater_overlay_end = 240;
+
+/* Leave only stock rows outside the overlay. A blit advances its source
+ * pointer by the returned number of leading rows times its original width. */
+static inline unsigned tater_clip_rows(uint32_t *y, uint32_t *h)
 {
-    if (!tater_cover_page) return h;
-    if (y >= tater_overlay_top) return 0;
-    return h < tater_overlay_top-y ? h : tater_overlay_top-y;
+    if (!tater_cover_page) return 0;
+    if (tater_overlay_top) { /* bottom strip */
+        unsigned room = *y < tater_overlay_top ? tater_overlay_top - *y : 0;
+        if (*h > room) *h = room;
+        return 0;
+    }
+    if (*y >= tater_overlay_end) return 0;
+    unsigned skip = tater_overlay_end - *y;
+    if (skip >= *h) { *h = 0; return 0; }
+    *y += skip;
+    *h -= skip;
+    return skip;
 }
 static uint32_t tater_point_buttons, tater_point_keys;
 
 static inline void tater_lcd_rows(unsigned first, unsigned last)
 {
-    if (tater_visible && last>=tater_overlay_top)
+    if (tater_visible && first<tater_overlay_end && last>=tater_overlay_top)
         tater_dirty_bands |= (first < 120u) | ((last >= 120u) << 1);
 }
 

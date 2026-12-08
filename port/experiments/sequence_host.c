@@ -7,7 +7,17 @@
 
 enum { B_OCTUP, B_PLAY, BEAT_U = 44100 * 60, TATER_SEQ_MASK = (1u << 21) - 1 };
 static const struct { unsigned btn[2]; } panel = {{1, 12}};
-static struct { unsigned playing; } song;
+static struct { unsigned playing, sel; } song;
+enum { LY_PLAY, LY_FX, NPART=3 };
+static struct { unsigned menu, sheet, layer, hold_kind, cursor, note_k; } ui;
+static unsigned rec_wait, ft_on, notes_page;
+typedef struct { unsigned note, n; } step_t;
+typedef struct { step_t step[64]; unsigned length; } track_t;
+static track_t trk[NPART];
+static int on_notes_page(void) { return notes_page; }
+static unsigned trk_len(const track_t *t) { return t->length; }
+static unsigned step_on(const step_t *s) { return s->note && s->n; }
+static unsigned tater_panel_button(unsigned i) { return i; }
 static uint32_t tater_capture, tater_capture_keys, tater_capture_enc;
 static uint32_t tater_demo_light, tater_revision;
 enum { FM1_NCOL = 12 };
@@ -125,8 +135,45 @@ static void strip_lights(void)
     assert(!bright[2] && !dim[2] && !back[2]);
 }
 
+static void note_dial(void)
+{
+    const uint8_t page[] = {HB_PAGE,1,12,0,0};
+    const uint8_t numeric[] = {HB_DIAL,1,0,0,0,2,4};
+    const uint8_t write[] = {HB_DIAL_NOTES,1,0,0,0,2,4,0,4,9,0};
+    assert(hb_valid3(page,sizeof page) && hb_valid3(numeric,sizeof numeric) && hb_valid3(write,sizeof write));
+    assert(!hb_valid(page,sizeof page) && !hb_valid(numeric,sizeof numeric));
+    assert(!hb_valid3(write,sizeof write - 1));
+    tater_perform_stop();
+    tater_perform_capture(page); tater_perform_begin(page);
+    assert(tater_point_buttons == (1u<<11) && !tater_perform_tick());
+    notes_page=1; trk[0].length=16;
+    assert(tater_perform_tick());
+    tater_perform_stop(); tater_perform_capture(write);
+    trk[0].step[0] = (step_t){1,1}; /* An actual note at box 1. */
+    ui.cursor=1; tater_perform_begin(write);
+    assert(!tater_perform_tick() && tater_scene_dial_fill(2)==0);
+    ui.cursor=2; assert(!tater_perform_tick() && tater_scene_dial_fill(2)==127);
+    ui.note_k=1; assert(!tater_perform_tick() && tater_scene_dial_fill(2)==127);
+    ui.cursor=3; assert(!tater_perform_tick() && tater_scene_dial_fill(2)==255 && tater_point_keys==(1u<<4));
+    ui.cursor=4; assert(!tater_perform_tick() && tater_scene_dial_fill(2)==-127 && !tater_point_keys);
+    ui.sheet=1; assert(!tater_perform_tick() && !tater_scene_dial_fill(2) && !tater_point_keys);
+    ui.sheet=0; ui.cursor=3;
+    trk[0].step[3] = (step_t){0,1}; /* A tie or empty step is insufficient. */
+    assert(!tater_perform_tick() && tater_point_keys==(1u<<4));
+    trk[0].step[3] = (step_t){1,1}; ui.cursor=4; /* Key-up auto-advanced. */
+    ui.layer=LY_FX; assert(!tater_perform_tick() && !tater_point_keys);
+    ui.layer=LY_PLAY; song.sel=1; assert(!tater_perform_tick() && !tater_point_keys);
+    song.sel=0; assert(tater_perform_tick() && !tater_point_keys);
+    used=0; tater_perform_dial_observe();
+    assert(used==8 && response[3]==1 && response[4]==5 && response[5]==9);
+    tater_perform_stop(); tater_perform_begin(numeric); /* Approach from step 5. */
+    assert(!tater_perform_tick() && tater_scene_dial_fill(2)==0);
+    ui.cursor=3; assert(tater_perform_tick() && tater_scene_dial_fill(2)==-255);
+    assert(tater_scene_dial_fill(3)==0);
+}
+
 int main(void)
 {
-    demo_and_echo(); four_bars(); choices_and_silence(); strip_lights();
-    puts("Passed note gates, early/wrong echoes, clock wrap, four bars, captures, release ownership and strip lights.");
+    demo_and_echo(); four_bars(); choices_and_silence(); strip_lights(); note_dial();
+    puts("Passed note gates, early/wrong echoes, clock wrap, four bars, captures, release ownership, strip lights and the visible NOTE dial.");
 }

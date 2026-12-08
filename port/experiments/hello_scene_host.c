@@ -20,18 +20,29 @@ static const uint8_t *tater_data;
 static struct { uint32_t buttons, notes; } fm1_in;
 static uint32_t tater_owned, tater_owned_keys;
 static unsigned tater_panel_button(unsigned id) { return id; }
+static int scene_encoder = -1, scene_fill;
+static int tater_scene_dial_fill(unsigned encoder)
+{
+    return encoder == (unsigned)scene_encoder ? scene_fill : 0;
+}
 static unsigned tc_u16(const uint8_t *p) { return p[0] | (unsigned)p[1] << 8; }
 #include "tater_font.h"
 #include "tater_scene.h"
 
 int main(int argc, char **argv)
 {
-    assert(argc == 4);
+    assert(argc == 4 || argc == 6);
     uint8_t font[16000] = {0}, scene[1024];
     FILE *fp = fopen(argv[1], "rb");
     assert(fp && fread(font+8, 1, sizeof font-8, fp) == 14910);
     fclose(fp);
     memcpy(font, "T2C2", 4);
+    if (argc == 6) {
+        font[3] = '3';
+        scene_encoder = atoi(argv[4]);
+        scene_fill = atoi(argv[5]);
+        assert(scene_encoder >= 0 && scene_encoder < 7 && abs(scene_fill) <= 255);
+    }
     font[4] = 8;
     tater_data = font;
     fp = fopen(argv[2], "rb");

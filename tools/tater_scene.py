@@ -2,8 +2,9 @@
 """Lay out numbered TATER cards on the computer using the course's exact font.
 
 The slot stores short glyph runs and rectangles. Sizes, wrapping, choice labels
-and control names are resolved before the transfer. A strip's first byte is its
-top LCD row; a full card starts at zero. An empty scene keeps the current view.
+and control names are resolved before the transfer. Bottom strips store their
+first row and top strips store marker 240 and their height. An empty scene
+keeps the current view.
 """
 from functools import lru_cache
 from pathlib import Path
@@ -19,6 +20,10 @@ BLACK = [k for k in range(27) if k not in WHITE]
 RECT = 128
 FRAME = 129
 FIRST_CONTROL = 130
+FIRST_DIAL = FIRST_CONTROL + 41
+TOP_STRIP = 240
+ENCODERS = ("SELECT", "ALGORITHM", "KNOB1", "KNOB2", "KNOB3", "KNOB4", "PRESETS")
+KNOB_NAME = re.compile(r"\[(KNOB ?[1-4]|SELECT|ALGORITHM|PRESETS)\]")
 
 
 def read_authored_lesson(path):
@@ -99,6 +104,9 @@ def wrap(text, big):
 
 
 def control_tag(name):
+    encoder = name.rstrip("{}|").replace(" ", "")
+    if encoder in ENCODERS:
+        return FIRST_DIAL + ENCODERS.index(encoder)
     if name in BUTTONS:
         return FIRST_CONTROL + BUTTONS.index(name)
     key = re.fullmatch(r"(KEY |@)?([0-9]+)", name)
@@ -113,7 +121,7 @@ def control_tag(name):
 
 def compile_scene(kind, words, left="", right=""):
     kind = kind.lower()
-    if kind not in ("card", "strip", "reply", "big"):
+    if kind not in ("card", "strip", "strip top", "reply", "big"):
         raise ValueError(f"unsupported scene {kind!r}")
     big = kind in ("big", "reply")
     words = re.sub(r"\[BLACK (\d+)\]", r"[@\1]", words)
@@ -123,11 +131,14 @@ def compile_scene(kind, words, left="", right=""):
     rows = wrap(words, big)
     if len(rows) > 8:
         raise ValueError(f"card has {len(rows)} rows; maximum is eight")
-    top = 240 - (12 + 23 * len(rows)) if kind == "strip" else 0
-    scene = bytearray([top])
+    strip = kind in ("strip", "strip top")
+    height = 12 + 23 * len(rows)
+    top = 240 - height if kind == "strip" else 0
+    bottom = height if kind == "strip top" else 240
+    scene = bytearray((TOP_STRIP, bottom) if kind == "strip top" else (top,))
 
     def rectangle(tag, x, y, w, h):
-        if not (0 < w <= 240 and 0 < h <= 240 and 0 <= x <= 240 - w and top <= y <= 240 - h):
+        if not (0 < w <= 240 and 0 < h <= 240 and 0 <= x <= 240 - w and top <= y <= bottom - h):
             raise ValueError(f"shape outside screen in {words!r}")
         scene.extend((tag, x, y, w, h))
 
@@ -135,7 +146,7 @@ def compile_scene(kind, words, left="", right=""):
         if not text:
             return
         w = width(text, large)
-        if not (0 <= x <= 240 - w and top <= y < 240 and len(text) <= 63):
+        if not (0 <= x <= 240 - w and top <= y < bottom and len(text) <= 63):
             raise ValueError(f"text outside screen: {text!r}")
         scene.extend((len(text) + 64 * large, x + w // 2, y))
         scene.extend(text.encode("ascii"))
@@ -169,7 +180,7 @@ def compile_scene(kind, words, left="", right=""):
             rectangle(RECT, start, y + cap + 3, measured, 2)
 
     y = (240 - 30 - len(rows) * 36) // 2 + 6 if big else 18
-    if top:
+    if strip:
         y = top + 8
     for i, line in enumerate(rows):
         if not line:
@@ -178,11 +189,11 @@ def compile_scene(kind, words, left="", right=""):
         small_heading = big and line.startswith(("_", "^"))
         if small_heading and i and not rows[i - 1].startswith(("_", "^")):
             y += 6
-        x = 120 if big else 10 if top else 12
+        x = 120 if big else 10 if strip else 12
         put_line(x, y, line, big and not small_heading, big)
         y += 28 if small_heading else 36 if big else 23
     if left or right:
-        if top:
+        if strip:
             raise ValueError("strips cannot contain bottom choices")
         if y > 191:
             raise ValueError(f"card overlaps its choices: {words!r}")
@@ -196,22 +207,42 @@ def compile_scene(kind, words, left="", right=""):
     return bytes(scene)
 
 
+def _knob_icons(words, fields):
+    """Add the same directional font glyph as the original lesson compiler."""
+    moves = " ".join(fields.get(k, "") for k in ("Do", "Robot"))
+    def framed(match):
+        name = match[1]
+        knob = name.replace(" ", "")
+        word = "KNOB " + knob[-1] if knob.startswith("KNOB") else knob
+        choices = set(re.findall(r"\bturn " + word.lower() + r" (right|left)\b", moves.lower()))
+        icon = "}" if choices == {"right"} else "{" if choices == {"left"} else "|"
+        return "[" + name + " " + icon + "]"
+    return KNOB_NAME.sub(framed, words)
+
+
 def compile_step_scene(fields):
-    if len(fields.keys() & {"Card", "Strip", "Big", "Reply"}) > 1:
+    kinds = ("Card", "Strip", "Strip top", "Big", "Reply")
+    if len(fields.keys() & set(kinds)) > 1:
         raise ValueError("a step may have only one display")
-    for kind in ("Card", "Strip", "Big", "Reply"):
+    for kind in kinds:
         if kind in fields:
-            return compile_scene(kind, fields[kind], fields.get("OCT-", ""), fields.get("OCT+", ""))
+            words = _knob_icons(fields[kind], fields)
+            return compile_scene(kind, words, fields.get("OCT-", ""), fields.get("OCT+", ""))
     return b""
 
 
-def validate_scene(scene):
+def validate_scene(scene, version=3):
+    """Validate every run against the clip and return the minimum course format."""
     if not scene:
-        return
-    top = scene[0]
-    if top >= 240 or len(scene) == 1:
+        return 2
+    if len(scene) < 2 or scene[0] > TOP_STRIP:
         raise ValueError("invalid scene bounds")
-    at = 1
+    if scene[0] == TOP_STRIP:
+        if version < 3 or len(scene) < 3 or not 0 < scene[1] < 240:
+            raise ValueError("invalid top strip")
+        top, bottom, at, required = 0, scene[1], 2, 3
+    else:
+        top, bottom, at, required = scene[0], 240, 1, 2
     while at < len(scene):
         tag = scene[at]
         if tag < RECT:
@@ -219,15 +250,23 @@ def validate_scene(scene):
             end = at + 3 + count
             if not count or end > len(scene):
                 raise ValueError("truncated glyph run")
-            if scene[at + 1] >= 240 or not top <= scene[at + 2] < 240:
+            if scene[at + 1] >= 240 or not top <= scene[at + 2] < bottom:
                 raise ValueError("glyph run outside card")
             if any(not 32 <= c <= 126 for c in scene[at + 3:end]):
                 raise ValueError("invalid glyph run")
         else:
             end = at + 5
-            if tag >= FIRST_CONTROL + 41 or end > len(scene):
+            if tag >= FIRST_DIAL:
+                required = 3
+            if tag >= FIRST_DIAL + (7 if version >= 3 else 0) or end > len(scene):
                 raise ValueError("invalid rectangle")
             x, y, w, h = scene[at + 1:end]
-            if not w or not h or x + w > 240 or not top <= y <= 240 - h:
+            if not w or not h or x + w > 240 or not top <= y <= bottom - h:
                 raise ValueError("rectangle outside card")
         at = end
+
+    return required
+
+
+def scene_version(scene):
+    return validate_scene(scene)

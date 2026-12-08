@@ -40,12 +40,38 @@ static int tater_song_ok(const uint8_t *p,unsigned n)
         tater_song_sections(p+sizeof arrangement,n-sizeof arrangement,0);
 }
 
+/* Lesson 8 edits the working loop. The four stored sections remain available
+ * in full. Only the first bar of the accompaniment and its automation survives. */
+static void tater_bass_bar(void)
+{
+    fm1_irq_off();
+    for (unsigned k=0;k<NTRK;k++) {
+        track_t *t=&trk[k];
+        unsigned first=k ? 16 : 0;
+        t->p[P_SLEN]=16;
+        t->p[P_MUTE]=(k==1 || k==2);
+        memset(t->step+first,0,(NSTEP-first)*sizeof t->step[0]);
+        if (k!=TRK_DRUM)
+            for (unsigned i=first;i<NSTEP;i++) t->step[i].time=ST_REST;
+        memset(t->micro+first,0,NSTEP-first);
+        memset(t->fill+first/4,0,(NSTEP-first)/4);
+        for (unsigned i=0;i<NLOCK;i++)
+            if (t->lock[i].step>=first) t->lock[i]=(plock_t){.step=LOCK_FREE};
+    }
+    fm1_irq_on();
+    track_select(0);
+    cursor_set(0);
+    /* SEQ reopens its last page. Start this exercise on NOTES, boxes 1–16,
+     * even if the learner previously used PATTERN or a different zoom. */
+    ui.fam_last[FAM_SEQ]=ui.zoom=ui.sheet=0;
+}
+
 /* The caller supplies a mounted, validated asset. Wait for the ordinary STOP
  * path to retire playback, recording and a queued song transition before touching
  * its section slots. -1 = rejected, 0 = wait for the next frame, 1 = loaded. */
-static int tater_song_load(const uint8_t *p,unsigned n,unsigned section)
+static int tater_song_load(const uint8_t *p,unsigned n,unsigned section,unsigned setup)
 {
-    if (section>=4 || n<sizeof arrangement) return -1;
+    if (section>=4 || setup>1 || n<sizeof arrangement) return -1;
     if (transport_req==2) return 0;
     if (!tater_song_ok(p,n)) return -1;
     fm1_irq_off();
@@ -65,6 +91,7 @@ static int tater_song_load(const uint8_t *p,unsigned n,unsigned section)
     song.octave=0;
     fm1_irq_on();
     section_load(section);
+    if (setup==1) tater_bass_bar();
     ui.menu=vis_on=0;
     studio_open(SC_TRK);
     /* Stock A/B writes for sections, order and working loop. A repeat of an

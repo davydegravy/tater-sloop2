@@ -37,6 +37,7 @@ static void tater_install(enum tater_start_view view,const uint8_t *record,const
 {
     uint32_t buttons=0,keys=0,enc=0;
     unsigned old_top=tater_visible?tater_overlay_top:240u;
+    unsigned old_end=tater_visible?tater_overlay_end:240u;
     tater_perform_stop();
     tater_behavior=0;
     tater_setup_pending=0;
@@ -52,7 +53,8 @@ static void tater_install(enum tater_start_view view,const uint8_t *record,const
         tater_scene=0;
         tater_scene_size=0;
     }
-    tater_overlay_top=tater_scene?tater_scene[0]:0;
+    tater_overlay_top=tc_scene_top(tater_scene);
+    tater_overlay_end=tc_scene_end(tater_scene);
     tater_point_buttons=tater_point_keys=0;
     if (!rich && view==TATER_STEP) {
         for (unsigned i=0;i<record[2];i++) {
@@ -90,9 +92,17 @@ static void tater_install(enum tater_start_view view,const uint8_t *record,const
     tater_visible=tater_arm_after_paint=(view!=TATER_CLOSED);
     tater_dirty_bands=tater_visible?3:0;
     unsigned new_top=tater_visible?tater_overlay_top:240u;
-    if (new_top>old_top) {
+    unsigned new_end=tater_visible?tater_overlay_end:240u;
+    if (old_top<new_top || old_end>new_end) {
         tater_cover_page=0;
-        lcd_fill(0,old_top,240,new_top-old_top,C_BLACK);
+        if (old_top<new_top && old_top<old_end) {
+            unsigned end=old_end<new_top?old_end:new_top;
+            lcd_fill(0,old_top,240,end-old_top,C_BLACK);
+        }
+        if (old_end>new_end) {
+            unsigned start=old_top>new_end?old_top:new_end;
+            if (start<old_end) lcd_fill(0,start,240,old_end-start,C_BLACK);
+        }
         ui.force=1;
     }
 }
@@ -103,7 +113,7 @@ static void tater_install_view(enum tater_start_view view,const uint8_t *record)
 
 static void tater_local_step(unsigned lesson,unsigned step)
 {
-    unsigned rich=tater_data[3]=='2';
+    unsigned rich=tater_data[3]!='1';
     const uint8_t *l=rich?tc2_lesson(tater_data,lesson):tc_lesson(tater_data,lesson);
     tater_mode=1;
     tater_lesson_no=(uint8_t)lesson;
@@ -126,7 +136,7 @@ static void tater_tick_lesson(void)
     if (tater_setup_pending) {
         unsigned off=tc2_song_offset(tater_data);
         unsigned end=tc_u32(smp_user_xip(tater_mount)+24);
-        int status=tater_song_load(tater_data+off,end-off,2);
+        int status=tater_song_load(tater_data+off,end-off,2,tater_behavior[1]);
         if (!status) return;
         if (status<0) {
             tater_install_view(TATER_SETUP_ERROR,0);
@@ -226,17 +236,20 @@ static void tater_guide(unsigned op,const uint8_t *a,unsigned n)
         ed_b(0); ed_b(tater_mode); ed_b(tater_lesson_no); ed_b(tater_step_no); ed_b(tater_view);
         tater_ed21(tater_revision); tater_ed21(tater_seq);
     } else if ((op==7 || op==13) && n==3) tater_read_events(tater_get21(a),op==13);
-    else if (op==10 && !n && tater_data && tater_data[3]=='2') {
+    else if (op==10 && !n && tater_data && tater_data[3]!='1') {
         uint32_t crc=tc_u32(smp_user_xip(tater_mount)+20);
         ed_b(0);
         for (unsigned i=0;i<5;i++,crc>>=7) ed_b(crc);
     } else if (op==11 && n==5 && tater_mode==2 && tater_get21(a)==tater_revision &&
-               tater_data && tater_data[3]=='2' && a[3] && a[3]<=tater_data[6]) {
+               tater_data && tater_data[3]!='1' && a[3] && a[3]<=tater_data[6]) {
         const uint8_t *lesson=tc2_lesson(tater_data,a[3]);
         if (!a[4] || a[4]>lesson[1]) { ed_b(1); return; }
         tater_lesson_no=a[3]; tater_step_no=a[4];
         tater_install(TATER_STEP,0,tc2_step(lesson,a[4]));
         ed_b(0);
+    } else if (op==15 && n==3 && tater_get21(a)==tater_revision && tater_behavior && hb_external(tater_behavior)) {
+        if (!tater_listening) { ed_b(3); return; }
+        ed_b(0); tater_perform_dial_observe();
     } else if (op==12 && n==3 && tater_get21(a)==tater_revision && tater_behavior) {
         if (!tater_listening) { ed_b(3); return; }
         ed_b(0); tater_perform_observe();

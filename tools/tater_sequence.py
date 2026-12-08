@@ -2,7 +2,10 @@
 """Compile authored performance actions and evaluate them in a computer-led lesson."""
 import re
 
-AUTO, NEXT, ECHO, PLAYING, STOPPED, BARS, DELAY, ANY, SETUP = range(9)
+from tater_pack import BUTTONS, KNOBS
+
+AUTO, NEXT, ECHO, PLAYING, STOPPED, BARS, DELAY, ANY, SETUP, PAGE, DIAL, DIAL_NOTES = range(12)
+NO_VALUE = 127
 SILENT = 128
 NOTE_OFFSETS = dict(C=0, D=2, E=4, F=5, G=7, A=9, B=11)
 WHITE_KEYS = tuple(i for i in range(27) if (53 + i) % 12 in NOTE_OFFSETS.values())
@@ -61,8 +64,81 @@ def validate_behavior(b):
         raise ValueError("Invalid performance action argument")
 
 
-def compile_behavior(fields, phrases):
+def validate_behavior3(b):
+    if len(b) < 5:
+        raise ValueError("Incomplete performance record")
+    if b[0] == SETUP and b[1] == 1:
+        if len(b) == 5 and not any(b[2:]):
+            return
+        raise ValueError("Invalid setup record")
+    if b[0] not in (PAGE, DIAL, DIAL_NOTES):
+        return validate_behavior(b)
+    if not 0 < b[1] < NO_VALUE or b[3] or b[4]:
+        raise ValueError("Invalid page or dial record")
+    if b[0] == PAGE:
+        if len(b) == 5 and b[2] <= len(BUTTONS):
+            return
+    elif (len(b) >= 7 and b[2] == 0 and b[5] < len(KNOBS) and b[6] < NO_VALUE):
+        if b[0] == DIAL and len(b) == 7:
+            return
+        if (b[0] == DIAL_NOTES and len(b) == 11 and b[7] < 127 and b[8] < 27
+                and 1 <= b[6] <= 16 and int.from_bytes(b[9:], "little") & (1 << (b[6] - 1))):
+            return
+    raise ValueError("Invalid page, control, target or required notes")
+
+
+def _compile_observation(fields, words):
+    actions = set(fields) - {"Card", "Strip", "Strip top", "Big", "Until", "Page", "Do", "Dial", "Robot"}
+    if actions:
+        raise ValueError(f"Unsupported additional page or dial fields: {', '.join(sorted(actions))}")
+    until = fields["Until"]
+    do = fields.get("Do", "")
+    if until.startswith("page "):
+        heading = re.fullmatch(r"page (?:is )?(.+)", until)
+        if not heading:
+            raise ValueError("Missing page name")
+        page = heading[1]
+        if "Page" in fields or "Dial" in fields:
+            raise ValueError("A page wait cannot also request a dial")
+        button = 0
+        if do:
+            if not do.startswith("press ") or do[6:] not in BUTTONS:
+                raise ValueError(f"Unsupported page action {do!r}")
+            button = BUTTONS.index(do[6:]) + 1
+        record = bytes((PAGE, words["pages"][page], button, 0, 0))
+    else:
+        page = words["pages"][fields["Page"]]
+        dial = re.fullmatch(r"(.+) says (\d+)", fields.get("Dial", until))
+        if not dial or dial[1] not in KNOBS or int(dial[2]) >= NO_VALUE:
+            raise ValueError("Expected a printed encoder name and numerical dial value")
+        knob = KNOBS.index(dial[1])
+        value = int(dial[2])
+        if "Dial" not in fields:
+            if do and do != f"turn {dial[1]}":
+                raise ValueError(f"Unsupported dial action {do!r}")
+            record = bytes((DIAL, page, 0, 0, 0, knob, value))
+        else:
+            notes = re.fullmatch(r"(.+) has notes on box(?:es)? (\d+(?: \d+)*)", until)
+            tap = re.fullmatch(r"tap (\S+)", do)
+            if not notes or not tap:
+                raise ValueError("A note-writing dial step requires its track, boxes and piano key")
+            boxes = [int(number) for number in notes[2].split()]
+            if not all(1 <= box <= 16 for box in boxes):
+                raise ValueError("Note box outside 1–16")
+            mask = sum(1 << (box-1) for box in set(boxes))
+            record = bytes((DIAL_NOTES, page, 0, 0, 0, knob, value,
+                            words["tracks"][notes[1]], note_key(tap[1]))) + mask.to_bytes(2, "little")
+    validate_behavior3(record)
+    return record
+
+
+def compile_behavior(fields, phrases, words=None):
     """The field mapping preserves the Markdown's labels. Phrase names map to note text."""
+    until = fields.get("Until", "")
+    if "Page" in fields or "Dial" in fields or until.startswith("page "):
+        if words is None or not until:
+            raise ValueError("A page or dial wait needs the fit's words and an Until condition")
+        return _compile_observation(fields, words)
     supported = {"Setup", "Card", "Strip", "Big", "Reply", "OCT+", "Do",
                  "Until", "Wait", "Play", "Echo", "Keys"}
     extra = fields.keys() - supported
@@ -88,6 +164,8 @@ def compile_behavior(fields, phrases):
     if action == "Setup":
         # The packer maps a fit's authored setup to its validated song resource.
         op = SETUP
+        if words is not None:
+            arg = words["setups"][fields["Setup"]]
     elif action == "OCT+":
         op = NEXT
     elif action == "Echo":
@@ -121,15 +199,16 @@ def compile_behavior(fields, phrases):
     result = bytes((op, arg, speed, len(play), len(echo))) + play + echo
     if len(result) > 255:
         raise ValueError("Action record exceeds 255 bytes")
-    validate_behavior(result)
+    (validate_behavior3 if words is not None else validate_behavior)(result)
     return result
 
 
 class Behavior:
     def __init__(self, record):
-        validate_behavior(record)
+        validate_behavior3(record)
         self.record = record
         self.op = record[0] & 127
+        self.wants_dial = self.op in (PAGE, DIAL, DIAL_NOTES)
         self.demo_ms = record[2] * record[3] * 10
         self.echo_keys = record[5 + record[3]:]
         self.reset_input()
@@ -152,7 +231,21 @@ class Behavior:
         elif self.op == ANY and change > 0 and 14 <= control < 41:
             self.hit = True
 
-    def ready(self, elapsed_ms, music_q8, playing):
+    def ready(self, elapsed_ms, music_q8, playing, observation=None):
+        if self.wants_dial:
+            if observation is None:
+                return False
+            page, value, notes = observation
+            if page != self.record[1]:
+                return False
+            if self.op == PAGE:
+                return True
+            if value == NO_VALUE:
+                return False
+            if self.op == DIAL:
+                return value == self.record[6]
+            required = int.from_bytes(self.record[9:11], "little")
+            return notes & required == required
         if elapsed_ms < self.demo_ms:
             return False
         if self.op in (NEXT, ANY):

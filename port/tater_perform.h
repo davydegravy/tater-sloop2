@@ -6,6 +6,29 @@
 
 static void tater_ed21(uint32_t n);
 static const uint8_t *tater_behavior;
+#include "tater_dial.h"
+static unsigned tater_dial_start = HB_NO_VALUE;
+static int tater_dial_frame;
+
+static int tater_scene_dial_fill(unsigned encoder)
+{
+    if (tater_behavior && (tater_behavior[0] == HB_DIAL || tater_behavior[0] == HB_DIAL_NOTES)
+        && tater_behavior[5] == encoder) return tater_dial_frame;
+    return 0;
+}
+
+static void tater_dial_frame_update(const uint8_t *b, hb_observation obs)
+{
+    int fill = 0;
+    if (b[0] != HB_PAGE && obs.page == b[1] && obs.value != HB_NO_VALUE) {
+        if (tater_dial_start == HB_NO_VALUE) tater_dial_start = obs.value;
+        fill = hb_dial_fill(tater_dial_start, obs.value, b[6]);
+    }
+    if (tater_dial_frame != fill) {
+        tater_dial_frame = fill;
+        tater_dirty_bands = 3;
+    }
+}
 static uint32_t tater_perform_start_ms, tater_perform_start_music;
 static hb_input tater_perform_input;
 static uint8_t tater_waited_bars;
@@ -44,6 +67,7 @@ static void tater_perform_capture(const uint8_t *b)
     tater_capture_enc = 0;
     tater_point_buttons = op == HB_NEXT ? tater_capture :
         (op == HB_PLAYING || op == HB_STOPPED) ? 1u << panel.btn[B_PLAY] : 0;
+    if (op == HB_PAGE && b[2]) tater_point_buttons = 1u << tater_panel_button(b[2]-1u);
     tater_point_keys = 0;
 }
 
@@ -52,6 +76,7 @@ static void tater_perform_begin(const uint8_t *b)
     tater_behavior = b;
     tater_perform_input = (hb_input){0};
     tater_waited_bars = 0;
+    if (hb_external(b)) tater_dial_frame_update(b, tater_dial_read(b));
     uint32_t flags = irq_save();
     tater_perform_start_ms = fm1_ms;
     tater_perform_start_music = tater_music_units;
@@ -71,6 +96,8 @@ static void tater_perform_stop(void)
     tater_demo_light = tater_demo_remaining = 0;
     irq_restore(flags);
     tater_behavior = 0;
+    tater_dial_start = HB_NO_VALUE;
+    tater_dial_frame = 0;
 }
 
 static void tater_perform_gap(void)
@@ -96,6 +123,13 @@ static unsigned tater_musical_q8(void)
 static int tater_perform_tick(void)
 {
     const uint8_t *b = tater_behavior;
+    if (hb_external(b)) {
+        hb_observation obs = tater_dial_read(b);
+        tater_dial_frame_update(b, obs);
+        tater_point_keys = b[0] == HB_DIAL_NOTES && obs.page == b[1] && obs.value == b[6] &&
+            !(obs.notes & (1u << (b[6]-1))) ? 1u << b[8] : 0;
+        return hb_observed_ready(b, obs);
+    }
     unsigned elapsed = fm1_ms - tater_perform_start_ms;
     unsigned hint = 0;
     if (elapsed >= hb_duration(b)) {
@@ -117,6 +151,17 @@ static void tater_perform_observe(void)
     ed_b(song.playing != 0);
     tater_ed21(tater_musical_q8());
     tater_ed21(elapsed < TATER_SEQ_MASK ? elapsed : TATER_SEQ_MASK);
+}
+
+/* Pure read for a matching live C3 prompt. The host uses these observations
+ * to evaluate the same condition and chooses when to present the next step. */
+static void tater_perform_dial_observe(void)
+{
+    hb_observation obs = tater_dial_read(tater_behavior);
+    tater_ed21(tater_revision);
+    ed_b(obs.page);
+    ed_b(obs.value);
+    tater_ed21(obs.notes);
 }
 
 #endif

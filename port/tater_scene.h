@@ -1,17 +1,25 @@
 /* SPDX-License-Identifier: GPL-3.0-only
  * Draw a validated scene into the current full-width band of SLOOP's canvas. */
 static unsigned tater_panel_button(unsigned id);
+static int tater_scene_dial_fill(unsigned encoder);
 
 static void tater_scene_frame(unsigned tag, unsigned x, unsigned y, unsigned w, unsigned h)
 {
-    unsigned held = 0;
-    if (tag >= TC_CONTROL_FRAME) {
+    int fill = 0;
+    if (tag >= TC_DIAL_FRAME) {
+        fill = tater_scene_dial_fill(tag - TC_DIAL_FRAME);
+    } else if (tag >= TC_CONTROL_FRAME) {
+        unsigned held;
         unsigned id = tag - TC_CONTROL_FRAME;
         if (id < 14)
             held = (fm1_in.buttons | tater_owned) >> tater_panel_button(id) & 1;
         else
             held = (fm1_in.notes | tater_owned_keys) >> (id - 14) & 1;
+        fill = held ? 255 : 0;
     }
+    unsigned amount = fill < 0 ? -fill : fill;
+    unsigned columns = w > 2 ? amount * (w-2) / 255 : 0;
+    unsigned start = fill < 0 ? w-1-columns : 1;
     /* Three-pixel rounded corners sampled from the original guide's ring.
      * Repainting a held frame swaps ink and paper inside its border. */
     static const uint16_t corners[2][9] = {
@@ -25,12 +33,13 @@ static void tater_scene_frame(unsigned tag, unsigned x, unsigned y, unsigned w, 
         unsigned dy = row < h-1-row ? row : h-1-row;
         for (unsigned col = 0; col < w; ++col) {
             unsigned dx = col < w-1-col ? col : w-1-col;
+            unsigned inked = amount == 255 || (col >= start && col < start + columns);
             uint16_t color;
             if (dx < 3 && dy < 3)
-                color = corners[held][dy*3+dx];
+                color = corners[inked][dy*3+dx];
             else if (!dx || !dy)
                 color = TATER_INK;
-            else if (held)
+            else if (inked)
                 color = (uint16_t)(TATER_PAPER + TATER_INK - swap16(dst[col]));
             else
                 continue;
@@ -43,7 +52,7 @@ static void tater_scene_draw(const uint8_t *p, unsigned size)
 {
     const uint8_t *end = p + size;
     if (!size) return;
-    ++p; /* The caller supplied a paper canvas clipped to the scene's top. */
+    p += 1 + (*p == TC_TOP_STRIP); /* Canvas is clipped to the overlay bounds. */
     while (p != end) {
         unsigned tag = *p++, x = *p++, y = *p++;
         if (tag < TC_RECT) {

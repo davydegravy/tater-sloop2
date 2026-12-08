@@ -42,10 +42,11 @@ def host_renderer(work):
     subprocess.run([os.environ.get("CC", "cc"), "-std=c11", "-O1", "-fsanitize=undefined",
                     *["-I" + str(p) for p in includes], Path(__file__).with_name("hello_scene_host.c"),
                     "-o", exe], check=True)
-    def render(scene, held=-1):
+    def render(scene, held=-1, encoder=None, fill=0):
         packed = work/"scene"
         packed.write_bytes(scene)
-        return subprocess.check_output([exe, FONT, packed, str(held)])
+        dial = [] if encoder is None else [str(encoder), str(fill)]
+        return subprocess.check_output([exe, FONT, packed, str(held), *dial])
     return render
 
 

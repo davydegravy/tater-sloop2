@@ -27,7 +27,7 @@ static void tater_font_line(int center,int y,int large,const char *s,unsigned n)
         {0xfe54, 0xd42d, 0xb206, 0x9000},
         {0xfe54, 0xd40d, 0xb226, 0x9000},
     };
-    unsigned scene_format = tater_data[3] == '2';
+    unsigned scene_format = tater_data[3] != '1';
     const uint16_t *ramp = large ? large_ramp[scene_format] : small_ramp[scene_format];
     const uint8_t *data=font+6+8*font[0];
     for (unsigned i=0;i<n;i++) {

@@ -24,7 +24,7 @@ static void tater_light_group(uint8_t *bright, uint8_t *dim, uint8_t *back,
 static void tater_panel_lights(uint8_t *bright, uint8_t *dim, uint8_t *back)
 {
     if (!tater_visible) return;
-    if (!tater_overlay_top)
+    if (!tater_overlay_top && tater_overlay_end == 240)
         for (unsigned c = 0; c < FM1_NCOL; c++)
             bright[c] = dim[c] = back[c] = 0;
     uint32_t phase = fm1_ms % 500u;

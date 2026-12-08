@@ -79,7 +79,7 @@ index 9b0d354..dc6e853 100644
 +#include "tater_sloop.h"     /* TATER: the fit and shared card */
  #include "main.c"
 diff --git a/firmware/src/lcd.c b/firmware/src/lcd.c
-index a337a3c..35e219e 100644
+index a337a3c..1f8eef1 100644
 --- a/firmware/src/lcd.c
 +++ b/firmware/src/lcd.c
 @@ -45,9 +45,12 @@ static void lcd_data(const void *p, uint32_t n)
@@ -99,7 +99,7 @@ index a337a3c..35e219e 100644
  static void lcd_fill(uint32_t x, uint32_t y, uint32_t w, uint32_t h, uint16_t c)
  {
      uint32_t i, n, k, sw = (uint16_t)((c >> 8) | (c << 8));
-+    h = tater_uncovered_rows(y,h); /* TATER: draw up to the top of the overlay */
++    tater_clip_rows(&y,&h); /* TATER: keep covered rows on screen */
      if (!w || !h || x >= 240u || y >= 240u)
          return;
      if (x + w > 240u)
@@ -107,7 +107,7 @@ index a337a3c..35e219e 100644
 
  static void lcd_blit(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint16_t *px)
  {
-+    h = tater_uncovered_rows(y,h); /* TATER: draw up to the top of the overlay */
++    px += w*tater_clip_rows(&y,&h); /* TATER: skip covered rows in both source and LCD */
      if (!w || !h)
          return;
      lcd_window(x, y, x + w - 1u, y + h - 1u);

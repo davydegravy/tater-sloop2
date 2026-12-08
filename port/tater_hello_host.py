@@ -7,6 +7,7 @@ from tater_song import from_u35, save_before_lesson
 
 FIT = "sloop-2.8.5"
 RESOURCE_INFO, PRESENT_RESOURCE, OBSERVE, TIMED_EVENTS = 10, 11, 12, 13
+READ_DIAL = 15
 
 
 def timed_events(reply):
@@ -20,6 +21,17 @@ def timed_events(reply):
     events = [(from_u21(reply[p:p+3]), reply[p+3], reply[p+4]-64, from_u21(reply[p+5:p+8]))
               for p in range(5, len(reply), 8)]
     return cursor, events
+
+
+def dial_observation(reply, revision):
+    """Decode the visible NOTES dial and the bass pattern stored in steps 1–16."""
+    if len(reply) != 10 or reply[:5] != bytes([READ_DIAL, 0]) + u21(revision):
+        raise RuntimeError(f"instrument could not read the requested dial: {list(reply)}")
+    page, value = reply[5:7]
+    mask = from_u21(reply[7:10])
+    if page not in (0, 1) or (value != 127 and not 1 <= value <= 64) or mask > 0xffff:
+        raise ValueError("invalid SLOOP NOTE dial observation")
+    return page, value, mask
 
 
 class HelloLesson:
@@ -105,7 +117,13 @@ class HelloLesson:
             raise RuntimeError(f"instrument could not observe the current prompt: {list(reply)}")
         music_q8 = from_u21(reply[6:9])
         elapsed_ms = from_u21(reply[9:12])
-        if behavior.ready(elapsed_ms, music_q8, bool(reply[5])):
+        observation = None
+        if behavior.wants_dial:
+            dial = bytes(self.exchange(bytes([READ_DIAL]) + u21(self.revision)))
+            if dial == bytes([READ_DIAL, 3]):
+                return False
+            observation = dial_observation(dial, self.revision)
+        if behavior.ready(elapsed_ms, music_q8, bool(reply[5]), observation):
             self.present_step(self.step+1)
         return self.step == 0
 

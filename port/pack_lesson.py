@@ -8,19 +8,20 @@ import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tools"))
 from house_one import encode_song, validate_song
 from tater_course2 import course_image
-from tater_scene import read_authored_lesson
+FIT_WORDS = {
+    "pages": {"NOTES": 1},
+    "tracks": {"bass": 0},
+    "setups": {
+        "song HOUSE ONE section C; track lead": 0,
+        "song HOUSE ONE section C, 1 bar; bass empty; mute lead chords; track bass; page TRACKS": 1,
+    },
+}
 
 
 def pack_lesson(paths):
-    for path in paths:
-        _, _, _, steps = read_authored_lesson(path)
-        for step in steps:
-            setup = step.get("Setup")
-            if setup is not None and setup != "song HOUSE ONE section C; track lead":
-                raise ValueError(f"unsupported SLOOP 2.8.5 setup: {setup}")
     song = encode_song()
     validate_song(song)
-    image = course_image(paths,song,"sloop-2.8.5")
+    image = course_image(paths,song,"sloop-2.8.5",words=FIT_WORDS)
     if len(image)-32 > 81408:
         raise ValueError("course exceeds a SLOOP 2.8.5 sample slot")
     return image

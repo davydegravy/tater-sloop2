@@ -26,7 +26,7 @@ static unsigned tc2_song_offset(const uint8_t *p)
 
 static int tc2_course_ok(const uint8_t *p, unsigned len)
 {
-    if (len<12 || memcmp(p,"T2C2",4) || !p[6] || p[6]>63 || p[7]) return 0;
+    if (len<12 || (memcmp(p,"T2C",3) || (p[3]!='2' && p[3]!='3')) || !p[6] || p[6]>63 || p[7]) return 0;
     unsigned font=tc_u16(p+4), first=10u+2u*p[6];
     if (first>font || tc2_song_offset(p)>len || tc_u16(p+10)!=first) return 0;
     for (unsigned i=0;i<p[6];i++) {
@@ -43,8 +43,8 @@ static int tc2_course_ok(const uint8_t *p, unsigned len)
         for (unsigned step=0;step<count;step++) {
             if (at+3>end) return 0;
             unsigned size=tc_u16(p+at), behavior=p[at+2];
-            if (size<3u+behavior || at+size>end || !hb_valid(p+at+3,behavior) ||
-                !tater_scene_ok(p+at+3+behavior,size-3-behavior)) return 0;
+            if (size<3u+behavior || at+size>end || !(p[3]=='3'?hb_valid3(p+at+3,behavior):hb_valid(p+at+3,behavior)) ||
+                !tater_scene_version_ok(p+at+3+behavior,size-3-behavior,p[3]-'0')) return 0;
             at+=size;
         }
         if (at!=end) return 0;

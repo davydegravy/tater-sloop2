@@ -139,6 +139,7 @@ UI_SMALL static void tater_after_draw(void)
             continue;
         unsigned end=120u*(band+1u), top=120u*band;
         if (top<tater_overlay_top) top=tater_overlay_top;
+        if (end>tater_overlay_end) end=tater_overlay_end;
         if (end<=top) continue;
         cv_begin(240,end-top,TATER_PAPER);
         cv_oy=-(int)top;
