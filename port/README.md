@@ -1,7 +1,6 @@
 # port/: the record of one fitting
 
-Empty in the kit. In a fitted copy, the assistant writes these as the fitting goes (`docs/FITTING.md`), so that
-anyone, or another assistant, can pick the work up from the files alone.
+This fit builds on SLOOP 2.8.5. The [five-step emulator results](STAGE-4-RESULTS.md) include the lesson screens and the remaining application space.
 
 | File | What it holds | Written in |
 |---|---|---|

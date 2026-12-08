@@ -1,8 +1,10 @@
 # Room for TATER on SLOOP 2.8.5
 
-Measured 2026-12-07 on the unchanged SLOOP 2.8.5 build. The downloaded firmware matched the published release
-byte for byte. Start the five-step control lesson with all of SLOOP’s features enabled. The first build with the
-player will give its actual cost on this firmware. [Stock build and size report](https://github.com/davydegravy/tater-sloop2/actions/runs/47945359469)
+Measured 2026-12-07 on the unchanged SLOOP 2.8.5 build. The download from build `47945359469` at `b855a2a`
+matched the published release byte for byte. The 610,076-byte stock package has SHA-256
+`b0446effb840740a3aa5c386ce004e79334e4f833d48d82a9eb5edbfde92ae67`.
+Start the five-step control lesson with all of SLOOP’s features enabled.
+[Stock build and size report](https://github.com/davydegravy/tater-sloop2/actions/runs/47945359469)
 
 | What needs room | Stock 2.8.5 measurement | What it allows |
 | --- | ---: | --- |
@@ -26,21 +28,42 @@ The linker puts ordinary static state in `.data` and `.bss`. The build also repo
 (22,772 of 29,384 used) and 10,164 bytes free in the large-buffer pool (333,900 of 344,064 used). The linker assigns
 these regions separately. Count the player’s ordinary variables against the 38,964-byte figure. [Stock linker script](../firmware/firmware/app.ld)
 
-### First fitted build · empty-pack start card
+### Fitted builds · empty-pack start card
 
-The GitHub build at `edcac68` includes both octave-button choices, the empty-course reply and the screen
-restoration. It used the same compiler, original boot picture and release settings as the stock baseline.
-[Build and downloaded package](https://github.com/davydegravy/tater-sloop2/actions/runs/47975846255)
+Build `47975846255` at `edcac68` added the card, both octave-button choices and the return to SLOOP. Build
+`47976931090` at `182f706` kept stock LCD transfers behind the visible card. Both used the stock baseline’s
+compiler, boot picture and release settings.
 
-| Region | Stock used | Fitted used | Added | Free after the card |
+| Region | Stock used | First card used | Card with LCD timing fix used | Added over stock | Free with LCD timing fix |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Application flash | 571,820 | 572,644 | 572,692 | 872 | 8,872 |
+| Ordinary RAM | 59,340 | 59,356 | 59,356 | 16 | 38,948 |
+| Low RAM | 22,772 | 22,772 | 22,772 | 0 | 6,612 |
+| Buffer pool | 333,900 | 333,900 | 333,900 | 0 | 10,164 |
+
+The LCD timing fix added 48 application bytes. That intermediate build left 7,848 application bytes for further
+changes after keeping the requested 1,024-byte margin. Each fitted package is 610,076 bytes.
+
+| Fitted build | Package SHA-256 |
+| --- | --- |
+| [First card, 47975846255](https://github.com/davydegravy/tater-sloop2/actions/runs/47975846255) | `50b005a4764f436945e240f564f13bbc13b3feaaf6777cc9a196bfe8886cf7fd` |
+| [Card with LCD timing fix, 47976931090](https://github.com/davydegravy/tater-sloop2/actions/runs/47976931090) | `af8fd69465821ee57d1c2ecf9ed76d8808b5099b4b1b80bddb38208be2582e0b` |
+
+### Fitted builds · five-step lesson
+
+| Fitted application | Application bytes | Growth over stock | Flash free | Ordinary RAM used |
 | --- | ---: | ---: | ---: | ---: |
-| Application flash | 571,820 | 572,644 | 824 | 8,920 |
-| Ordinary RAM | 59,340 | 59,356 | 16 | 38,948 |
-| Low RAM | 22,772 | 22,772 | 0 | 6,612 |
-| Buffer pool | 333,900 | 333,900 | 0 | 10,164 |
+| [Panel lights](https://github.com/davydegravy/tater-sloop2/actions/runs/47977379119) | 572,820 | 1,000 | 8,744 | 59,356 |
+| [Course storage and transfer](https://github.com/davydegravy/tater-sloop2/actions/runs/47978171772) | 575,392 | 3,572 | 6,172 | 59,404 |
+| [Control lesson, both modes](https://github.com/davydegravy/tater-sloop2/actions/runs/47978734880) | 579,268 | 7,448 | 2,296 | 60,076 |
+| [Two-line completion screen](https://github.com/davydegravy/tater-sloop2/actions/runs/47979651550) | 579,284 | 7,464 | 2,280 | 60,076 |
+| [Computer connection screen](https://github.com/davydegravy/tater-sloop2/actions/runs/47980003152) | 579,352 | 7,532 | 2,212 | 60,076 |
 
-The remaining application allowance is 7,896 bytes after keeping the requested 1,024-byte margin. The
-610,076-byte fitted package has SHA-256 `50b005a4764f436945e240f564f13bbc13b3feaaf6777cc9a196bfe8886cf7fd`.
+The final package SHA-256 is `afdf74f43b03effbec08caf12c5625d5183cdc987e5249819b83a51bda785bec`.
+The flash budget has **1,188 bytes** available after the 1,024-byte reserve. No SLOOP feature was removed.
+The fit adds 736 bytes of ordinary RAM, with 38,228 free. Low RAM still has 6,612 bytes free and the
+buffer pool has 10,164. The 16,256-byte course file contains a 32-byte header and 16,224 bytes of payload.
+The payload includes the 14,910-byte font and the 1,024-byte progress area. [Five-step results](STAGE-4-RESULTS.md)
 
 ## Lesson storage
 
@@ -58,9 +81,8 @@ include both Google Sans sizes. Each row represents one slot. [Reference packer]
 | All 30 lessons | 57,588 | 17,284 | 6,536 | 5,512 |
 
 The final four-track course needs a new measurement once it is packed. The reference file is for SLOOP 3.
-SLOOP 2.8.5’s stock sample writer accepts sample headers with zones. The fitted sender and firmware still need to
-identify their own course, distinguish an empty slot from an unrecognised one and demonstrate a transfer beside an
-existing USR3+4 kit in the emulator. [Stock sample writer](../firmware/firmware/src/editor.c)
+SLOOP 2.8.5’s stock sample writer accepts sample headers with zones. The fitted sender and firmware identify a
+course, recognise an interrupted transfer and preserve both halves of a USR3+4 kit. [Storage tests](evidence/storage/README.md) · [Stock sample writer](../firmware/firmware/src/editor.c)
 
 On 2026-12-07 the owner answered “yes” to preferring USR2 when it is empty. That leaves USR1 available for an
 instrument and USR3+4 for a large kit. When USR2 is occupied, use another verified empty slot while preserving

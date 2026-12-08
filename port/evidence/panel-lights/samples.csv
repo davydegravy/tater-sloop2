@@ -1,0 +1,148 @@
+case,emulated_ms,lit_matrix_ids,led_duty_fractions
+welcome,2200,0 1,0:0.082 1:0.082
+welcome,2220,0 1,0:0.037 1:0.037
+welcome,2240,,
+welcome,2260,,
+welcome,2280,,
+welcome,2300,,
+welcome,2320,,
+welcome,2340,,
+welcome,2360,,
+welcome,2380,,
+welcome,2400,,
+welcome,2420,,
+welcome,2440,,
+welcome,2460,,
+welcome,2480,,
+welcome,2500,,
+welcome,2520,,
+welcome,2540,0 1,0:0.031 1:0.031
+welcome,2560,0 1,0:0.082 1:0.082
+welcome,2580,0 1,0:0.070 1:0.070
+welcome,2600,0 1,0:0.025 1:0.025
+welcome,2620,,
+welcome,2640,0 1,0:0.020 1:0.020
+welcome,2660,0 1,0:0.065 1:0.065
+welcome,2680,0 1,0:0.090 1:0.090
+welcome,2700,0 1,0:0.070 1:0.070
+welcome,2720,0 1,0:0.025 1:0.025
+welcome,2740,,
+welcome,2760,,
+welcome,2780,,
+welcome,2800,,
+welcome,2820,,
+welcome,2840,,
+welcome,2860,,
+welcome,2880,,
+welcome,2900,,
+welcome,2920,,
+welcome,2940,,
+welcome,2960,,
+welcome,2980,,
+welcome,3000,,
+welcome,3020,0 1,0:0.030 1:0.030
+welcome,3040,0 1,0:0.075 1:0.075
+welcome,3060,0 1,0:0.092 1:0.090
+welcome,3080,0 1,0:0.057 1:0.058
+welcome,3100,0 1,0:0.012 1:0.012
+welcome,3120,,
+welcome,3140,0 1,0:0.030 1:0.030
+welcome,3160,0 1,0:0.075 1:0.075
+welcome,3180,0 1,0:0.090 1:0.092
+welcome,3200,0 1,0:0.090 1:0.090
+welcome,3220,0 1,0:0.047 1:0.047
+welcome,3240,,0:0.002 1:0.002
+welcome,3260,,
+welcome,3280,,
+welcome,3300,,
+welcome,3320,,
+welcome,3340,,
+welcome,3360,,
+welcome,3380,,
+welcome,3400,,
+welcome,3420,,
+welcome,3440,,
+welcome,3460,,
+welcome,3480,,
+no-course,2200,0,0:0.090
+no-course,2220,0,0:0.047
+no-course,2240,,0:0.002
+no-course,2260,,
+no-course,2280,,
+no-course,2300,,
+no-course,2320,,
+no-course,2340,,
+no-course,2360,,
+no-course,2380,,
+no-course,2400,,
+no-course,2420,,
+no-course,2440,,
+no-course,2460,,
+no-course,2480,,
+no-course,2500,,
+no-course,2520,,0:0.010
+no-course,2540,0,0:0.056
+no-course,2560,0,0:0.090
+no-course,2580,0,0:0.080
+no-course,2600,0,0:0.035
+no-course,2620,,
+no-course,2640,0,0:0.012
+no-course,2660,0,0:0.057
+no-course,2680,0,0:0.090
+no-course,2700,0,0:0.080
+no-course,2720,0,0:0.035
+no-course,2740,,
+no-course,2760,,
+no-course,2780,,
+no-course,2800,,
+no-course,2820,,
+no-course,2840,,
+no-course,2860,,
+no-course,2880,,
+no-course,2900,,
+no-course,2920,,
+no-course,2940,,
+no-course,2960,,
+no-course,2980,,
+no-course,3000,,
+no-course,3020,0,0:0.022
+no-course,3040,0,0:0.067
+no-course,3060,0,0:0.090
+no-course,3080,0,0:0.067
+no-course,3100,0,0:0.022
+no-course,3120,,
+no-course,3140,0,0:0.022
+no-course,3160,0,0:0.068
+no-course,3180,0,0:0.090
+no-course,3200,0,0:0.067
+no-course,3220,0,0:0.022
+no-course,3240,,
+no-course,3260,,
+no-course,3280,,
+no-course,3300,,
+no-course,3320,,
+no-course,3340,,
+no-course,3360,,
+no-course,3380,,
+no-course,3400,,
+no-course,3420,,
+no-course,3440,,
+no-course,3460,,
+no-course,3480,,
+stock,3200,8,8:0.089
+stock,4450,8 21,8:0.091 21:0.089
+stock-seq,4450,11,11:0.093 14:0.004 21:0.004 28:0.004 35:0.004
+direct-dismissal,3200,8,8:0.090
+direct-dismissal,4450,8 21,8:0.092 21:0.090
+direct-dismissal-seq,4450,11,11:0.093 14:0.004 21:0.004 28:0.004 35:0.004
+reply-dismissal,3200,8,8:0.090
+reply-dismissal,4450,8 21,8:0.092 21:0.090
+reply-dismissal-seq,4450,11,11:0.093 14:0.004 21:0.004 28:0.004 35:0.004
+computer-wait,2540,0,0:0.057
+computer-wait,2580,0,0:0.076
+computer-wait,2620,,
+computer-wait,2680,0,0:0.091
+computer-wait,2720,0,0:0.030
+computer-wait,2830,,
+computer-wait,3050,0,0:0.090
+computer-wait,3180,0,0:0.090

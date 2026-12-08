@@ -70,3 +70,31 @@ Host checks exercised short taps and releases, simulated LCD writes over a card 
 30-lesson reference pack. The results determined where SLOOP must keep track of a held key, when it must
 repaint a card and which bytes to check when reopening a course. The first fitted emulator build will test
 the startup card and its **Just play** exit. [Design, results and commands](STAGE-4-DESIGN.md)
+
+### First fitted start card, 2026-12-07
+
+In fm1-emu 0.4.0, [OCT+] on the start card opened **No lessons loaded.** With [OCT-] **Just play** from
+either card, TRACKS at 3,290 ms and playback after [PLAY] at 4,050 ms matched stock SLOOP 2.8.5 pixel
+for pixel. [Start card](evidence/start-card/start-card.png) · [No lessons loaded](evidence/start-card/empty-course.png) ·
+[TRACKS](evidence/start-card/just-play-tracks.png) · [Playing](evidence/start-card/playing.png)
+
+Holding [OCT-] to leave the card preserved the first note’s octave. A separate [OCT-] press on TRACKS
+lowered the next note one octave. The stock and fitted recordings matched across all 187,904 stereo
+audio frames.
+
+With LCD transfer timing enabled, [PLAY] started SLOOP while the card stayed intact in the captures at
+2,700, 3,100 and 3,550 ms. After [OCT-] **Just play**, the playing indicator at 4,700 ms matched stock.
+Hardware verification is pending. [Emulator check](experiments/start_card_emulator.py)
+
+Build `47976931090` at `182f706` used 572,692 application bytes, 872 more than stock, and left 8,872
+bytes free. It used 16 additional bytes of ordinary RAM. The package is 610,076 bytes.
+[Stock build](https://github.com/davydegravy/tater-sloop2/actions/runs/47945359469) ·
+[Fitted build](https://github.com/davydegravy/tater-sloop2/actions/runs/47976931090) · [Full measurements](ROOM.md)
+
+### Five-step test, 2026-12-07
+
+A power-cut test caught a partial final header being reported as somebody else's occupied slot. The fit now
+recognises the installation mark in a separate page and allows the sender to retry. A later screenshot caught
+the Google Sans completion title extending beyond the LCD. It now occupies two lines. An early [OCT+] press
+also exposed a race while the computer was taking control. The connection screen now offers just [OCT-]
+while the first computer-led card is in transit. [Results, traces, and remaining space](STAGE-4-RESULTS.md)

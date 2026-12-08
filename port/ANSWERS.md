@@ -15,4 +15,4 @@ Recorded 2026-12-07. The [first-test answers](../docs/first-test/QUESTIONS-BEFOR
 | Lesson slot, 2026-12-07 | “yes” to preferring USR2 when it is empty. The course uses one empty slot. Leave an existing instrument or kit in place. If all four slots are occupied, stop so the learner can choose what to free. |
 
 The five-step control test precedes “Hello”. The test is separate from the thirty lessons.
-Stage 2 found room to try the first player with every stock feature enabled. The linked build will determine the actual code margin. [Measurements](ROOM.md)
+Stage 2 found room to try the first player with every stock feature enabled. The five-step build leaves 2,212 application bytes free, including the 1,024-byte reserve. [Measurements](ROOM.md)
