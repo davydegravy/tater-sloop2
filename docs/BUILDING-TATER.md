@@ -4,8 +4,11 @@ The first fit plays the five-step control test and the 23 steps of “Hello” i
 control pack remains readable. The second pack format adds prepared display instructions, musical actions,
 two font sizes and a song resource interpreted by the fit. The Python packer lays out text and control
 frames. A matching C and Python interpreter decides when to advance from timed replies, elapsed musical
-beats and learner echoes. Both modes use the instrument's own voice and clock. The next unverified part
-is the knob frame driven by the displayed dial value.
+beats and learner echoes. Both modes use the instrument's own voice and clock.
+The third pack format adds the current page, a displayed dial value, and an optional set of written notes.
+The fit declares the supported page and dial names and their bounds when packing. It reads the current
+instrument state when playing. The shared player draws the frame and evaluates the authored condition.
+A lesson using only the earlier instructions still packs in its original format.
 [First fit and emulator results](https://github.com/davydegravy/tater-sloop2/blob/hello/lesson-one/port/HELLO-RESULTS.md)
 
 **Build it while fitting the first firmware, not before.** The first fitting is SLOOP 2.8.5

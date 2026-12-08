@@ -114,6 +114,13 @@ progress area. [Reference pack layout](../reference/teachie-beachie-sloop3/tools
 | **Which page** | A number for the page that is showing, the layer held included (`[FX]` held is its own page). `port/WORDS.md` gives each number the name the screen shows |
 | **A dial** | For a knob, what its dial reads **on the page that is showing now**: a number, or "nothing" when the knob does nothing here or the firmware cannot say |
 
+The SLOOP 2.8.5 fit first implemented these hooks for the NOTES page. The fit reads the displayed box number
+and whether each of the first sixteen bass boxes contains a note start. The shared player uses the first
+valid reading as its starting point. For a compound instruction the frame and key hint follow the visible
+box while completion checks the written pattern. That distinction matters when the instrument moves the
+cursor on key release. A page hidden under a menu or note sheet supplies no dial value.
+[Fit inventory and stock behavior](https://github.com/davydegravy/tater-sloop2/blob/dial/note-check/port/DIALS.md)
+
 ## The rule for knobs
 
 **A knob step is checked, and its frame filled, by what the knob's dial reads.** Not by counting clicks.

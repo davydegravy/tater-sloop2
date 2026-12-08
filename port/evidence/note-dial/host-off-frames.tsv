@@ -1,0 +1,7 @@
+capture	stock_NOTE	filled_columns	interior_columns	first_inked_column	last_inked_column	KEY3_LED_duty
+start	1	0	84			0
+approach	3	56	84	1	56	0
+target-empty	4	84	84	1	84	0.09
+target-dark	4	84	84	1	84	0
+overshoot	5	56	84	29	84	0
+return	4	84	84	1	84	0.09

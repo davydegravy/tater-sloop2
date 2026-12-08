@@ -16,3 +16,6 @@ Recorded 2026-12-07. The [first-test answers](../docs/first-test/QUESTIONS-BEFOR
 
 The five-step control test precedes “Hello”. The test is separate from the thirty lessons.
 Stage 2 found room to try the first player with every stock feature enabled. The five-step build left 2,212 application bytes free. With stock art compressed losslessly, the complete “Hello” build leaves 4,764 bytes free, including the 1,024-byte reserve. [Measurements](ROOM.md)
+
+The combined Hello and NOTE trial image uses 578,704 bytes and leaves 2,860 application bytes free.
+The [physical trial](HARDWARE-TRIAL.md) remains a separate owner decision.

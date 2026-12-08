@@ -104,3 +104,7 @@ while the first computer-led card is in transit. [Results, traces, and remaining
 Preserving SLOOP's stock artwork in a compressed form recovered 6,560 application bytes. The opening lesson now runs from a fresh local boot and under computer control, with all four sections and both fast phrases. The old five-step course still matches its original screens. The new sender queries supported course formats before it allows an older same-fit firmware to replace a course.
 
 The local lesson left HOUSE ONE as the working song after reboot. Choosing Just play preserved the previous song. The computer-led run also captured a restorable song before loading HOUSE ONE. The new mix awaits the owner's ear on the real instrument. [Hear four bars and see the emulator results](HELLO-RESULTS.md)
+
+## December 7, 2026 · The piano-roll NOTE dial
+
+The first hardware-trial image runs Hello and the box-4 exercise together. The frame followed SLOOP's displayed NOTE value. The key light pulsed at the empty target and the written pattern determined completion, including when STEP ADVANCE moved the cursor on release. Both players and both preference settings passed on the emulator. This image leaves 2,860 application bytes free. [Screens and results](NOTE-DIAL-RESULTS.md)

@@ -1,0 +1,5 @@
+box	pitches	stock time	stock flags	counts as a note start
+1	(33,)	0	0	True
+2	()	1	0	False
+3	(64, 33)	0	16	True
+4	(33,)	0	8	False

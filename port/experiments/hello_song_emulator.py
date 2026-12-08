@@ -3,6 +3,7 @@
 """Seed a distinct song using SLOOP's editor and inspect the resulting virtual flash."""
 import argparse
 from pathlib import Path
+import shutil
 import struct
 import zlib
 
@@ -64,10 +65,12 @@ def disk_song(path):
     return projects, settings[48:84]
 
 
-def make_fixture(emulator, firmware, output):
+def make_fixture(emulator, firmware, output, *, seed=None):
     """Write unique tempo and track-1 step-1 pitches to A/B/C/D and the autosaved working loop."""
     output.mkdir(parents=True)
     flash = output / "flash.bin"
+    if seed is not None:
+        shutil.copyfile(seed, flash)
     actions = [(2000, sysex(25))]
     # Deliberately enable a track 3 selection and a MIDI clock preference unrelated to the lesson.
     # Setup must select the lead, while clock output must still be on for the transport test.

@@ -79,3 +79,15 @@ directory. It saves the card, the empty-course reply, the restored TRACKS page, 
 
 The course supplies pre-laid-out display commands, performance steps, the font and four native song projects compressed as differences. The fit clips normal LCD writes above the active strip and combines physical and demonstration keys at the stock keyboard reader. A separate input-event history records learner edges. The sequencer accumulates musical units only while playing. Lesson conditions read that clock and the transport state. The loader stops transport, applies the packed arrangement through SLOOP's section storage, and opens TRACKS on the lead. The computer reads the course identity and timestamped events and can present a single installed step. The sender checks which pack formats the firmware can read before replacing a course.
 [Player](tater_lesson.h) · [Music and clock](tater_perform.h) · [Song loader](tater_house.h) · [Stock seams](sloop-2.8.5.patch) · [Verified words](WORDS.md)
+
+### Piano-roll dial
+
+The current-page and dial hooks are in [tater_dial.h](tater_dial.h). The normal pitched NOTES page supplies
+the one-based cursor shown by the first dial. Its note mask includes an onset for any pitch of a chord and
+skips tied continuations. The shared [sequence interpreter](../player/sequence.h) evaluates the page wait,
+numeric target and written-note conditions. The computer can read the same observations for the current
+prompt using guide operation 15. The [stock page inventory](DIALS.md) identifies the other controls.
+
+[tater_display.h](tater_display.h) clips stock LCD writes around the instruction strip. A top strip
+advances the source pointer of a crossing bitmap by the skipped rows. The covered rows and knob fill are
+drawn in [tater_scene.h](tater_scene.h). The native NOTE number remains visible below the one-line prompts.

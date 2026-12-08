@@ -98,3 +98,22 @@ both halves of an existing paired kit. If all four slots are occupied, stop and 
 
 The final package has SHA-256 `d7136506f66f1fb635cf2f309e8a8126e6e8e21fdf8e383f3fdcc490e6d928f2`.
 The course has SHA-256 `7732e8f4cf5d4c45b6c287e13f0c3833b562497586d686dfcef567159ac3631b`. Its payload takes 21,182 bytes of the 81,408-byte slot allowance, leaving 60,226 bytes there. Low RAM has 6,612 bytes free and the buffer pool has 10,164 bytes free. [Final build](https://github.com/davydegravy/tater-sloop2/actions/runs/47989175175) · [Lossless art](evidence/stock-art/README.md)
+
+## Piano-roll NOTE exercise with “Hello”
+
+The shared build for the first physical trial uses **578,704 of 581,564 application bytes**. The dial,
+top-strip renderer, stock-note reader, setup and format checks add 1,904 bytes to the Hello build. That
+leaves 2,860 bytes free, including the required 1,024-byte reserve. All stock features are enabled. The
+firmware package SHA-256 is `b03673e73f103a12aaf46a59c8cc34d5f133ccdd4b155a74e1c3325aadc13317`.
+
+| Area | Used | Capacity | Free |
+| --- | ---: | ---: | ---: |
+| Application | 578,704 | 581,564 | 2,860 |
+| Ordinary RAM | 73,292 | 98,304 | 25,012 |
+| Low RAM | 22,772 | 29,384 | 6,612 |
+| Buffer pool | 333,900 | 344,064 | 10,164 |
+| Course payload in one sample slot, including progress | 21,411 | 81,408 | 59,997 |
+
+The combined file is 21,443 bytes including the 32-byte transfer header. Its SHA-256 is
+`23598c212687bd6502fac3bf9f4e55632da15822738880943d4a287d8aacbaff`.
+[Measured target build](https://github.com/davydegravy/tater-sloop2/actions/runs/47991394371) · [Dial results](NOTE-DIAL-RESULTS.md)
