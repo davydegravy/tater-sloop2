@@ -4,7 +4,9 @@ TATER brings the 30 Teachie Beachie lessons to an M-VAVE FM-1 running SLOOP 2.8.
 
 [Install the firmware and send the course](https://davydegravy.github.io/tater-sloop2/webapp/installer/) · [Lesson list and emulator results](port/COURSE-PORT.md)
 
-On the title screen, press **OCT+** for the lessons. Turn **SELECT** to choose a lesson and press **OCT+** to begin. **KNOB1** switches between the beginner and experienced routes. Press **OCT−** at the title or lesson list to play ordinary SLOOP. During a lesson, hold both octave buttons for about 1½ seconds to return to the list. Next time you switch on, the list opens at the last lesson you started.
+On the title screen, press **[OCT−] Just play** to open SLOOP or **[OCT+] Start lesson** to see the course overview. **Begin** opens the card for the last lesson you started. Choose **Lessons** to browse the list, turn **[SELECT]** to pick a lesson, then choose **Begin** to start playing.
+
+During a lesson, hold **[OCT−]** and **[OCT+]** together for about 1½ seconds to return to its opening card. After each lesson, **Replay** starts it again and **Next** opens the next lesson’s card. After the last lesson, **Next** returns to the title.
 
 Starting a lesson can replace the working loop, sections A–D and their order. To keep a song, open **Song & sections → Export this song** in the SLOOP editor first. The install page also lets you resend the lessons after an editor restore. [SLOOP editor](https://davydegravy.github.io/tater-sloop2/webapp/editor/)
 

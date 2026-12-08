@@ -64,7 +64,7 @@ UI_SMALL static void tater_open(void)
 #else
     uint32_t mask = (1u << panel.btn[B_OCTDN]) | (1u << panel.btn[B_OCTUP]);
     tater_capture = mask;
-    tater_point_buttons = 1u << panel.btn[B_OCTUP];
+    tater_point_buttons = mask;
     tater_view = TATER_WELCOME;
     tater_visible = tater_arm_after_paint = 1;
     tater_dirty_bands = 3;
@@ -84,7 +84,7 @@ UI_SMALL static void tater_before_draw(void)
                 if (!tater4.oct_since) tater4.oct_since=fm1_ms;
                 else if (fm1_ms-tater4.oct_since>=1500) {
                     if (song.playing) transport_req=2;
-                    tater4_select(tater_lesson_no); return;
+                    tater4_menu(TATER_LESSON_OPENING,tater_lesson_no); return;
                 }
             } else tater4.oct_since=0;
         }
@@ -115,24 +115,83 @@ UI_SMALL static void tater_before_draw(void)
 }
 
 #ifdef TATER_COURSE_H
+/* The same packed font contains the two-way turn symbol used in lesson text. */
+static void tater_select_hint(int y)
+{
+    const uint8_t *font=tater_font(0);
+    int lead=tater_text_width(font,"< Turn ",7), name=tater_text_width(font,"SELECT |",8);
+    int tail=tater_text_width(font," >",2), frame=name+8;
+    int x=(240-lead-frame-tail)/2;
+    tater_font_line(x+lead/2,y,0,"< Turn ",7);
+    x+=lead;
+    tater_frame(x,y-4,frame,font[3]+8,0);
+    tater_font_line(x+frame/2,y,0,"SELECT |",8);
+    tater_font_line(x+frame+tail/2,y,0," >",2);
+}
+
+static void tater_heading(int y,const char *label)
+{
+    const uint8_t *font=tater_font(0);
+    int width=tater_text_width(font,label,str_len(label));
+    tater_center_line(y,0,label);
+    cv_rect(120-width/2,y+font[3]+3,width,2,TATER_INK);
+}
+
+/* Use word boundaries for long lesson titles. One long word still fits by
+ * advancing at the last glyph that fits inside the card's side margins. */
+static void tater_lesson_title(const char *title,int y)
+{
+    const uint8_t *font=tater_font(1);
+    while (*title && y+font[3]<186) {
+        unsigned n=0, space=0, width=0;
+        while (title[n]) {
+            width+=font[6+8*((unsigned char)title[n]-32)+4];
+            if (width>212) break;
+            if (title[n]==' ') space=n;
+            n++;
+        }
+        if (title[n] && title[n]!=' ' && space) n=space;
+        if (!n) n=1;
+        tater_font_line(120,y,1,title,n);
+        title+=n;
+        while (*title==' ') title++;
+        y+=36;
+    }
+}
+
 static void tater_draw_lesson(void)
 {
-    if (tater_view==TATER_LESSON_SELECT) {
-        const uint8_t *lesson=tc2_lesson(tater_data,tater_lesson_no);
-        char label[16]="Lesson ";
-        fmt_int(label+7,tater_lesson_no);
-        tater_center_line(18,0,label);
-        tater_center_line(52,0,(const char *)lesson+2);
-        tater_center_line(97,0,"SELECT: choose lesson");
-        tater_center_line(130,0,tater4_experienced?"KNOB1: experienced":"KNOB1: beginner");
-        tater_choice(0,"Just play"); tater_choice(1,"Begin");
+    if (tater_view==TATER_OVERVIEW) {
+        if (tater_data[6]==30) {
+            tater_heading(18,"30 lessons in 4 parts");
+            tater_center_line(48,0,"1-7: Your first beat");
+            tater_center_line(71,0,"8-15: Notes and chords");
+            tater_center_line(94,0,"16-23: Effects and sound");
+            tater_center_line(117,0,"24-30: Make a song");
+        } else tater_center_line(76,1,"Lessons");
+        tater_choice(0,"Lessons"); tater_choice(1,"Begin");
         return;
     }
-    if (tater_view==TATER_DONE) {
-        tater_center_line(55,1,"Lesson");
-        tater_center_line(98,1,"complete");
-        tater_choice(0,"Just play");
-        tater_choice(1,tater_mode==1 && tater_lesson_no<tater_data[6]?"Next lesson":"Continue");
+    if (tater_view==TATER_LESSON_SELECT || tater_view==TATER_LESSON_OPENING || tater_view==TATER_DONE) {
+        char label[16]="Lesson ";
+        fmt_int(label+7,tater_lesson_no);
+        if (tater_data && tater_data[3]=='4' && tater_mode==1) {
+            int list=tater_view==TATER_LESSON_SELECT;
+            if (list) tater_select_hint(18);
+            tater_heading(list?52:30,label);
+            tater_lesson_title((const char *)tc2_lesson(tater_data,tater_lesson_no)+2,list?80:60);
+            if (tater_view==TATER_DONE) {
+                tater_center_line(151,0,"Complete");
+                tater_choice(0,"Replay"); tater_choice(1,"Next");
+            } else {
+                tater_choice(0,list?"Home":"Lessons"); tater_choice(1,"Begin");
+            }
+        } else {
+            tater_center_line(55,1,label);
+            tater_center_line(98,1,"complete");
+            tater_choice(0,"Just play");
+            tater_choice(1,tater_mode==1 && tater_lesson_no<tater_data[6]?"Next lesson":"Continue");
+        }
         return;
     }
     if (tater4.step && tater4.notice) {
@@ -192,7 +251,7 @@ UI_SMALL static void tater_after_draw(void)
         cv_begin(tater_overlay_width,end-top,TATER_PAPER);
         cv_oy=-(int)top;
 #ifdef TATER_COURSE_H
-        if (tater_view==TATER_STEP || tater_view==TATER_DONE || tater_view==TATER_LESSON_SELECT) tater_draw_lesson();
+        if (tater_view==TATER_STEP || tater_view==TATER_DONE || tater_view>=TATER_LESSON_SELECT) tater_draw_lesson();
         else if (tater_view==TATER_SETUP_ERROR) {
             tater_center_line(75,0,"Could not load the song");
             tater_choice(0,"Just play");
@@ -222,10 +281,7 @@ UI_SMALL static void tater_after_draw(void)
         else
 #endif
         {
-            uint32_t answers = tater_point_buttons;
-            /* OCT- can always dismiss the title, including while only Start is lit. */
-            if (tater_view == TATER_WELCOME) answers |= 1u << panel.btn[B_OCTDN];
-            tater_armed = answers;
+            tater_armed = tater_point_buttons;
 #ifdef TATER_COURSE_H
             if (tater_view==TATER_LESSON_SELECT) tater_listening=1;
 #endif

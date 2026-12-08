@@ -22,6 +22,6 @@ python3 port/experiments/installer_browser.py build/install-site
 
 The browser test serves a private copy on loopback and replaces Web MIDI with a simulated FM-1 before the installer starts. It exercises SLOOP’s two update stages, both supported chip identities through m-bootloader, a mismatched key, unknown chip, cancellation, changed or full sample slots, interrupted course transfer and a retry. It compares the transmitted course with every byte of the release file. It compares the firmware reads with the release file after marker removal, including a read that ends in padding. The browser test does not open physical MIDI ports.
 
-The first 30-lesson candidate from [build 48162506579](https://github.com/davydegravy/tater-sloop2/actions/runs/48162506579) passed this browser fixture in Chrome on December 8, 2026. An original-unit installation of an earlier two-lesson build was reported by the owner. Installation of this full-course build, and testing on a physical newer unit, are separate hardware checks.
+The first 30-lesson candidate from [build 48162506579](https://github.com/davydegravy/tater-sloop2/actions/runs/48162506579) passed this browser fixture in Chrome on December 8, 2026.
 
 [SLOOP 2.8.5](https://github.com/isod89/sloop-fm1/tree/v2.8.5) · [Stock flash chip IDs](../firmware/firmware/hal/fm1_flash_id.h) · [m-bootloader MIDI protocol](https://github.com/jvitkauskas/m-bootloader/blob/main/docs/SPEC.md) · [Fitted course sender](send_course.py)

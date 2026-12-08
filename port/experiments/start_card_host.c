@@ -83,9 +83,9 @@ int main(void)
     assert(band_blits == 2 && tater_armed == (left | right));
     assert(tater_take_button(right, 1) && !tater_answer);
     memcpy(welcome, display, sizeof display);
-    assert(tater_point_buttons == right);
+    assert(tater_point_buttons == (left | right));
     assert(display[0][0] == TATER_PAPER && display[188][218] == TATER_INK);
-    assert(display[188][24] == TATER_PAPER && display[216][228] == TATER_PAPER);
+    assert(display[188][24] == TATER_INK && display[216][228] == TATER_PAPER);
     tater_before_draw();
     lcd_fill(0, 10, 240, 180, C_BLACK);
     cv_begin(240, 120, C_BLACK);

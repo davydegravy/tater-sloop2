@@ -19,7 +19,6 @@ static struct {
     uint32_t demo_owner;
     int turn, reply;
 } tater4;
-static uint8_t tater4_experienced;
 
 static void tater_local_step(unsigned lesson,unsigned step);
 static void tater_install_view(enum tater_start_view view,const uint8_t *record);

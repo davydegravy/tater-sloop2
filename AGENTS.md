@@ -50,6 +50,8 @@ played until it is. Say so, and offer to start the fitting.
 
 ## Always
 
+- Keep raw hardware observations in the Git-ignored `port/HARDWARE-TEST-NOTES.md`. Keep test photos and other local attachments under `build/`.
+
 - **Ask before** installing a package or a toolchain, committing, pushing, or writing anything to the FM-1.
 - **Never install firmware on the FM-1** unless asked in so many words, and never without a full backup of the FM-1
   taken first and a known way back (`docs/FITTING.md`, "On the real FM-1").

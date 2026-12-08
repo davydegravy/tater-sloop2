@@ -20,7 +20,7 @@ lines of SLOOP's own files around each change.
 | `tutorial/check.py`, `tutorial/device.py` | The three checks | `tools/` |
 | `tutorial/upgrade/*check.py` | Checks of single behaviours: the framed names, the piano roll, the drum picked, the lesson remembered | Tests of the player |
 | `tutorial/lessons/README.md` | How a lesson file is written, with every word as it is on SLOOP 3 | `docs/LESSONS.md` and a fit's `port/WORDS.md` |
-| `tutorial/lessons/01-hello.md`, `08-a-bass-line-in-boxes.md` | Two of the thirty lessons, as examples | The first test brings all thirty over |
+| `tutorial/lessons/01-hello.md`, `08-a-bass-line-in-boxes.md` | Two of the thirty lessons, as examples, with the tester logs omitted | The first test brings all thirty over |
 | `tutorial/AI.md`, `AGENTS.md` | Teachie Beachie's guides for a person with an assistant, and for the assistant | The model for a fitted copy's own |
 
 Not copied: the other lessons, their song, the day-by-day notes and the record of the move to SLOOP 3.4.2. They are

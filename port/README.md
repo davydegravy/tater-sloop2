@@ -10,7 +10,7 @@ The [30-lesson inventory](COURSE-PORT.md) lists every fitted lesson and its veri
 | `ROOM.md` | The three rooms as measured, what could be left out, what the person chose, the rooms after | Stage 2 |
 | `SEAMS.md` | Where the firmware came from and how its next version is merged; each hook, the file and line where it sits, and what the firmware does there | Stages 1 and 3 |
 | `WORDS.md` | What this firmware's lessons can say: its pages by the names the screen shows, each page's dials and what they read, the words of `Until` and `Setup` with what each reads in the firmware and what it cost | Stages 5 and 6 |
-| `NOTES.md` | What was tried, what went wrong, what a tester said, day by day | Always |
+| `NOTES.md` | Engineering changes and reproducible emulator results | Always |
 
 The fit's own code (the file that fills the hooks in) lives here too, beside these.
 

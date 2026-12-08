@@ -93,8 +93,6 @@ static void tater_install_record(enum tater_start_view view,const uint8_t *recor
         /* Between CLAIM and the first host card, only Just play can leave host control. */
         if (view==TATER_NO_COURSE || view==TATER_SETUP_ERROR || (view==TATER_WELCOME && tater_mode==2))
             tater_point_buttons=1u<<panel.btn[B_OCTDN];
-        else if (view==TATER_WELCOME)
-            tater_point_buttons=1u<<panel.btn[B_OCTUP];
         else
             tater_point_buttons=buttons;
     }
@@ -153,9 +151,6 @@ static void tater_local_step(unsigned lesson,unsigned step)
     const uint8_t *l=rich?tc2_lesson(tater_data,lesson):tc_lesson(tater_data,lesson);
     tater_mode=1;
     tater_lesson_no=(uint8_t)lesson;
-    if (tater_data[3]=='4' && tater4_experienced) {
-        while (step<=l[1] && (tc2_step(l,step)[3]&CF_BEGINNERS_ONLY)) step++;
-    }
     if (step>l[1]) {
         if (tater_data[3]=='4' && song.playing) transport_req=2;
         tater_step_no=0;
@@ -170,11 +165,11 @@ static void tater_local_step(unsigned lesson,unsigned step)
 }
 /* The original trial starts its first exercise directly. A full course opens
  * at the remembered lesson, with all thirty reachable using SELECT. */
-static void tater4_select(unsigned number)
+static void tater4_menu(enum tater_start_view view,unsigned number)
 {
-    tater_install_view(TATER_LESSON_SELECT,0);
     tater_mode=1; tater_lesson_no=(uint8_t)number; tater_step_no=0;
-    tater_capture_enc=(1u<<panel.enc[EN_SELECT])|(1u<<panel.enc[EN_K1]);
+    tater_install_view(view,0);
+    if (view==TATER_LESSON_SELECT) tater_capture_enc=1u<<panel.enc[EN_SELECT];
 }
 static void tater4_select_turns(void)
 {
@@ -185,10 +180,8 @@ static void tater4_select_turns(void)
         uint32_t flags=irq_save();
         tater_event e=tater_events[tater_read_seq%TATER_HISTORY];
         irq_restore(flags);
-        if (e.revision!=tater_revision) continue;
-        if (e.id==41) tater_lesson_no=(uint8_t)clamp(tater_lesson_no+e.change,1,tater_data[6]);
-        else if (e.id==43) tater4_experienced=e.change>0;
-        else continue;
+        if (e.revision!=tater_revision || e.id!=41) continue;
+        tater_lesson_no=(uint8_t)clamp(tater_lesson_no+e.change,1,tater_data[6]);
         tater_dirty_bands=3;
     }
 }
@@ -253,19 +246,41 @@ static void tater_tick_lesson(void)
 }
 static void tater_view_answer(uint32_t answer)
 {
-    if (answer&(1u<<panel.btn[B_OCTDN])) {
+    int left=(answer&(1u<<panel.btn[B_OCTDN]))!=0;
+    if (tater_data && tater_data[3]=='4' && tater_mode!=2) {
+        switch (tater_view) {
+        case TATER_WELCOME:
+            if (!left) {
+                tater4_menu(TATER_OVERVIEW,tater_last_lesson?tater_last_lesson:1);
+                return;
+            }
+            break;
+        case TATER_OVERVIEW:
+            tater4_menu(left?TATER_LESSON_SELECT:TATER_LESSON_OPENING,tater_lesson_no);
+            return;
+        case TATER_LESSON_OPENING:
+            if (left) tater4_menu(TATER_LESSON_SELECT,tater_lesson_no);
+            else tater_local_step(tater_lesson_no,1);
+            return;
+        case TATER_LESSON_SELECT:
+            if (!left) { tater_local_step(tater_lesson_no,1); return; }
+            tater_detached();
+            return;
+        case TATER_DONE:
+            if (left) tater_local_step(tater_lesson_no,1);
+            else if (tater_lesson_no<tater_data[6]) tater4_menu(TATER_LESSON_OPENING,tater_lesson_no+1);
+            else tater_detached();
+            return;
+        default: break;
+        }
+    }
+    if (left) {
         tater_mode=tater_lesson_no=tater_step_no=0;
         tater_install_view(TATER_CLOSED,0);
     } else if (tater_view==TATER_DONE) {
-        if (tater_mode==1 && tater_data && tater_lesson_no<tater_data[6])
-            tater_local_step(tater_lesson_no+1,1);
-        else {
-            tater_mode=tater_lesson_no=tater_step_no=0;
-            tater_install_view(TATER_WELCOME,0);
-        }
-    } else if (tater_view==TATER_LESSON_SELECT) tater_local_step(tater_lesson_no,1);
-    else if (tater_data && tater_data[3]=='4') tater4_select(tater_last_lesson?tater_last_lesson:1);
-    else if (tater_data) tater_local_step(tater_last_lesson?tater_last_lesson:1,1);
+        if (tater_mode==1 && tater_data && tater_lesson_no<tater_data[6]) tater_local_step(tater_lesson_no+1,1);
+        else tater_detached();
+    } else if (tater_data) tater_local_step(tater_last_lesson?tater_last_lesson:1,1);
     else tater_install_view(TATER_NO_COURSE,0);
 }
 static void tater_detached(void)
