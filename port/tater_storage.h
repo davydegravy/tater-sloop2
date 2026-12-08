@@ -154,6 +154,7 @@ static void tater_command(const uint8_t *a,unsigned n)
     unsigned op=*a++; n--;
     ed_b(op);
     if (op==0 && !n) { ed_b(0); ed_b(1); ed_str(tater_fit,11); }
+    else if (op==14 && !n) { ed_b(0); ed_b(1); ed_b(2); } /* Readable course formats. */
     else if (op==2 && !n) {
         ed_b(flash_ok?0:4);
         if (flash_ok) for (unsigned k=0;k<SMP_USER_SLOTS;k++) ed_b(tater_slot_kind(k));

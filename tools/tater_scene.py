@@ -197,6 +197,8 @@ def compile_scene(kind, words, left="", right=""):
 
 
 def compile_step_scene(fields):
+    if len(fields.keys() & {"Card", "Strip", "Big", "Reply"}) > 1:
+        raise ValueError("a step may have only one display")
     for kind in ("Card", "Strip", "Big", "Reply"):
         if kind in fields:
             return compile_scene(kind, fields[kind], fields.get("OCT-", ""), fields.get("OCT+", ""))

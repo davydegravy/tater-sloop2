@@ -29,6 +29,12 @@ def send_course(image,exchange):
         return reply[2:]
     if request(0)!=b'\x01'+FIT+b'\0':
         raise ValueError('the connected firmware has a different fit')
+    if data[:4] == b'T2C2':
+        # The five-step firmware has the same fit ID and only reads format 1.
+        # Probe before BEGIN, which erases the destination header.
+        formats = bytes(exchange(bytes([14])))
+        if formats[:2] != bytes([14, 0]) or 2 not in formats[2:]:
+            raise ValueError('The connected firmware cannot read this course format.')
     slots=request(2)
     if len(slots)!=4: raise ValueError('invalid slot inventory')
     # Replace this course, resume its interrupted install, or use a verified empty slot.
