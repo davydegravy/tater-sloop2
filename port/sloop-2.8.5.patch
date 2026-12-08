@@ -99,10 +99,27 @@ index be0702d..3f92dee 100644
          autosave_tick();                                /* the working project into flash, when quiet */
  #if FELUCCA_ARRANGER
 diff --git a/firmware/src/ui_input.c b/firmware/src/ui_input.c
-index b25fbbf..a444a5e 100644
+index b25fbbf..437909d 100644
 --- a/firmware/src/ui_input.c
 +++ b/firmware/src/ui_input.c
-@@ -1071,6 +1071,8 @@ UI_SMALL static void holds_input(uint32_t pressed, uint32_t now_ms)
+@@ -211,6 +211,8 @@ UI_SMALL static uint32_t lights_keys_mask(void)
+     return m;
+ }
+
++#include "tater_lights.h" /* TATER: point at the active choices */
++
+ UI_SMALL static void ui_leds(void)
+ {
+     uint8_t nl[FM1_NCOL] = {0}, dl[FM1_NCOL] = {0}, bl[FM1_NCOL] = {0};
+@@ -247,6 +249,7 @@ UI_SMALL static void ui_leds(void)
+     if (lights_lvl)                                /* menu LIGHTS: every button glows, the lit ones stay full */
+         for (k = 0; k < NB; k++)
+             led_put(bl, panel.btn[k], 1);
++    tater_panel_lights(nl, dl, bl); /* TATER */
+     for (c = 0; c < FM1_NCOL; c++) {
+         fm1_led[c] = nl[c];
+         fm1_led_dim[c] = dl[c];
+@@ -1071,6 +1074,8 @@ UI_SMALL static void holds_input(uint32_t pressed, uint32_t now_ms)
 
  /* (2.7) REMOTE: the buttons held over MIDI (seq.c remote_cc) as the panel's (fm1_input.h fm1_remote_btn, read as closed);
   * one let go is released once the debounce has seen it down. REMOTE OFF: none */
@@ -111,7 +128,7 @@ index b25fbbf..a444a5e 100644
  UI_SMALL static void remote_poll(void)
  {
      static int16_t ch_was = -1;
-@@ -1089,7 +1091,7 @@ UI_SMALL static void remote_poll(void)
+@@ -1089,7 +1094,7 @@ UI_SMALL static void remote_poll(void)
      }
      for (l = 0; l < NB; l++) {
          uint32_t b = 1u << panel.btn[l], lb = 1u << l;

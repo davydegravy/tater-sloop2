@@ -29,6 +29,7 @@ UI_SMALL static void tater_open(void)
 {
     uint32_t mask = (1u << panel.btn[B_OCTDN]) | (1u << panel.btn[B_OCTUP]);
     tater_capture = mask;
+    tater_point_buttons = mask;
     tater_view = TATER_WELCOME;
     tater_visible = tater_arm_after_paint = 1;
     tater_dirty_bands = 3;
@@ -49,6 +50,7 @@ UI_SMALL static void tater_before_draw(void)
         ui.force = 1;
     } else {
         tater_view = TATER_NO_COURSE;
+        tater_point_buttons = 1u << panel.btn[B_OCTDN];
         tater_arm_after_paint = 1;
         tater_dirty_bands = 3;
     }
@@ -76,6 +78,6 @@ UI_SMALL static void tater_after_draw(void)
     if (tater_arm_after_paint) {
         lcd_sync();
         tater_arm_after_paint = 0;
-        tater_armed = tater_view == TATER_WELCOME ? tater_capture : (1u << panel.btn[B_OCTDN]);
+        tater_armed = tater_point_buttons;
     }
 }
