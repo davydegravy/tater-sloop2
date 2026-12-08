@@ -20,11 +20,12 @@ static void tater_scene_frame(unsigned tag, unsigned x, unsigned y, unsigned w, 
     unsigned amount = fill < 0 ? -fill : fill;
     unsigned columns = w > 2 ? amount * (w-2) / 255 : 0;
     unsigned start = fill < 0 ? w-1-columns : 1;
-    /* Three-pixel rounded corners sampled from the original guide's ring.
-     * Repainting a held frame swaps ink and paper inside its border. */
-    static const uint16_t corners[2][9] = {
+    /* Original guide's rounded ring: once at rest, twice over a filled
+     * corner, or twice over an unfilled corner when the other side fills. */
+    static const uint16_t corners[3][9] = {
         {0xfe54,0xbaa8,0x9061, 0xbaa8,0xb247,0xf5d2, 0x9061,0xf5d2,0xfe54},
-        {0xfe54,0xa123,0x9000, 0xa123,0xa984,0x9061, 0x9000,0x9061,0x9000}
+        {0xfe54,0xa123,0x9000, 0xa123,0xa984,0x9061, 0x9000,0x9061,0x9000},
+        {0xfe54,0xa123,0x9000, 0xa123,0x98c2,0xed70, 0x9000,0xed70,0xfe54}
     };
     for (unsigned row = 0; row < h; ++row) {
         unsigned canvas_y = y + row + cv_oy;
@@ -36,7 +37,7 @@ static void tater_scene_frame(unsigned tag, unsigned x, unsigned y, unsigned w, 
             unsigned inked = amount == 255 || (col >= start && col < start + columns);
             uint16_t color;
             if (dx < 3 && dy < 3)
-                color = corners[inked][dy*3+dx];
+                color = corners[inked ? 1 : columns ? 2 : 0][dy*3+dx];
             else if (!dx || !dy)
                 color = TATER_INK;
             else if (inked)

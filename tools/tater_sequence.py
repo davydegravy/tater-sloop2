@@ -107,12 +107,18 @@ def _compile_observation(fields, words):
             button = BUTTONS.index(do[6:]) + 1
         record = bytes((PAGE, words["pages"][page], button, 0, 0))
     else:
-        page = words["pages"][fields["Page"]]
+        page_name = fields["Page"]
+        page = words["pages"][page_name]
         dial = re.fullmatch(r"(.+) says (\d+)", fields.get("Dial", until))
         if not dial or dial[1] not in KNOBS or int(dial[2]) >= NO_VALUE:
             raise ValueError("Expected a printed encoder name and numerical dial value")
         knob = KNOBS.index(dial[1])
         value = int(dial[2])
+        bounds = words.get("dials", {}).get(page_name, {}).get(dial[1])
+        if bounds is None:
+            raise ValueError(f"{page_name} has no supported numerical dial for {dial[1]}")
+        if not bounds[0] <= value <= bounds[1]:
+            raise ValueError(f"{page_name} {dial[1]} must be between {bounds[0]} and {bounds[1]}")
         if "Dial" not in fields:
             if do and do != f"turn {dial[1]}":
                 raise ValueError(f"Unsupported dial action {do!r}")

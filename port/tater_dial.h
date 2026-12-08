@@ -16,12 +16,14 @@ static hb_observation tater_dial_read(const uint8_t *behavior)
     if (track >= NPART) return observed;
     const track_t *part = &trk[track];
     unsigned length = trk_len(part);
-    for (unsigned i = 0; i < 16 && i < length; i++)
-        if (step_on(&part->step[i])) observed.notes |= 1u << i;
+    for (unsigned i = 0; i < 16 && i < length; i++) {
+        const step_t *step = &part->step[i];
+        if (step_on(step) && !step_pure_cont(step)) observed.notes |= 1u << i;
+    }
     /* The first column is ui.cursor + 1. ui.note_k selects which pitch of
      * that box is edited, so a turn within a chord can leave NOTE unchanged. */
     int dial = op == HB_DIAL || op == HB_DIAL_NOTES;
-    if (track == song.sel && (!dial || behavior[5] == TATER_KNOB1))
+    if (track == song.sel && ui.cursor < length && (!dial || behavior[5] == TATER_KNOB1))
         observed.value = ui.cursor + 1u;
     return observed;
 }

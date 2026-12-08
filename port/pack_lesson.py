@@ -11,6 +11,7 @@ from tater_course2 import course_image
 FIT_WORDS = {
     "pages": {"NOTES": 1},
     "tracks": {"bass": 0},
+    "dials": {"NOTES": {"KNOB 1": (1, 64)}},
     "setups": {
         "song HOUSE ONE section C; track lead": 0,
         "song HOUSE ONE section C, 1 bar; bass empty; mute lead chords; track bass; page TRACKS": 1,

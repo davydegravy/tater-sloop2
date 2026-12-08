@@ -11,12 +11,13 @@ static struct { unsigned playing, sel; } song;
 enum { LY_PLAY, LY_FX, NPART=3 };
 static struct { unsigned menu, sheet, layer, hold_kind, cursor, note_k; } ui;
 static unsigned rec_wait, ft_on, notes_page;
-typedef struct { unsigned note, n; } step_t;
+typedef struct { unsigned note, n, continued; } step_t;
 typedef struct { step_t step[64]; unsigned length; } track_t;
 static track_t trk[NPART];
 static int on_notes_page(void) { return notes_page; }
 static unsigned trk_len(const track_t *t) { return t->length; }
 static unsigned step_on(const step_t *s) { return s->note && s->n; }
+static int step_pure_cont(const step_t *s) { return step_on(s) && s->continued == (1u<<s->n)-1; }
 static unsigned tater_panel_button(unsigned i) { return i; }
 static uint32_t tater_capture, tater_capture_keys, tater_capture_enc;
 static uint32_t tater_demo_light, tater_revision;
@@ -149,7 +150,7 @@ static void note_dial(void)
     notes_page=1; trk[0].length=16;
     assert(tater_perform_tick());
     tater_perform_stop(); tater_perform_capture(write);
-    trk[0].step[0] = (step_t){1,1}; /* An actual note at box 1. */
+    trk[0].step[0] = (step_t){1,1,0}; /* An actual note at box 1. */
     ui.cursor=1; tater_perform_begin(write);
     assert(!tater_perform_tick() && tater_scene_dial_fill(2)==0);
     ui.cursor=2; assert(!tater_perform_tick() && tater_scene_dial_fill(2)==127);
@@ -158,9 +159,11 @@ static void note_dial(void)
     ui.cursor=4; assert(!tater_perform_tick() && tater_scene_dial_fill(2)==-127 && !tater_point_keys);
     ui.sheet=1; assert(!tater_perform_tick() && !tater_scene_dial_fill(2) && !tater_point_keys);
     ui.sheet=0; ui.cursor=3;
-    trk[0].step[3] = (step_t){0,1}; /* A tie or empty step is insufficient. */
+    trk[0].step[3] = (step_t){0,1,0}; /* A tie or empty step is insufficient. */
     assert(!tater_perform_tick() && tater_point_keys==(1u<<4));
-    trk[0].step[3] = (step_t){1,1}; ui.cursor=4; /* Key-up auto-advanced. */
+    trk[0].step[3] = (step_t){1,2,3}; /* Both pitches continue from earlier boxes. */
+    assert(!tater_perform_tick() && tater_point_keys==(1u<<4));
+    trk[0].step[3] = (step_t){1,2,1}; ui.cursor=4; /* One new onset; key-up auto-advanced. */
     ui.layer=LY_FX; assert(!tater_perform_tick() && !tater_point_keys);
     ui.layer=LY_PLAY; song.sel=1; assert(!tater_perform_tick() && !tater_point_keys);
     song.sel=0; assert(tater_perform_tick() && !tater_point_keys);
