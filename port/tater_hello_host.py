@@ -38,6 +38,7 @@ class HelloLesson:
     """The computer decides when to present each card, using the emulator or device's observations."""
 
     def __init__(self, exchange, image, number=1, *, before_setup):
+        from pack_lesson import validate_fit_behavior
         from tater_course2 import parse_course
         from tater_sequence import Behavior
 
@@ -45,7 +46,7 @@ class HelloLesson:
         self.number = number
         self.step = 0
         self.claimed = False
-        lessons, _song = parse_course(image)
+        lessons, _song = parse_course(image, fit_behavior=validate_fit_behavior)
         if image[5:16] != FIT.encode("ascii").ljust(11, b"\0"):
             raise ValueError("the course was packed for a different fit")
         if not 1 <= number <= len(lessons):

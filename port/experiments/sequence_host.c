@@ -185,4 +185,5 @@ int main(void)
 {
     demo_and_echo(); four_bars(); choices_and_silence(); strip_lights(); note_dial();
     puts("Passed note gates, early/wrong echoes, clock wrap, four bars, captures, release ownership, strip lights and the visible NOTE dial.");
+    return 0;
 }

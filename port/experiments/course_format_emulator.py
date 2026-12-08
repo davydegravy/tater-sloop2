@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-"""Try sending a format-2 course while an earlier FM-1 is running a valid format-1 course."""
+"""Check format negotiation against earlier firmware with a real course and sample kit installed."""
 
 import argparse
 import hashlib
@@ -20,24 +20,25 @@ from send_course import send_course
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ("emulator", "earlier_firmware", "v1_course", "v2_course", "output"):
+    for name in ("emulator", "earlier_firmware", "installed_course", "new_course", "output"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--current-firmware", type=Path,
-                        help="also verify the sender's format-2 transfer on a newer target")
+                        help="also verify the sender's transfer on a newer target")
     args = parser.parse_args()
     args.output.mkdir(parents=True)
     flash = prepare_neighbor_kit(args.emulator, args.earlier_firmware, args.output / "kit")
-    v1_header, v1_payload = read_pack(args.v1_course)
-    assert v1_payload.startswith(b"T2C1")
-    run_install(args.emulator, args.earlier_firmware, args.output / "install-v1", flash,
-                v1_header, v1_payload, BEFORE, True)
+    header, payload = read_pack(args.installed_course)
+    assert payload[:4] in (b"T2C1", b"T2C2")
+    prior = int(chr(payload[3]))
+    run_install(args.emulator, args.earlier_firmware, args.output / "install-prior", flash,
+                header, payload, BEFORE, True)
     existing = run_shot(args.emulator, args.earlier_firmware, args.output / "reboot",
                         duration=2400, usb=[(2200, guide(SLOTS))], flash=flash)
     require_slots(existing, INSTALLED, 2200)
     before = hashlib.sha256(flash.read_bytes()).digest()
 
-    image = args.v2_course.read_bytes()
-    assert image[32:36] == b"T2C2"
+    image = args.new_course.read_bytes()
+    assert image[32:36] == f"T2C{prior + 1}".encode()
     requests = []
 
     def exchange(request):
@@ -56,8 +57,10 @@ def main():
         assert shot.flash_operations == 0, shot.log
         if request[0] == CAPS:
             assert replies[0] == IDENTITY
-        else:
+        elif prior == 1:
             assert replies[0][1] != 0, replies
+        else:
+            assert replies[0] == bytes((14, 0, 1, 2)), replies
         return replies[0]
 
     try:
@@ -66,22 +69,22 @@ def main():
         assert "cannot read this course format" in str(error), error
         print(error)
     else:
-        raise AssertionError("Earlier firmware accepted format 2")
+        raise AssertionError(f"Format-{prior} firmware accepted format {prior + 1}")
     assert requests == [bytes([CAPS]), bytes([14])], requests
     assert hashlib.sha256(flash.read_bytes()).digest() == before
     print("Earlier firmware received only CAPS and FORMATS. Zero flash operations.")
-    print(f"Whole flash, including the original course and USR3+4 kit, retained SHA-256 {before.hex()}.")
+    print(f"Whole flash, including the format-{prior} course and USR3+4 kit, retained SHA-256 {before.hex()}.")
 
     if args.current_firmware:
-        verify_format_two(args, image, v1_header, v1_payload)
+        verify_transfer(args, image, header, payload)
 
 
-def verify_format_two(args, image, v1_header, v1_payload):
+def verify_transfer(args, image, header, payload):
     firmware = args.current_firmware
     dest = args.output / "current"
     flash = prepare_neighbor_kit(args.emulator, firmware, dest / "kit")
-    run_install(args.emulator, firmware, dest / "install-v1", flash,
-                v1_header, v1_payload, BEFORE, True)
+    run_install(args.emulator, firmware, dest / "install-prior", flash,
+                header, payload, BEFORE, True)
     neighbors = {k: sample_bytes(flash, k) for k in (0, 2, 3)}
     # Read the discovery replies from firmware. Replay the resulting sender
     # requests and verify every real ACK in the final emulator run.
@@ -90,7 +93,8 @@ def verify_format_two(args, image, v1_header, v1_payload):
                      usb=[(time, guide(op)) for time, op in queries], flash=flash)
     observed = {bytes([op]): probe.replies(COURSE, time, time + 100)[0] for time, op in queries}
     assert observed[bytes([CAPS])] == IDENTITY
-    assert observed[bytes([14])] == bytes([14, 0, 1, 2])
+    formats = observed[bytes([14])]
+    assert formats[:2] == bytes([14, 0]) and {payload[3]-48, image[35]-48} <= set(formats[2:])
     require_slots(probe, INSTALLED, 2200)
     requests = []
 
@@ -100,7 +104,7 @@ def verify_format_two(args, image, v1_header, v1_payload):
 
     assert send_course(image, exchange) == 1
     assert [r[0] for r in requests] == [CAPS, 14, SLOTS, 3] + [4] * ((len(image) - 32 + 255) // 256) + [5]
-    replay(args.emulator, firmware, dest / "replace-with-v2", flash, requests, observed)
+    replay(args.emulator, firmware, dest / "replace", flash, requests, observed)
     boot = run_shot(args.emulator, firmware, dest / "reboot", duration=2400,
                     usb=[(2100, guide(SLOTS))], flash=flash)
     require_slots(boot, INSTALLED, 2100)
@@ -108,7 +112,7 @@ def verify_format_two(args, image, v1_header, v1_payload):
     assert installed[:32] == image[:32] and installed[512:512 + len(image) - 32] == image[32:]
     assert neighbors == {k: sample_bytes(flash, k) for k in neighbors}
     print("New firmware advertised both formats. The sender replaced USR2, preserved the other three slots,"
-          " and rebooted with the exact format-2 course.")
+          " and rebooted with the exact new course.")
 
 
 if __name__ == "__main__":

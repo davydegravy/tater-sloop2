@@ -20,6 +20,8 @@ on:
       - 'port/*.patch'
       - 'port/prepare-fit.sh'
       - 'port/experiments/start_card_host.c'
+      - 'port/experiments/sequence_host.c'
+      - 'port/experiments/course_schema_check.py'
       - 'firmware'
 
 permissions:
@@ -47,6 +49,7 @@ jobs:
           card-test/start_card
           cc -std=c11 -O1 -fsanitize=undefined port/experiments/sequence_host.c -o card-test/sequence
           card-test/sequence
+          python3 port/experiments/course_schema_check.py
       - name: Build and measure the fitted application
         working-directory: fitted
         shell: bash
