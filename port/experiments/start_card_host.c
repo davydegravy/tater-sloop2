@@ -19,6 +19,7 @@ static uint16_t display[240][240], welcome[240][240];
 static unsigned band_blits;
 static void lcd_fill(uint32_t x, uint32_t y, uint32_t w, uint32_t h, uint16_t color)
 {
+    if (tater_cover_page) return;
     tater_lcd_rows(y, y + h - 1);
     for (uint32_t row = y; row < y + h; row++)
         for (uint32_t col = x; col < x + w; col++)
@@ -27,6 +28,7 @@ static void lcd_fill(uint32_t x, uint32_t y, uint32_t w, uint32_t h, uint16_t co
 
 static void lcd_blit(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint16_t *pixels)
 {
+    if (tater_cover_page) return;
     tater_lcd_rows(y, y + h - 1);
     assert(x + w <= 240 && y + h <= 240);
     for (uint32_t row = 0; row < h; row++)
@@ -51,6 +53,13 @@ int main(void)
     assert(tater_take_button(right, 1) && !tater_answer);
     memcpy(welcome, display, sizeof display);
     assert(display[0][0] == TATER_PAPER && display[184][8] == TATER_INK);
+    tater_before_draw();
+    lcd_fill(0, 10, 240, 180, C_BLACK);
+    cv_begin(240, 120, C_BLACK);
+    cv_blit(0, 120);
+    assert(!memcmp(display, welcome, sizeof display)); /* Even during the stock draw. */
+    tater_after_draw();
+    assert(band_blits == 2);
     for (unsigned y = 0; y < 180; y++)
         for (unsigned x = 0; x < 8; x++)
             assert(display[y][x] == TATER_PAPER && display[y][239 - x] == TATER_PAPER);

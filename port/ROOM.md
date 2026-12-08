@@ -26,6 +26,22 @@ The linker puts ordinary static state in `.data` and `.bss`. The build also repo
 (22,772 of 29,384 used) and 10,164 bytes free in the large-buffer pool (333,900 of 344,064 used). The linker assigns
 these regions separately. Count the player’s ordinary variables against the 38,964-byte figure. [Stock linker script](../firmware/firmware/app.ld)
 
+### First fitted build · empty-pack start card
+
+The GitHub build at `edcac68` includes both octave-button choices, the empty-course reply and the screen
+restoration. It used the same compiler, original boot picture and release settings as the stock baseline.
+[Build and downloaded package](https://github.com/davydegravy/tater-sloop2/actions/runs/47975846255)
+
+| Region | Stock used | Fitted used | Added | Free after the card |
+| --- | ---: | ---: | ---: | ---: |
+| Application flash | 571,820 | 572,644 | 824 | 8,920 |
+| Ordinary RAM | 59,340 | 59,356 | 16 | 38,948 |
+| Low RAM | 22,772 | 22,772 | 0 | 6,612 |
+| Buffer pool | 333,900 | 333,900 | 0 | 10,164 |
+
+The remaining application allowance is 7,896 bytes after keeping the requested 1,024-byte margin. The
+610,076-byte fitted package has SHA-256 `50b005a4764f436945e240f564f13bbc13b3feaaf6777cc9a196bfe8886cf7fd`.
+
 ## Lesson storage
 
 Each sample slot is 81,920 bytes including a 512-byte header. The stock manual identifies USR1 and USR2 as

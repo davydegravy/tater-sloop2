@@ -37,12 +37,13 @@ UI_SMALL static void tater_open(void)
 UI_SMALL static void tater_before_draw(void)
 {
     uint32_t answer = tater_answer;
+    tater_cover_page = tater_visible; /* While ui_draw runs, the full card covers all page writes. */
     if (!answer)
         return;
     tater_answer = 0; /* The interrupt disarmed the prompt when it posted this choice. */
     if (answer & (1u << panel.btn[B_OCTDN])) {
         tater_capture = 0; /* A held button stays in tater_owned until released. */
-        tater_visible = 0;
+        tater_cover_page = tater_visible = 0;
         tater_view = TATER_CLOSED;
         lcd_fill(0, 0, 240, 240, C_BLACK);
         ui.force = 1;
@@ -59,6 +60,7 @@ UI_SMALL static void tater_after_draw(void)
         "Save your song in SLOOP's", "editor. Lessons may replace", "your loop and sections A-D."
     };
     uint8_t bands = tater_dirty_bands;
+    tater_cover_page = 0; /* Other consumers, including the card itself, may use the LCD. */
     if (!tater_visible || !bands)
         return;
     for (int band = 0; band < 2; band++) {

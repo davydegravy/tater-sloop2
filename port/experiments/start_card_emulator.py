@@ -3,22 +3,51 @@
 """Run the first fitted card against stock in fm1-emu. Results go in a new directory."""
 
 import argparse
+from array import array
 from concurrent.futures import ThreadPoolExecutor
+import os
 from pathlib import Path
 import subprocess
+import wave
 
 from PIL import Image, ImageChops
 
 
-def run_case(emulator, package, output, keys):
+def run_emulator(emulator, package, output, keys, duration, capture, timed_lcd=False):
     output.mkdir()
     (output / "work").mkdir()
     with (output / "emulator.log").open("w") as log:
-        subprocess.run([str(emulator), "--fwsc", str(package), "--ms", "4230",
-                        "--keys", keys, "--snap", "2000,2630,3290,4050"],
-                       cwd=output, stdout=log, stderr=subprocess.STDOUT, check=True)
+        subprocess.run([str(emulator), "--fwsc", str(package), "--ms", str(duration),
+                        "--keys", keys, *capture],
+                       cwd=output, stdout=log, stderr=subprocess.STDOUT, check=True,
+                       env={**os.environ, "FM1_LCD_TIMED": "1"} if timed_lcd else None)
+
+
+def run_case(emulator, package, output, keys):
+    run_emulator(emulator, package, output, keys, 4230, ["--snap", "2000,2630,3290,4050"])
     return {ms: Image.open(output / "work" / f"lcd_{ms}.bmp").convert("RGB")
             for ms in (2000, 2630, 3290, 4050)}
+
+
+def octave_recording(emulator, package, output, dismiss):
+    keys = ("2100-2280:OCTDN," if dismiss else "") + "2650-3210:C4,3420-3540:OCTDN,3700-4220:C4"
+    run_emulator(emulator, package, output, keys, 4430, ["--wav", "notes.wav"])
+    with wave.open(str(output / "notes.wav"), "rb") as wav:
+        assert wav.getsampwidth() == 2
+        frames = wav.readframes(wav.getnframes())
+        rate, channels = wav.getframerate(), wav.getnchannels()
+    # Stock's 808 Boom changes pitch during its attack. Measure both notes at
+    # the same point in their decay, counting rising crossings.
+    channel = array("h")
+    channel.frombytes(frames)
+    first_channel = channel[::channels]
+    def rising_edges(start):
+        part = first_channel[round(start * rate):round((start + 0.3) * rate)]
+        assert max(part) - min(part) > 100
+        return sum(a <= 0 < b for a, b in zip(part, part[1:]))
+    high, low = rising_edges(2.58), rising_edges(3.64)
+    assert low > 0 and abs(high - 2 * low) <= 2, (high, low)
+    return frames
 
 
 def main():
@@ -29,11 +58,10 @@ def main():
     output = args.output.resolve()
     output.mkdir(parents=True)
     play = "3500-3570:PLAY"
-    # In fm1-emu a bare number addresses a matrix key. The default SLOOP
-    # calibration maps 0 to printed [OCT-] and 1 to printed [OCT+].
+    # The 0.4.0 batch runner spells the printed octave buttons OCTDN and OCTUP.
     cases = {"stock": (args.stock, play),
-             "just-play": (args.fitted, "2800-2970:0," + play),
-             "no-course": (args.fitted, "2200-2280:1,2800-2970:0," + play)}
+             "just-play": (args.fitted, "2800-2970:OCTDN," + play),
+             "no-course": (args.fitted, "2200-2280:OCTUP,2800-2970:OCTDN," + play)}
     with ThreadPoolExecutor(max_workers=3) as pool:
         jobs = {name: pool.submit(run_case, args.emulator.resolve(), package.resolve(),
                                   output / name, keys) for name, (package, keys) in cases.items()}
@@ -65,6 +93,24 @@ def main():
             box = ImageChops.difference(tested[ms], stock[ms]).getbbox()
             assert box is None, f"Fitted and stock screens differ at {ms} ms within {box}"
     print("Direct and empty-course exits matched stock on TRACKS and after [PLAY], at every pixel.")
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        audio = [pool.submit(octave_recording, args.emulator.resolve(), package.resolve(),
+                             output / name, dismiss)
+                 for name, package, dismiss in (("octave-stock", args.stock, False),
+                                                ("octave-fitted", args.fitted, True))]
+        assert audio[0].result() == audio[1].result(), "The octave recordings differ"
+    print("The first note and the note played one octave down matched stock sample for sample.")
+    timed = output / "timed-lcd"
+    run_emulator(args.emulator.resolve(), args.fitted.resolve(), timed,
+                 "2300-2400:PLAY,3900-4070:OCTDN", 4850,
+                 ["--snap", "2000,2700,3100,3550,4700"], timed_lcd=True)
+    for ms in (2000, 2700, 3100, 3550):
+        with Image.open(timed / "work" / f"lcd_{ms}.bmp") as screen:
+            assert not ImageChops.difference(empty[2000], screen.convert("RGB")).getbbox(), ms
+    transport = (103, 3, 118, 18)
+    with Image.open(timed / "work/lcd_4700.bmp") as screen:
+        assert stock[4050].crop(transport).tobytes() == screen.convert("RGB").crop(transport).tobytes()
+    print("With LCD transfer timing enabled, the card stayed intact while SLOOP played underneath.")
 
 
 if __name__ == "__main__":
