@@ -3,6 +3,7 @@
 """Exercise the generated installer UI in isolated headless Chrome with a fake Web MIDI FM-1."""
 
 import argparse
+from contextlib import contextmanager
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
@@ -12,7 +13,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from time import monotonic
+from time import monotonic, sleep
 from unittest.mock import patch
 
 FIXTURE = Path(__file__).with_name("installer_browser_fixture.js").read_text()
@@ -88,6 +89,24 @@ class FakeMidiPage(SimpleHTTPRequestHandler):
         pass
 
 
+@contextmanager
+def browser_profile():
+    profile = Path(tempfile.mkdtemp(prefix="tater-browser-"))
+    try:
+        yield str(profile)
+    finally:
+        # Chrome helpers can finish writing after the main process exits.
+        deadline = monotonic() + 4
+        while profile.exists():
+            try:
+                shutil.rmtree(profile)
+            except OSError as error:
+                if monotonic() >= deadline:
+                    print(f"Could not remove temporary Chrome profile {profile}: {error}", file=sys.stderr)
+                    break
+                sleep(0.1)
+
+
 def run_browser(site, chrome, query=""):
     installer = site / "webapp/installer"
     for source in [installer / "index.html", *installer.glob("*.js")]:
@@ -95,7 +114,7 @@ def run_browser(site, chrome, query=""):
             raise SystemExit(f"Native browser confirmation in {source.name}. Use the installer dialog.")
     handler = partial(FakeMidiPage, directory=str(site))
     with (ThreadingHTTPServer(("127.0.0.1", 0), handler) as http,
-          tempfile.TemporaryDirectory() as profile, tempfile.TemporaryFile() as logs):
+          browser_profile() as profile, tempfile.TemporaryFile() as logs):
         http.verdict = None
         http.timeout = 0.25
         # HTML dialog close events need rendering frames. Let the browser use its normal clock.

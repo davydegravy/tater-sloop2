@@ -1,6 +1,6 @@
 # The 30 lessons on SLOOP 2.8.5
 
-The FM-1 runs all 30 lessons and their four-track HOUSE ONE song from one sample slot. The course contains 550 numbered steps, including musical setups, listening time, and both sides of choices. Every lesson ends with a cheat sheet. Lesson 2 teaches the drum grid. Lesson 8 introduces the piano roll.
+The FM-1 runs all 30 lessons and their four-track HOUSE ONE song from one sample slot. The course contains 550 numbered steps, including musical setups, listening time, and both sides of choices. Every lesson ends with a cheat sheet. Lesson 2 teaches the drum grid. In lesson 6, learners change the pitch of a lead note in the piano roll. In lesson 8, they use the piano roll to write a bass line.
 
 The original lesson and the fitted teaching file are linked below. The playback report records the covered route, observed steps and actual panel inputs for each lesson. [Full-course verification](COURSE-RESULTS.md) · [First hardware trial](NOTE-DIAL-RESULTS.md) · [Authoring vocabulary](WORDS.md)
 
@@ -40,6 +40,7 @@ The original lesson and the fitted teaching file are linked below. The playback 
 ## Changes learners will encounter
 
 - HOUSE ONE uses bass, lead, chords and drums. Lesson 14 teaches all four faders, lesson 22 puts the filter wobble on bass, and lesson 27 builds a drop using the available tracks.
+- In lesson 6, the first lead note in the loop is E5. The learner lowers it to D♯5, listens to the change and uses Undo to bring E5 back. Redo lets them hear the changed note again before restoring the original and saving section A.
 - Lesson 8 places the NOTE 2/16 prompt at the bottom. Reaching 2 advances the lesson immediately. Later note-entry steps wait for a written note, with different behavior for a held note or a silent box.
 - Lesson 10 teaches what SLOOP can undo from a live take. Lessons 16 and 23–26 use the four native sections and their playing order. Lesson 24 times the part names against the complete arrangement.
 - Lesson 28 teaches STEP and LEVEL independently. Lesson 29 saves and recalls a section using the FM-1. The editor’s **Export this song** command saves the working loop, all four sections and their order together.
