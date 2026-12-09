@@ -211,7 +211,7 @@ def strip_panel(emulator, firmware, seed, output, evidence):
     # ID 8 is the stock [HOME] indicator on TRACKS. ID 12 is the physical [PLAY] LED.
     assert all(leds.get(8, 0) > 0.02 for _, _, leds, _ in shots), [(t, led) for _,t,led,_ in shots]
     prompted = [leds.get(12, 0) for step,_,leds,_ in shots if step == 12]
-    assert max(prompted) > 0.05 and min(prompted) == 0, prompted
+    assert max(prompted) > 0.05 and min(prompted) == 0.002, prompted
     for step in (11,12):
         frames = [Image.open(path).convert("RGB") for n,_,_,path in shots if n == step]
         assert len({im.crop((0,205,240,240)).tobytes() for im in frames}) == 1, step

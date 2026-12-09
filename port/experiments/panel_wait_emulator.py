@@ -33,7 +33,8 @@ def sample(emulator, firmware, output, ms):
         states.append(state(replies[0]))
     before, after = states
     assert before[:4] == (2, 0, 0, 1) and before == after, (shot.log, before, after)
-    assert shot.leds.keys() <= {OCT_DOWN}, (shot.log, shot.leds)
+    assert shot.leds.keys() == set(range(14)), (shot.log, shot.leds)
+    assert all(value == 0.002 for key, value in shot.leds.items() if key != OCT_DOWN), (shot.log, shot.leds)
 
     line = re.search(r"at (\d+) ms; LEDs lit: \[([^\]]*)\]", shot.log.read_text())
     assert line and int(line[1]) == ms and line[2] in ("", str(OCT_DOWN)), shot.log
@@ -51,7 +52,7 @@ def main():
         samples = [job.result() for job in jobs]
     duty = {ms: leds.get(OCT_DOWN, 0) for ms, _, leds in samples}
     assert all(duty[ms] > 0.07 for ms in (2580, 2680, 3180)), duty
-    assert duty[2830] == 0, duty
+    assert duty[2830] == 0.002, duty
 
     with (args.output / "samples.csv").open("w", newline="") as output:
         writer = csv.writer(output, lineterminator="\n")

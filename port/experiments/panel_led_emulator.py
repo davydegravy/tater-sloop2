@@ -47,7 +47,9 @@ def check_blink(results, name, expected):
     for ms in WINDOW:
         lit, fractions = results[name, ms]
         assert lit in ((), expected), (name, ms, lit)
-        assert fractions.keys() <= expected_ids, (name, ms, fractions)
+        assert fractions.keys() == set(range(14)), (name, ms, fractions)
+        assert all(v == 0.002 for k, v in fractions.items() if k not in expected_ids), (name, ms, fractions)
+        assert all(fractions[k] >= 0.002 for k in expected_ids), (name, ms, fractions)
         active.append(bool(lit))
     rises = [ms for ms, was_lit, lit in zip(WINDOW[1:], active, active[1:])
              if not was_lit and lit]
@@ -59,14 +61,18 @@ def check_blink(results, name, expected):
     assert len(pulses) >= 4, (name, rises, falls)
     # The emulator measures duty over the preceding 40 ms.
     assert all(60 <= end - start <= 120 for start, end in pulses), (name, pulses)
-    assert all(max(results[name, ms][1].get(key, 0) for ms in range(start, end, STEP)) >= 0.080
-               for start, end in pulses for key in expected), (name, pulses)
+    # A 20 ms sample grid can miss the center of a short pulse. Require a
+    # foreground pulse each time and near-full duty on each prompted button.
+    for key in expected:
+        peaks = [max(results[name, ms][1][key] for ms in range(start, end, STEP))
+                 for start, end in pulses]
+        assert min(peaks) >= 0.070 and max(peaks) >= 0.080, (name, key, peaks)
     gaps = [second - first for first, second in zip(rises, rises[1:])]
     short_gaps = [gap < 250 for gap in gaps]
     assert all(a != b for a, b in zip(short_gaps, short_gaps[1:])), (name, gaps)
     assert all(abs(gap - (125 if gap < 250 else 375)) <= 35 for gap in gaps), (name, gaps)
     assert all(abs(later - earlier - 500) <= 30 for earlier, later in zip(rises, rises[2:])), (name, rises)
-    print(f"{name}: LED IDs {expected} detected at {pulses} ms, dark between pulses")
+    print(f"{name}: LED IDs {expected} detected at {pulses} ms, backlit between pulses")
     return rises
 
 
@@ -105,7 +111,7 @@ def main():
             writer.writerow((name, ms, " ".join(map(str, lit)),
                              " ".join(f"{key}:{value:.3f}" for key, value in fractions.items())))
 
-    welcome = check_blink(results, "welcome", (OCT_UP,))
+    welcome = check_blink(results, "welcome", (OCT_DOWN, OCT_UP))
     reply = check_blink(results, "no-course", (OCT_DOWN,))
     for edge in welcome:
         assert any(abs(edge - other) <= STEP for other in reply), (welcome, reply)
@@ -128,9 +134,10 @@ def check_stock(results, name, stock, ms):
     actual, fractions = results[name, ms]
     expected, stock_fractions = results[stock, ms]
     assert actual == expected, (name, ms, actual, expected)
-    assert fractions.keys() == stock_fractions.keys(), (name, ms, fractions, stock_fractions)
+    assert fractions.keys() == (stock_fractions.keys() | set(range(14))), (name, ms, fractions, stock_fractions)
+    assert all(fractions[k] == 0.002 for k in set(range(14)) - stock_fractions.keys()), (name, ms, fractions)
     assert all(abs(value - stock_fractions[key]) < 0.005
-               for key, value in fractions.items()), (name, ms, fractions, stock_fractions)
+               for key, value in fractions.items() if key in stock_fractions), (name, ms, fractions, stock_fractions)
 
 
 if __name__ == "__main__":
