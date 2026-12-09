@@ -31,7 +31,7 @@ The factory sound comparison on the first full release exercised 512 drum sounds
 
 Use these checks on the FM-1 after installing the release.
 
-1. In Chrome, install the fitted firmware. After it restarts into Tater, select **Check FM-1 and send lessons**. Unplug USB. [Installer](https://davydegravy.github.io/tater-sloop2/webapp/installer/)
+1. Open the installer in Chrome, enter m-bootloader’s MIDI MODE and install TATER. After the instrument starts TATER normally, select **Send lessons to my FM-1**. Unplug USB. [Installer](https://davydegravy.github.io/tater-sloop2/webapp/installer/)
 2. Choose **Start lesson** at the title and **Lessons** at the course overview. Turn **[SELECT]** to lesson 2, **Sixteen boxes**, and follow the **Begin** prompts. Check that each new kick lands on the expected beat. In lesson 3, watch the selected drum while placing the snare on boxes 5 and 13. In lesson 4, do the same for the low and high toms on 15 and 16.
 3. Choose lesson 8. Turn **[KNOB1]** until **NOTE** reads **2/16**. The bottom prompt should advance without a keypress. On the later box-4 step, turn through 4 and back, then play the blinking key.
 4. Try the two knobs together in lesson 28 and listen as the four hats change. In lesson 29, confirm you hear the drums disappear, then return when you recall A.

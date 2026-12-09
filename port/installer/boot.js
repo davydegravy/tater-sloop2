@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // m-bootloader's documented MIDI MODE (SPEC 11.6). The firmware and flash bounds
 // are verified by the site builder, and the browser pins that package's SHA-256.
-export const chipNames = new Map([[0x856014, "Puya P25Q80"], [0xb36014, "UC25HQ80"]]);
+const supportedChips = new Set([0x856014, 0xb36014]);
 
 export function loaderFrame(cmd, body, pack7) {
   const n = body.length, checksum = (~body.reduce((sum, v) => sum + v, 0)) & 255;
@@ -29,7 +29,7 @@ export async function readLoader(link, api) {
       if (!m || m.cmd !== 0x12 || m.body.length < 29) continue;
       const b = Uint8Array.from(m.body);
       if (String.fromCharCode(...b.subarray(0, 5)) !== "MBOOT") continue;
-      if (b[5] !== 1 || ![1, 2].includes(b[6])) throw new Error("Unsupported m-bootloader protocol.");
+      if (b[5] !== 1 || ![1, 2].includes(b[6])) throw new Error("This FM-1 cannot use this installer.");
       const view = new DataView(b.buffer);
       return {key: view.getUint16(8, true), capacity: view.getUint32(10, true), jedec: view.getUint32(14, true)};
     }
@@ -38,12 +38,9 @@ export async function readLoader(link, api) {
 }
 
 export function checkLoader(info, spec) {
-  const chip = chipNames.get(info.jedec);
-  if (!chip) throw new Error(`Unsupported flash chip 0x${info.jedec.toString(16)}.`);
-  if (info.capacity !== 0x100000 || spec.flashBytes > info.capacity)
-    throw new Error("The flash capacity does not match this FM-1 package.");
-  if (info.key !== spec.key) throw new Error("This firmware package is for a different chip key.");
-  return chip;
+  if (!supportedChips.has(info.jedec) || info.capacity !== 0x100000 ||
+      spec.flashBytes > info.capacity || info.key !== spec.key)
+    throw new Error("This FM-1 is not compatible with this firmware.");
 }
 
 export async function writeLoader(link, api, image, spec, progress) {
@@ -58,13 +55,13 @@ export async function writeLoader(link, api, image, spec, progress) {
     }
     const frame = frameBody(p, api.unpack7);
     if (!frame) continue;
-    if (frame.cmd === 0) throw new Error(`m-bootloader refused the package (status ${frame.body[0]}).`);
+    if (frame.cmd === 0) throw new Error("The FM-1 refused this firmware. Re-enter MIDI MODE and try again.");
     const req = api.parseRequest(p);
     if (!req) continue;
-    if (req.len < 1 || req.len > 512) throw new Error("Invalid firmware read length.");
+    if (req.len < 1 || req.len > 512) throw new Error("The FM-1 could not read the firmware. Re-enter MIDI MODE and try again.");
     const finish = req.addr === 0xf0000000;
     if (!finish && req.addr + req.len > Math.ceil(image.length / 512) * 512)
-      throw new Error("The loader requested an address outside the package.");
+      throw new Error("The FM-1 could not read the firmware. Re-enter MIDI MODE and try again.");
     const bytes = new Uint8Array(req.len);
     if (finish) bytes.set(new TextEncoder().encode("success\0").subarray(0, req.len));
     else {

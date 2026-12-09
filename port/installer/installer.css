@@ -56,18 +56,27 @@ figcaption { margin-top: .45rem; font-size: .91rem; }
 #course-picker label { display: block; margin: 1rem 0 .3rem; font-weight: 600; }
 #course-choice { max-width: 100%; font: inherit; color: inherit; background: var(--panel); padding: .35rem; }
 #selected-course { font-weight: 600; }
+.setup { margin: 1rem 0 2.25rem; }
+.setup-status { margin: .55rem 0 1rem; font-weight: 600; }
 .step { margin: 1.1rem 0; padding: clamp(1.1rem, 3vw, 1.8rem); border-radius: 1rem; background: var(--panel); }
 .step button { margin-top: .35rem; }
-.routes { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1.25rem; }
-.routes section { min-width: 0; }
-.routes p { font-size: .94rem; }
+.instructions { margin: .6rem 0 1rem; padding-inline-start: 1.5rem; }
+.instructions li { padding-inline-start: .2rem; margin: .35rem 0; max-width: 68ch; }
+.returning { margin-top: 1rem; font-size: .94rem; }
+.setup[data-stage="lessons"] #tater-course,
+.setup[data-stage="complete"] #tater-course { outline: 2px solid var(--ink); }
+dialog { width: min(27rem, calc(100% - 2rem)); padding: 1.5rem; border: 1px solid var(--line);
+  border-radius: 1rem; color: var(--ink); background: var(--panel); font: inherit; }
+dialog::backdrop { background: rgb(32 14 7 / 62%); }
+dialog h2 { margin: 0 0 .7rem; }
+.dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .65rem; margin-top: 1.25rem; }
+#dialog-cancel { color: var(--ink); background: transparent; }
 progress { display: block; width: min(100%, 26rem); height: .6rem; margin: .7rem 0; accent-color: var(--ink); }
 progress[value="0"] { display: none; }
 .status { font-weight: 600; }
 .status:empty { margin: 0; }
 details { margin-top: .75rem; }
 summary { cursor: pointer; text-decoration: underline; text-underline-offset: .16em; }
-pre { font-family: inherit; font-variant-numeric: tabular-nums; max-height: 12rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .8rem; }
 footer { margin-top: 1.8rem; padding-top: .8rem; border-top: 1px solid var(--line); font-size: .87rem; }
 footer details { margin: 0 0 1rem; }
 @media (max-width: 660px) {
@@ -77,5 +86,4 @@ footer details { margin: 0 0 1rem; }
   h1, nav { text-align: center; justify-content: center; }
   .lead { margin: .7rem auto 1rem; }
   .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .routes { grid-template-columns: 1fr; }
 }

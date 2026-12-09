@@ -32,7 +32,7 @@ The packer checks the instructions, lays out the screens and reports **3 steps**
 
 ## Play it on the FM-1
 
-Connect by USB and start TATER normally. Use the command below to install a personal course. It replaces the installed lessons and resets their saved position. The web installer sends packs from its lesson catalog. To restore a published course later, select it on the installer and choose **Check FM-1 and send lessons**.
+Connect by USB and start TATER normally. Use the command below to install a personal course. It replaces the installed lessons and resets their saved position. The web installer sends packs from its lesson catalog. To restore a published course later, select it on the installer and choose **Send lessons to my FM-1**.
 
 Set up the MIDI sender once, then print the port names your computer sees.
 

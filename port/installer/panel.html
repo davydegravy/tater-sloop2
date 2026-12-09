@@ -15,54 +15,25 @@
   </div>
 </header>
 
-<section class="about" id="lesson-catalog" aria-labelledby="catalog-title">
-  <h2 id="catalog-title">Lessons for SLOOP 2.8.5</h2>
-  <p>These are the first lessons you can try. Pick a lesson or course below to send it to your FM-1. Once it’s on the instrument, you can unplug and play.</p>
-  <div class="catalog-list">
-    __COURSE_CATALOG__
-  </div>
-</section>
+<section class="setup" id="install" data-stage="firmware" aria-labelledby="setup-title">
+  <h2 id="setup-title">Set up your FM-1</h2>
+  <p id="setup-status" class="setup-status" role="status">Install TATER, then send your lessons. Keep this page open for both steps.</p>
 
-<section class="about" id="create-lessons" aria-labelledby="create-title">
-  <h2 id="create-title">Create a lesson for SLOOP 2.8.5</h2>
-  <p>What’s one thing you love doing on SLOOP? Teach someone your favorite snare fill, how you shape a bass sound, or a trick from one of your videos. A single technique can be a whole lesson.</p>
-  <p>Write each step in a plain text file. You choose what the screen says, which key lights up, and what the player listens for before moving on. You can give a hint, play a phrase for someone to echo, or let them experiment with the beat they just made.</p>
-  <div class="gallery" aria-label="Examples from Learn How to Make a Song" role="group">
-    <figure><img src="screens/melody.png" alt="A lesson card asks you to listen, then play the melody back." width="240" height="240"><figcaption>Play a melody</figcaption></figure>
-    <figure><img src="screens/drums.png" alt="Four kick drum hits spaced evenly across the drum grid." width="240" height="240"><figcaption>Build a beat</figcaption></figure>
-    <figure><img src="screens/notes.png" alt="Notes arranged in time on the piano roll." width="240" height="240"><figcaption>Write a bass line</figcaption></figure>
-    <figure><img src="screens/effects.png" alt="A lesson strip over the four tracks guides you through a punch-in effect." width="240" height="240"><figcaption>Try an effect</figcaption></figure>
-  </div>
-  <p><a class="action" href="https://github.com/davydegravy/tater-sloop2/blob/main/port/CREATE-A-LESSON.md">Write and try your first lesson</a></p>
-  <h3>Made a lesson for SLOOP 2.8.5?</h3>
-  <p>Message me on GitHub so we can add it to this page. Send a link to your lesson, what it teaches, and the name you’d like listed as its author. Single lessons and full courses are both welcome.</p>
-  <p><a href="https://github.com/davydegravy/tater-sloop2/issues/new?title=Share%20a%20SLOOP%202.8.5%20lesson&amp;body=Lesson%20title%3A%0A%0AAuthor%20name%20to%20display%3A%0A%0AWhat%20will%20someone%20learn%20to%20play%20or%20do%3F%0A%0ALink%20to%20the%20lesson%20or%20course%3A%0A">Share your lesson with davy degravy on GitHub</a> (opens a public issue)</p>
-</section>
-
-<section class="step" id="install" aria-labelledby="connect-title">
-  <h2 id="connect-title">1. Connect your FM-1</h2>
-  <p>Open this page in Chrome or Edge. Connect your FM-1 to the computer with a USB data cable and keep it plugged in until the transfer finishes.</p>
-  <p>Save any music you want to keep. Starting a lesson can replace your working loop and sections A–D. In the <a href="../editor/">SLOOP 2.8.5 editor</a>, choose <strong>Song &amp; sections → Export this song</strong>. For other firmware, use its own backup tool.</p>
-</section>
-
-<section class="step" id="tater-firmware" aria-labelledby="firmware-title">
-  <h2 id="firmware-title">2. Install the firmware</h2>
-  <p>Choose the option that matches your FM-1’s screen. If you already have this version, you can <a href="#lesson-catalog">choose lessons to send</a>.</p>
-  <div class="routes">
-    <section aria-labelledby="normal-title">
-      <h3 id="normal-title">SLOOP or the original firmware is running</h3>
-      <p>Leave the FM-1 switched on. Allow MIDI access when the browser asks.</p>
-      <button type="button" id="go" aria-describedby="normal-title" disabled>Install TATER for SLOOP 2.8.5</button>
-      <progress id="bar" max="100" value="0" aria-label="Firmware transfer from running firmware"></progress>
-      <p id="status" class="status" role="status"></p>
-      <details><summary>Transfer log</summary><pre id="log"></pre></details>
-    </section>
-    <section aria-labelledby="loader-title">
-      <h3 id="loader-title">m-bootloader shows MIDI MODE</h3>
-      <p>To reach this screen on an FM-1 with m-bootloader, hold <kbd>PLAY</kbd> while powering on and select <strong>MIDI MODE</strong>.</p>
-      <button type="button" id="tater-boot" aria-describedby="loader-title">Install TATER for SLOOP 2.8.5</button>
-      <progress id="boot-bar" max="100" value="0" aria-label="Firmware transfer from m-bootloader"></progress>
-      <p id="boot-status" class="status" role="status"></p>
-    </section>
-  </div>
-</section>
+  <section class="step" id="tater-firmware" aria-labelledby="firmware-title">
+    <h3 id="firmware-title">1. Install TATER</h3>
+    <ol class="instructions">
+      <li>Open this page in Chrome or Edge and connect your FM-1 by USB.</li>
+      <li>With the FM-1 off, hold <kbd>PLAY</kbd> as you turn it on. Release it when the m-bootloader menu appears.</li>
+      <li>Use <kbd>OCT−</kbd> or <kbd>OCT+</kbd> to highlight <strong>MIDI MODE</strong> and press <kbd>PLAY</kbd>. When you see <strong>MIDI MODE</strong>, click the install button below.</li>
+    </ol>
+    <p><button type="button" id="tater-boot">Install TATER for SLOOP 2.8.5</button></p>
+    <progress id="boot-bar" max="100" value="0" aria-label="TATER installation"></progress>
+    <p id="boot-status" class="status" role="status"></p>
+    <details><summary>I don’t see the m-bootloader menu</summary>
+      <p>If the screen already says <strong>MIDI MODE</strong>, you’re ready to install. If your FM-1 starts normally when you hold <kbd>PLAY</kbd> while powering on, check the <a href="https://github.com/jvitkauskas/m-bootloader#install">m-bootloader setup instructions for the FM-1</a>. Once m-bootloader is installed, return here.</p>
+    </details>
+    <details><summary>Save my music first</summary>
+      <p>Starting a lesson can replace your working loop and sections A–D. With SLOOP running normally, open the <a href="../editor/">SLOOP editor</a> and choose <strong>Song &amp; sections → Export this song</strong>. For another firmware, use its own backup tool.</p>
+    </details>
+    <p class="returning">Already running this version of TATER? <a href="#tater-course">Go to step 2</a>.</p>
+  </section>

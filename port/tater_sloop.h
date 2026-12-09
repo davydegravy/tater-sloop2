@@ -213,7 +213,6 @@ static void tater_draw_lesson(void)
     }
     if (tater_behavior || tater4.step) {
         if (tater_scene) tater_scene_draw(tater_scene,tater_scene_size);
-        else tater_center_line(90,0,"Preparing lesson");
         return;
     }
     const uint8_t *rec=tater_prompt;

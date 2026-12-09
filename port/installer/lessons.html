@@ -1,23 +1,52 @@
-<section class="step" id="tater-course" aria-labelledby="course-title">
-  <h2 id="course-title">3. Send your chosen lessons</h2>
-  <p>Start TATER for SLOOP 2.8.5 and leave USB connected. You can return here to load a different lesson or course.</p>
-  <p>Your FM-1 has four sample slots for your own sounds and drum kits. A lesson pack fits in one slot. The installer picks an empty slot for you, starting with sample slot 2 (labeled <strong>USR2</strong> in SLOOP). Your sounds and drum kits stay in place.</p>
-  <div id="course-picker" hidden>
-    <label for="course-choice">Lesson or course to send</label>
-    <select id="course-choice"></select>
-  </div>
-  <p id="selected-course"></p>
-  <button type="button" id="tater-send">Check FM-1 and send lessons</button>
-  <progress id="tater-bar" aria-label="Lesson transfer" max="100" value="0"></progress>
-  <p id="tater-status" class="status" role="status"></p>
-  <details><summary>Replacing lessons or freeing space</summary>
-    <p>Your FM-1 plays one lesson pack at a time. Sending another replaces the installed lessons and resets their progress. The installer asks you to confirm first. If all four slots hold your sounds, open the <a href="../editor/">SLOOP editor</a> to choose which slot to free. Restoring an editor backup can remove the course or its progress. If that happens, send the lessons again and choose your lesson.</p>
-  </details>
+  <section class="step" id="tater-course" aria-labelledby="course-title">
+    <h3 id="course-title">2. Send your lessons</h3>
+    <p>When your FM-1 shows <strong>TATER</strong> or <strong>No lessons loaded</strong>, leave USB connected and send the lessons below.</p>
+    <div id="course-picker" hidden>
+      <label for="course-choice">Lesson or course to send</label>
+      <select id="course-choice"></select>
+    </div>
+    <p id="selected-course"></p>
+    <p><button type="button" id="tater-send">Send lessons to my FM-1</button></p>
+    <progress id="tater-bar" aria-label="Lesson transfer" max="100" value="0"></progress>
+    <p id="tater-status" class="status" role="status"></p>
+    <p id="learn-next" hidden>You can unplug USB. On the TATER title screen, press <kbd>OCT+</kbd> for <strong>Start lesson</strong>. If you already chose <strong>Just play</strong>, restart your FM-1 to return to the title.</p>
+    <details><summary>What happens to lessons I already have?</summary>
+      <p>Your FM-1 keeps one lesson pack at a time. Sending another replaces your previous lessons and resets your lesson progress. The installer asks before replacing them. Your personal sounds and drum kits stay in place.</p>
+    </details>
+  </section>
 </section>
 
-<section class="step" aria-labelledby="play-title">
-  <h2 id="play-title">4. Play your first lesson</h2>
-  <p>When the lessons are ready, unplug USB. At the title screen press <kbd>OCT+</kbd> to start a lesson, or <kbd>OCT−</kbd> to play SLOOP on your own.</p>
+<dialog id="tater-dialog" aria-labelledby="dialog-title" aria-describedby="dialog-message">
+  <h2 id="dialog-title">TATER for SLOOP 2.8.5</h2>
+  <p id="dialog-message"></p>
+  <div class="dialog-actions">
+    <button type="button" id="dialog-cancel" autofocus>Cancel</button>
+    <button type="button" id="dialog-proceed">Continue</button>
+  </div>
+</dialog>
+
+<section class="about" id="lesson-catalog" aria-labelledby="catalog-title">
+  <h2 id="catalog-title">Lessons for SLOOP 2.8.5</h2>
+  <p>These are the first lessons you can try. Pick a lesson or course below to send it to your FM-1. Once it’s on the instrument, you can unplug and play.</p>
+  <div class="catalog-list">
+    __COURSE_CATALOG__
+  </div>
+</section>
+
+<section class="about" id="create-lessons" aria-labelledby="create-title">
+  <h2 id="create-title">Create a lesson for SLOOP 2.8.5</h2>
+  <p>What’s one thing you love doing on SLOOP? Teach someone your favorite snare fill, how you shape a bass sound, or a trick from one of your videos. A single technique can be a whole lesson.</p>
+  <p>Write each step in a plain text file. You choose what the screen says, which key lights up, and what the player listens for before moving on. You can give a hint, play a phrase for someone to echo, or let them experiment with the beat they just made.</p>
+  <div class="gallery" aria-label="Examples from Learn How to Make a Song" role="group">
+    <figure><img src="screens/melody.png" alt="A lesson card asks you to listen, then play the melody back." width="240" height="240"><figcaption>Play a melody</figcaption></figure>
+    <figure><img src="screens/drums.png" alt="Four kick drum hits spaced evenly across the drum grid." width="240" height="240"><figcaption>Build a beat</figcaption></figure>
+    <figure><img src="screens/notes.png" alt="Notes arranged in time on the piano roll." width="240" height="240"><figcaption>Write a bass line</figcaption></figure>
+    <figure><img src="screens/effects.png" alt="A lesson strip over the four tracks guides you through a punch-in effect." width="240" height="240"><figcaption>Try an effect</figcaption></figure>
+  </div>
+  <p><a class="action" href="https://github.com/davydegravy/tater-sloop2/blob/main/port/CREATE-A-LESSON.md">Write and try your first lesson</a></p>
+  <h3>Made a lesson for SLOOP 2.8.5?</h3>
+  <p>Message me on GitHub so we can add it to this page. Send a link to your lesson, what it teaches, and the name you’d like listed as its author. Single lessons and full courses are both welcome.</p>
+  <p><a href="https://github.com/davydegravy/tater-sloop2/issues/new?title=Share%20a%20SLOOP%202.8.5%20lesson&amp;body=Lesson%20title%3A%0A%0AAuthor%20name%20to%20display%3A%0A%0AWhat%20will%20someone%20learn%20to%20play%20or%20do%3F%0A%0ALink%20to%20the%20lesson%20or%20course%3A%0A">Share your lesson with davy degravy on GitHub</a> (opens a public issue)</p>
 </section>
 
 <section class="about" id="tater-builds" aria-labelledby="builds-title">
@@ -31,8 +60,6 @@
 <footer>
   <details><summary>Editor and recovery</summary>
     <p><a href="../editor/">Open the SLOOP editor</a> or <a href="../editor/sloop-editor.html" download="sloop-editor-2.8.5.html">download the editor for offline use</a>.</p>
-    <p><button id="app" type="button" hidden>Install the offline editor and installer</button></p>
-    <p>Switch the running-firmware updater’s messages to <button id="lang" type="button"></button></p>
     <p>Hold <kbd>OCT−</kbd> alone while powering on for USB rescue. For device recovery, see <a href="https://github.com/kurogedelic/FM-1-transporter">FM-1-transporter</a>. To return to the original firmware, get the M-UPGRADE updater and official FM-1 firmware from <a href="https://www.m-vave.com/download">M-VAVE Downloads</a>.</p>
   </details>
   <p>Built on <a href="https://github.com/isod89/sloop-fm1/tree/v2.8.5">SLOOP 2.8.5 by isod89</a> and <a href="https://github.com/hugelton/Felucca">Felucca</a> by Leo Kuroshita, Hügelton Instruments.</p>

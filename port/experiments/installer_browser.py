@@ -29,7 +29,7 @@ def build_guest_site(site, temporary):
     from tater_course_stream import write_transfer
 
     page = site / "webapp/installer/index.html"
-    spec = json.loads(re.search(r"lock: lockAll\}, (\{[^\n]*\})\);", page.read_text())[1])
+    spec = json.loads(re.search(r"^const spec = (\{[^\n]*\});$", page.read_text(), re.MULTILINE)[1])
     course = page.parent / spec["courses"][0]["course"]
     lessons, song = parse_course(course.read_bytes())
     guest = write_transfer([(1, "Playing a phrase", lessons[0])], song, "sloop-2.8.5")
@@ -77,6 +77,10 @@ class FakeMidiPage(SimpleHTTPRequestHandler):
 
 
 def run_browser(site, chrome, query=""):
+    installer = site / "webapp/installer"
+    for source in [installer / "index.html", *installer.glob("*.js")]:
+        if re.search(r"(?<![\w$.])(?:(?:window|globalThis)\.)?confirm\s*\(", source.read_text()):
+            raise SystemExit(f"Native browser confirmation in {source.name}. Use the installer dialog.")
     handler = partial(FakeMidiPage, directory=str(site))
     with ThreadingHTTPServer(("127.0.0.1", 0), handler) as http, tempfile.TemporaryDirectory() as profile:
         thread = threading.Thread(target=http.serve_forever, daemon=True)
@@ -106,10 +110,9 @@ def main():
     run_browser(site, args.chrome)
     with tempfile.TemporaryDirectory() as temporary:
         run_browser(build_guest_site(site, Path(temporary)), args.chrome, "?guest")
-    print("Chrome fake MIDI passed: catalogue and author selection, exact transfers for two different packs,"
-          " rejection of the wrong pack, stock two-stage install, both supported m-bootloader flash chips, chip/key refusal,"
-          " cancellation, exact marker-free firmware reads, full course byte comparison, incompatible firmware,"
-          " occupied/changed slots, existing progress, interrupted transfer and retry.")
+    print("Chrome fake MIDI passed: both supported m-bootloader chips, incompatible device refusal,"
+          " in-page confirmation and cancellation, marker-free firmware reads, verified lesson status after restart,"
+          " exact transfers for two selected courses, wrong file rejection, existing progress and interrupted transfer retry.")
 
 
 if __name__ == "__main__":

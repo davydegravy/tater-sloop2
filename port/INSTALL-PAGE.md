@@ -1,6 +1,6 @@
 # Install page for TATER for SLOOP 2.8.5
 
-The generated site includes the SLOOP installer and editor, the fitted firmware, its matching lesson file, licences and credits. Both binaries have SHA-256 fingerprints. The page keeps each file with its own fingerprinted name, including in the offline cache. CI links the page to the source commit that built it.
+The generated site includes the TATER installer, the SLOOP editor, the fitted firmware, its matching lesson file, licences and credits. Both binaries have SHA-256 fingerprints. The page keeps each file with its own fingerprinted name, including in the offline cache. CI links the page to the source commit that built it.
 
 The installer introduces TATER as a framework for taking and creating lessons on an FM-1. The catalog shows each lesson or course with its optional author credit and links to the matching transfer. Authors can follow the [SLOOP lesson guide](CREATE-A-LESSON.md) and share their work through the public GitHub issue link on the page. The TATER kit link is for people making builds for other firmware. [Public installer](https://davydegravy.github.io/tater-sloop2/webapp/installer/) · [Published checksums](https://davydegravy.github.io/tater-sloop2/firmware/SHA256SUMS)
 
@@ -10,9 +10,9 @@ Add a record to [the catalog](installer/catalog.json) with a unique ID, title an
 
 ## Firmware and course
 
-With a running SLOOP or stock FM-1, **Install TATER for SLOOP 2.8.5** uses SLOOP’s two-stage firmware updater. If an installed m-bootloader already shows **MIDI MODE**, its separate button checks the live MBOOT identity, chip key, flash capacity and chip model. The same firmware supports Puya P25Q80 and UC25HQ80. The host removes the 20 marker bytes before answering logical package reads. A different key or unsupported chip stops that path before the update command. The user confirms the m-bootloader write.
+The installer has two steps. For the first, connect the FM-1 by USB, start m-bootloader by holding **[PLAY]** at power-on, select **MIDI MODE** with the octave buttons, then press **[PLAY]**. Units that still use the factory bootloader need [m-bootloader installed first](https://github.com/jvitkauskas/m-bootloader#install). The page checks the device identity, protocol, board key, capacity and supported flash model before offering to install. Its confirmation uses the TATER title and refers to the device as an FM-1.
 
-After TATER starts, **Check FM-1 and send lessons** checks which course formats the firmware supports and where there is room for the lessons. The FM-1 has four sample slots for personal sounds and drum kits. On a first installation the sender prefers sample slot 2 (labeled **USR2** in SLOOP) if it is empty. It can restart interrupted transfers and asks before replacing an existing course and resetting its saved lesson. With all four sample slots in use by personal sounds or kits, it directs the learner to the editor. It sends the header, 256-byte pages and commit in order. It reports success after the firmware validates and mounts the pack. Starting a lesson can replace the working loop and sections A–D. The page links to SLOOP’s backup editor.
+After the firmware transfer, keep USB connected and wait for the TATER title. The second step, **Send lessons to my FM-1**, works with TATER running normally. It remains available to people who already have this version. The installer checks the selected pack, available space and any existing lessons before it asks to send or replace them. Selecting another course replaces the previous lessons and resets their saved position. It never selects a slot that contains a personal sound or kit. Setup finishes when the instrument confirms the lesson transfer.
 
 ## Rebuild and test
 
@@ -24,7 +24,7 @@ python3 port/build_install_page.py artifact/tater-sloop-2.8.5.fwsc \
 python3 port/experiments/installer_browser.py build/install-site
 ```
 
-The browser test serves a private copy on loopback and replaces Web MIDI with a simulated FM-1 before the installer starts. It exercises SLOOP’s two update stages, both supported chip identities through m-bootloader, a mismatched key, unknown chip, cancellation, changed or full sample slots, interrupted course transfer and a retry. It compares the transmitted course with every byte of the release file. It compares the firmware reads with the release file after marker removal, including a read that ends in padding. The browser test does not open physical MIDI ports.
+The browser test serves a private copy on loopback and replaces Web MIDI with a simulated FM-1 before the installer starts. It exercises both supported FM-1 hardware variants through m-bootloader, the two-step setup status, confirmation and cancellation, an unsupported device, existing and empty course storage, and interrupted transfers. It compares the transmitted course with every byte of the release file. It compares the firmware reads with the release file after marker removal, including a read that ends in padding. The browser test does not open physical MIDI ports.
 
 The first 30-lesson candidate from [build 48162506579](https://github.com/davydegravy/tater-sloop2/actions/runs/48162506579) passed this browser fixture in Chrome on December 8, 2026.
 

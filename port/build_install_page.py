@@ -157,12 +157,15 @@ def build(firmware, course, sums, output):
         sha, filename = line.split(None, 1)
         checksums[filename.strip().lstrip("*")] = sha.lower()
     pkg, image = verified(firmware, checksums), verified(course, checksums)
-    product = validate_firmware(pkg)
+    validate_firmware(pkg)
     stock_docs, assets = STOCK / "docs", PORT / "installer"
     courses, images = load_catalog(assets, image)
     default_course = courses[0]
     app = output / "webapp"
-    shutil.copytree(stock_docs / "webapp", app)
+    # The editor retains its stock assets. Only TATER's installer is published.
+    shutil.copytree(stock_docs / "webapp", app,
+                    ignore=lambda folder, names: {"installer"} if Path(folder) == stock_docs / "webapp" else set())
+    (app / "installer").mkdir()
     licenses = output / "licenses"
     shutil.copytree(sums.parent / "LICENSES", licenses / "LICENSES")
     for name in ("LICENSE", "LICENSING.md"):
@@ -176,49 +179,47 @@ def build(firmware, course, sums, output):
         sums_text.append(f"{digest(data)}  {name}\n")
     (files / "SHA256SUMS").write_text("".join(sums_text))
     page = app / "installer/index.html"
-    html = page.read_text()
-    meta = re.search(r"(?m)^const meta = (\{.*\});$", html)
-    if not meta or json.loads(meta[1]).get("product") != product:
-        raise ValueError("upstream installer metadata changed")
-    manifest = json.loads(meta[1])
-    manifest.update(pkg="../../firmware/" + fw_name, sha256=digest(pkg))
-    html = replace_one(html, meta[0], "const meta = " + json.dumps(manifest) + ";")
-    html = replace_one(html, "<title>SLOOP installer</title>", "<title>Install TATER for SLOOP 2.8.5</title>")
-    html = replace_one(html, '<link rel="icon" href="../icon-192.png">',
-                       '<link rel="icon" type="image/png" sizes="64x64" href="tater-icon.png">')
-    panel = (assets / "panel.html").read_text().replace("__COUNT__", str(default_course["count"]))
-    panel = replace_one(panel, "__COURSE_CATALOG__", "\n".join(catalog_article(c) for c in courses))
-    lesson_panel = (assets / "lessons.html").read_text()
+    body = (assets / "panel.html").read_text() + "\n" + (assets / "lessons.html").read_text()
+    body = replace_one(body, "__COURSE_CATALOG__", "\n".join(catalog_article(c) for c in courses))
     commit = os.environ.get("GITHUB_SHA", "")
     if re.fullmatch("[0-9a-f]{40}", commit):
         source = 'href="https://github.com/davydegravy/tater-sloop2"'
-        lesson_panel = replace_one(lesson_panel, source, source[:-1] + f'/tree/{commit}"')
-    # Keep the original updater and service worker. Supply TATER's own interface for them.
-    for tag, replacement in (
-        ("style", '<link rel="stylesheet" href="installer.css">'),
-        ("main", "<main>\n" + panel + lesson_panel + "</main>"),
-    ):
-        sections = re.findall(fr"<{tag}>.*?</{tag}>", html, re.DOTALL)
-        if len(sections) != 1:
-            raise ValueError(f"expected exactly one upstream {tag} element")
-        html = replace_one(html, sections[0], replacement)
-    html = replace_one(html, 'name="theme-color" content="#000000"', 'name="theme-color" content="#ffcba4"')
-    html = replace_one(html, 'document.documentElement.lang = lang;', '$("status").lang = lang;')
-    html = replace_one(html, 'say(`SLOOP ${meta.version}`);', 'say(`TATER for SLOOP ${meta.version}`);')
-    spec = dict(firmware=manifest["pkg"], firmwareSHA=digest(pkg), course=default_course["course"],
+        body = replace_one(body, source, source[:-1] + f'/tree/{commit}"')
+    spec = dict(firmware="../../firmware/" + fw_name, firmwareSHA=digest(pkg), course=default_course["course"],
                 courseSHA=default_course["courseSHA"], flashBytes=FLASH_SIZE, key=KEY,
                 courses=[{k: c[k] for k in ("id", "title", "author", "count", "course", "courseSHA")} for c in courses])
-    # Catalogue text is data even when an author includes HTML in a title.
+    # Catalogue text remains data even when an author includes HTML in a title.
     spec_json = json.dumps(spec).replace("<", "\\u003c")
-    bridge = ('\nimport {attachTater} from "./page.js";\n'
-              'attachTater({Link, pack7, unpack7, parseRequest, response, UPGRADE, logicalImage, '
-              'sha256hex, busy: () => writing, lock: lockAll}, ' + spec_json + ');\n')
-    html = replace_one(html, "\n</script>", bridge + "</script>")
+    html = f'''<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffcba4">
+<title>Install TATER for SLOOP 2.8.5</title>
+<link rel="icon" type="image/png" sizes="64x64" href="tater-icon.png">
+<link rel="stylesheet" href="installer.css">
+</head>
+<body>
+<main>
+{body}
+</main>
+<script type="module">
+import * as api from "./runtime.js";
+import {{attachTater}} from "./page.js";
+const spec = {spec_json};
+attachTater(api, spec);
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("../sw.js").catch(() => {{}});
+</script>
+</body>
+</html>
+'''
     for credit in ("SLOOP 2.8.5 by isod89", "Leo Kuroshita", "Hügelton Instruments", "Hügelton Sample Pack"):
         if credit not in html:
             raise ValueError(f"required upstream credit missing: {credit}")
     page.write_text(html)
-    installer_files = ["boot.js", "course.js", "page.js", "installer.css", "tater.png", "tater-icon.png", "lesson-sans.woff"]
+    installer_files = ["boot.js", "course.js", "page.js", "runtime.js", "installer.css", "tater.png", "tater-icon.png", "lesson-sans.woff"]
     for name in installer_files:
         shutil.copy(assets / name, app / "installer" / name)
     (app / "installer/screens").mkdir()
@@ -243,6 +244,7 @@ def build(firmware, course, sums, output):
         raise ValueError("upstream offline file list changed")
     offline = [f for f in json.loads(files_line[1]) if not f.endswith(".fwsc")]
     offline += ["../firmware/" + name for name in (fw_name, *images, "SHA256SUMS")]
+    offline.append("editor/sloop-editor.html")
     offline += ["installer/" + name for name in installer_files]
     stamp = hashlib.sha256()
     for url in sorted(offline):

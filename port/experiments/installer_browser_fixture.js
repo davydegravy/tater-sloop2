@@ -24,18 +24,19 @@
   const u32 = v => [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, v >>> 24];
   const delay = ms => new Promise(r => setTimeout(r, ms));
   let preset, requests, slot, written, chip, key, prompts, approve, upgrades, repoBytes, courseBytes, replyError, changes;
-  let model, range, logical, replies;
-  const input = {id:"test-in", name:"FM-1", state:"connected", open:async()=>{}, onmidimessage:null};
+  let range, logical, replies, capacity;
+  const input = {id:"test-in", type:"input", name:"FM-1", state:"connected", open:async()=>{}, onmidimessage:null};
   const reply = bytes => queueMicrotask(() => input.onmidimessage?.({data:Uint8Array.from(bytes)}));
   const nextRead = () => {
     const [addr,n] = range.shift();
     reply(frame(48, [3, ...u32(addr), n & 255, n >> 8, 0]));
   };
-  const output = {id:"test-out", name:"FM-1", state:"connected", open:async()=>{}, send(bytes) {
+  const output = {id:"test-out", type:"output", name:"FM-1", state:"connected", open:async()=>{}, send(bytes) {
     const b = Array.from(bytes);
     if (b[1] === 125 && b[2] === 70 && b[3] === 76 && b[4] === 78) {
       const op = b[5], args = b.slice(6,-1);
       requests.push(op);
+      if (preset === "boot") return;
       let answer = [], status = 0;
       if (op === 0) answer = [1,...txt(preset === "wrong" ? "unknown-fit" : "sloop-2.8.5"),0];
       if (op === 14) answer = preset === "old" ? [1] : [1,2,3,4];
@@ -50,18 +51,16 @@
     }
     if (b[1] === 34) {
       upgrades++;
-      range = preset === "stock" ? [[0,512],[512,512], [model === "FM-1_900" ? 0xe0000000 : 0xf0000000, 8]] :
-        [[0,512],[512,512],[logical.length-128,256],[0xf0000000,8]];
+      assert(preset === "boot", "firmware write requires MIDI MODE");
+      range = [[0,512],[512,512],[logical.length-128,256],[0xf0000000,8]];
       nextRead(); return;
     }
     const m = bits(b.slice(1,-1),7,8), cmd=m[2];
-    if (cmd === 17 && preset === "stock") { const id=txt(model); reply(frame(17,[...id,...Array(27-id.length).fill(0)])); }
-    if (cmd === 18 && preset === "boot") reply(frame(18,[...txt("MBOOT"),1,1,1,key&255,key>>8,...u32(1048576),...u32(chip),...Array(10).fill(0),...txt("2.4"),0]));
+    if (cmd === 18 && preset === "boot") reply(frame(18,[...txt("MBOOT"),1,1,1,key&255,key>>8,...u32(capacity),...u32(chip),...Array(10).fill(0),...txt("2.4"),0]));
     if (cmd === 48) {
       const addr = (m[7] | m[8]<<8 | m[9]<<16 | m[10]<<24) >>> 0, data=m.slice(14,-1);
-      if (addr === 0xf0000000 || addr === 0xe0000000) {
+      if (addr === 0xf0000000) {
         assert(data[0] === 115 && data[7] === 0, "finish response");
-        if (preset === "stock") model = addr === 0xe0000000 ? "ota-FM-1_900" : "FM-1_900";
       } else {
         assert(data.every((v,i)=> v === (logical[addr+i] ?? 255)), "markerless package at "+addr);
         assert(m[6] === 3, "request flags"); replies++;
@@ -80,13 +79,15 @@
     }
     return resp;
   };
+  const access = new EventTarget();
+  access.inputs = new Map([[input.id, input]]);
+  access.outputs = new Map([[output.id, output]]);
   Object.defineProperty(navigator, "requestMIDIAccess", {value:async opts => {
-    assert(opts.sysex, "SysEx permission"); return {inputs:new Map([[input.id,input]]),outputs:new Map([[output.id,output]])};
+    assert(opts.sysex, "SysEx permission"); return access;
   }});
   Object.defineProperty(navigator, "serviceWorker", {value:{register:async()=>{}}});
-  globalThis.confirm = s => { prompts.push(s); return approve; };
   async function check() {
-    const spec = JSON.parse(document.querySelector('script[type="module"]').textContent.match(/lock: lockAll\}, (\{[^\n]*\})\);/)[1]);
+    const spec = JSON.parse(document.querySelector('script[type="module"]').textContent.match(/^const spec = (\{[^\n]*\});$/m)[1]);
     repoBytes = new Uint8Array(await (await nativeFetch(spec.firmware)).arrayBuffer());
     const courses = spec.courses;
     assert(courses.map(c => c.id).join() === window.expectedCourseIds.join(), "expected published catalogue");
@@ -116,9 +117,7 @@
     const installLabel = "Install TATER for SLOOP 2.8.5";
     assert(document.querySelector(".hero h1").innerText.trim() === "TATER for SLOOP 2.8.5", "firmware title");
     assert(document.querySelector('.hero a[href="#install"]').innerText.trim() === installLabel, "firmware install link");
-    for (const id of ["go", "tater-boot"]) {
-      assert(el(id).innerText.trim() === installLabel, "firmware install button " + id);
-    }
+    assert(el("tater-boot").innerText.trim() === installLabel && !el("go"), "one firmware install route");
     assert(!/Teachie\s+Beachie/i.test(document.body.innerText), "installer names this TATER build");
     const authoring = el("create-lessons");
     const authoringHeading = document.querySelector('#create-lessons:is(h2,h3), #create-lessons :is(h2,h3)');
@@ -149,20 +148,62 @@
     }
     const selectionIs = course => choice.value === course.id && summary.innerText === label(course) + " · " + countLabel(course);
     assert(selectionIs(first), "initial course selection");
-    const destination = el("tater-course").textContent;
-    assert(/replac/i.test(destination) && /reset/i.test(destination), "existing course and progress disclosure");
     assert(el("install") && el("tater-course") && document.querySelectorAll(".gallery img").length === 4, "installer navigation and lesson screens");
-    const until = async (cb) => { for(let i=0; i<3000; i++) { if(cb()) return; await delay(10); } throw new Error("UI timed out: "+el("tater-status").textContent); };
-    const reset=(kind="course")=>{preset=kind; requests=[];slot=[3,0,3,3];written=[];prompts=[];approve=true;replyError=false;changes=false;corrupt=false;upgrades=0;replies=0;key=0x980f;chip=0x856014;model="FM-1_900";};
-    const press=async(id,expected)=>{
-      el(id).click(); await until(()=> !el(id).disabled);
-      const msg=el(id==="go" ? "status" : id==="tater-boot" ? "boot-status" : "tater-status").textContent;
-      assert(msg.includes(expected),id+" expected "+expected+"; got "+msg);
+    const stage = () => el("install").dataset.stage;
+    const setup = () => el("setup-status").textContent;
+    const emptyLessons = () => /no lessons/i.test(setup());
+    const reset = (kind = "course") => {
+      preset = kind; requests = []; slot = [3,0,3,3]; written = []; prompts = []; approve = true;
+      replyError = false; changes = false; corrupt = false; upgrades = 0; replies = 0;
+      key = 0x980f; chip = 0x856014; capacity = 1048576;
     };
-    await until(()=>!el("go").disabled);
+    const until = async (check, what) => {
+      for (let i = 0; i < 3000; i++) { if (check()) return; await delay(10); }
+      throw new Error("Timed out waiting for " + what + ". " + setup() + " " + el("tater-status").textContent);
+    };
+    const dialog = el("tater-dialog");
+    assert(dialog instanceof HTMLDialogElement && !dialog.open && dialog.getAttribute("aria-labelledby") === "dialog-title" &&
+           dialog.getAttribute("aria-describedby") === "dialog-message", "accessible in-page confirmation");
+    const visibleMessages = [];
+    const collectMessages = () => {
+      for (const id of ["boot-status", "tater-status", "setup-status", "dialog-message"]) {
+        visibleMessages.push(el(id).textContent);
+      }
+    };
+    const textObserver = new MutationObserver(collectMessages);
+    for (const id of ["boot-status", "tater-status", "setup-status", "dialog-message"]) {
+      textObserver.observe(el(id), {childList:true, subtree:true, characterData:true});
+    }
+    const press=async(id,expected)=>{
+      visibleMessages.length = 0;
+      el(id).click();
+      await until(() => {
+        if (dialog.open) {
+          assert(dialog.matches(":modal") && el("dialog-title").innerText.trim(), "labeled modal shown");
+          prompts.push(el("dialog-message").innerText);
+          el(approve ? "dialog-proceed" : "dialog-cancel").click();
+        }
+        return !el(id).disabled;
+      }, id);
+      const msg = el(id === "tater-boot" ? "boot-status" : "tater-status").textContent;
+      assert(msg.includes(expected), id + " expected " + expected + "; got " + msg);
+      collectMessages();
+      const technical = /\b(?:JEDEC|Puya|P25Q80|UC25HQ80|0x[0-9a-f]+|chip key|flash chip|FM-1_900|status \d+)\b|https?:\/\//i;
+      assert(!visibleMessages.some(s => technical.test(s)), "friendly installer wording: " + visibleMessages.find(s => technical.test(s)));
+    };
+    const connection = state => {
+      input.state = output.state = state;
+      for (const port of [input, output]) {
+        access.dispatchEvent(Object.assign(new Event("statechange"), {port}));
+      }
+    };
+    assert(stage() === "firmware" && !emptyLessons() && el("learn-next").hidden, "initial device state is unknown");
+    assert(!el("tater-send").disabled && el("tater-send").innerText === "Send lessons to my FM-1",
+           "returning FM-1 owners can send lessons directly");
     reset(); await press("tater-send","Your lessons are ready");
-    assert(requests.includes(5) && prompts.length === 1 && prompts[0].includes(first.title + " in empty sample slot 2 (USR2)"),
-           "new release course without a byline");
+    assert(requests.includes(5) && prompts.length === 1 && prompts[0].includes(first.title) &&
+           !prompts[0].includes("USR") && stage() === "complete" && !el("learn-next").hidden,
+           "complete only after saving the selected course");
     const guest = courses.find(c => c.id === "browser-fixture");
     if (guest) {
       courseLinks.find(link => link.dataset.courseId === guest.id).click();
@@ -177,10 +218,10 @@
              /reset/i.test(prompts[0]) && prompts[0].includes(guest.title) && prompts[0].includes(guest.author),
              "cancel replacing installed lessons with the chosen pack");
       approve = true;
-      await press("tater-send", guest.title);
+      await press("tater-send", "Your lessons are ready");
       assert(requests.includes(5), "transferred the complete guest pack");
       reset(); substitute = firstBytes;
-      await press("tater-send", "fingerprint mismatch");
+      await press("tater-send", "does not match this release");
       substitute = null;
       assert(!requests.length && !prompts.length, "refuse a valid but different pack before MIDI");
       choice.value = first.id;
@@ -189,27 +230,47 @@
              "change packs using the selector");
       courseBytes = firstBytes;
       reset(); slot[1] = 1;
-      await press("tater-send", first.title);
+      await press("tater-send", "Your lessons are ready");
       assert(requests.includes(5), "transferred the release course again");
       return;
     }
-    reset(); slot=[3,3,0,3];approve=false; await press("tater-send","cancelled"); assert(!requests.includes(3) && prompts[0].includes("empty sample slot 3 (USR3)"),"alternate slot label");
+    reset(); slot=[3,3,0,3];approve=false; await press("tater-send","cancelled"); assert(!requests.includes(3) && prompts[0].includes(first.title),"cancel before saving to alternate slot");
     reset(); slot[1]=1;approve=false; await press("tater-send","cancelled"); assert(!requests.includes(3) && prompts[0].includes("reset"),"existing progress");
-    reset(); slot=[3,3,3,3];await press("tater-send","All four sample slots are in use"); assert(!requests.includes(3),"full slots");
+    reset(); slot=[3,3,3,3];await press("tater-send","All four sound slots are in use"); assert(!requests.includes(3),"full slots");
     reset("old");await press("tater-send","cannot read"); assert(!requests.includes(3),"format preflight");
     reset("wrong");await press("tater-send","No matching"); assert(!requests.includes(3),"fit preflight");
-    reset();changes=true;await press("tater-send","All four sample slots are in use"); assert(!requests.includes(3),"slot change");
-    reset();corrupt=true;await press("tater-send","fingerprint mismatch"); assert(!requests.length,"corrupt course");
+    reset();changes=true;await press("tater-send","All four sound slots are in use"); assert(!requests.includes(3),"slot change");
+    reset();corrupt=true;await press("tater-send","does not match this release"); assert(!requests.length,"corrupt course");
     reset();replyError=true;await press("tater-send","refused"); assert(slot[1]===2 && !requests.includes(5),"interrupted status");
     await press("tater-send","Your lessons are ready"); assert(prompts[1].includes("Retry"),"interrupted retry");
-    for(const id of [0x856014,0xb36014]) {
-      reset("boot");chip=id;await press("tater-boot","finished the write");
-      assert(upgrades===1 && replies===3 && prompts.length===1,"m-bootloader success");
+    for (const [id, existing] of [[0x856014,false], [0xb36014,true]]) {
+      reset("boot"); chip = id; await press("tater-boot", "Firmware sent");
+      assert(upgrades === 1 && replies === 3 && prompts.length === 1, "supported firmware install");
+      assert(stage() === "lessons" && !emptyLessons() && el("learn-next").hidden,
+             "firmware installed, awaiting confirmation of lessons on restart");
+      connection("disconnected");
+      if (existing) {
+        reset("wrong");
+        connection("connected");
+        await until(() => requests.includes(0), "identity check for an unverified FM-1");
+        await delay(0);
+        assert(!requests.includes(2) && !emptyLessons(), "no lesson inventory claimed for another firmware");
+        connection("disconnected");
+      }
+      reset(); if (existing) slot[1] = 1;
+      connection("connected");
+      await until(() => requests.includes(2), "read-only lesson check on reconnection");
+      await until(() => existing ? /course is already installed/i.test(setup()) : emptyLessons(),
+                  "lesson status after restart");
+      assert(!requests.some(op => op >= 3 && op <= 5) && stage() === "lessons" && el("learn-next").hidden,
+             "verified lesson status without writing a course");
     }
-    reset("boot");chip=0xffffff;await press("tater-boot","Unsupported flash"); assert(!upgrades,"unknown flash");
-    reset("boot");key=1;await press("tater-boot","different chip key"); assert(!upgrades,"mismatched key");
-    reset("boot");approve=false;await press("tater-boot","cancelled"); assert(!upgrades,"cancelled firmware");
-    reset("stock");await press("go","Done"); assert(upgrades===2 && replies===4,"two-stage stock updater");
+    for (const change of [() => chip = 0xffffff, () => key = 1, () => capacity = 0x80000]) {
+      reset("boot"); change(); await press("tater-boot", "not compatible");
+      assert(!upgrades && !prompts.length, "incompatible FM-1 blocked before confirmation");
+    }
+    reset("boot"); approve = false; await press("tater-boot", "cancelled");
+    assert(!upgrades && prompts.length === 1, "cancelled firmware");
   }
   window.addEventListener("load", () => check().then(()=>{
     document.documentElement.dataset.testResult="PASS";
