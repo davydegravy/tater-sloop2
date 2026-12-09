@@ -8,7 +8,7 @@ On TATER screens and lesson strips, the 14 panel button labels use SLOOP’s **H
 
 The current course contains 552 numbered steps and 291 instruction strips. In lessons 2–4, drum-entry prompts appear at the top so the selected sound stays visible below. In lesson 6, the Undo and Redo prompts appear at the bottom so SLOOP’s confirmation stays visible at the top. Piano-roll prompts leave the NOTE and PITCH fields visible when the learner needs them. The renderer checked 566 text variants, including hints and quiz replies, at the FM-1’s display width. [Lesson sources](COURSE-PORT.md) · [Display check](experiments/course_scene_check.py)
 
-The revised lesson pack (SHA-256 beginning `0ee60d45`) uses 74,110 of the 81,408 bytes available in one sample slot, including the saved lesson position. The [button backlight build](https://github.com/davydegravy/tater-sloop2/actions/runs/48240175506) (firmware SHA-256 beginning `755aafc3`) leaves 2,604 bytes of application flash free.
+The [verified firmware build](https://github.com/davydegravy/tater-sloop2/actions/runs/48242109100) (SHA-256 beginning `aedeea66`) leaves 1,468 bytes of application flash free. Its lesson pack (SHA-256 beginning `17ce1b93`) uses 74,231 of the 81,408 bytes available in one sample slot, including the saved lesson position.
 
 ## Earlier full-course playthrough
 
@@ -17,6 +17,10 @@ The revised lesson pack (SHA-256 beginning `0ee60d45`) uses 74,110 of the 81,408
 ## Focused checks
 
 In lesson 6, the emulator recorded the extra kicks on boxes 2, 6 and 10 while the other tracks and drum sounds stayed unchanged. The recording differed from the original beat for two bars. Undo removed the kick on 10, Redo brought it back, and the final cleanup restored the original bar in saved section A. [Three-kick test](experiments/course_three_kicks.py)
+
+In lesson 23, the stock sequencer stored and recalled the original beat in A and the learner’s kick edit in B. Holding **[GLO]** and tapping **[10]** on B brings in snares on boxes 14 and 16 of the next bar. A comparison of the rendered audio confirmed that the fill changes that bar and the regular groove returns. [Setup and audio checks](experiments/course_setup_host.c)
+
+In lesson 19, an echo throw advanced the prompt when the learner pressed **[FX]** first, pressed **[OCT+]** first, or pressed them together. A brief 28 ms overlap also counted. Neither button alone nor a reverb throw advanced the prompt. The emulator read the live effect from SLOOP, verified that it cleared on release, and followed each run through the cheat sheet to completion. [Echo throw test](experiments/echo_throw_emulator.py)
 
 The computer-led tests on the earlier build exercised lessons 2, 18 and 28, including **Show me** and advancing past a help prompt. In lessons 8 and 28 the NOTE, STEP and LEVEL frames followed the on-screen values, including both STEP ADVANCE settings in lesson 8. In lesson 2, playing the wrong drum kept the lesson on the kick prompt until the correct hit was entered. [Computer-led test](experiments/course_host_walk.py) · [Wrong-drum test](experiments/course_wrong_drum.py)
 

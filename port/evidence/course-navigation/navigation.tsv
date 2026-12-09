@@ -27,8 +27,8 @@ last-complete	free composition	11630	1	30	9	3
 last-complete	acknowledge finished composition	15010	1	30	10	3
 last-complete	judge the song	17070	1	30	11	3
 last-complete	listen	18270	1	30	13	3
-last-complete	last course card	19470	1	30	15	3
-last-complete	final recap	19920	1	30	16	3
+last-complete	song export cheat sheet	19470	1	30	15	3
+last-complete	the FM-1 is yours now	19920	1	30	16	3
 last-complete	lesson 30 complete	20370	1	30	0	4
 replay	SELECT right at last lesson	7460	1	30	0	6
 replay	begin last lesson	9310	1	30	2	3
@@ -36,8 +36,8 @@ replay	free composition	11630	1	30	9	3
 replay	acknowledge finished composition	15010	1	30	10	3
 replay	judge the song	17070	1	30	11	3
 replay	listen	18270	1	30	13	3
-replay	last course card	19470	1	30	15	3
-replay	final recap	19920	1	30	16	3
+replay	song export cheat sheet	19470	1	30	15	3
+replay	the FM-1 is yours now	19920	1	30	16	3
 replay	lesson 30 complete	20370	1	30	0	4
 replay	Replay final lesson	21920	1	30	2	3
 last-continue	SELECT right at last lesson	7460	1	30	0	6
@@ -46,11 +46,13 @@ last-continue	free composition	11630	1	30	9	3
 last-continue	acknowledge finished composition	15010	1	30	10	3
 last-continue	judge the song	17070	1	30	11	3
 last-continue	listen	18270	1	30	13	3
-last-continue	last course card	19470	1	30	15	3
-last-continue	final recap	19920	1	30	16	3
+last-continue	song export cheat sheet	19470	1	30	15	3
+last-continue	the FM-1 is yours now	19920	1	30	16	3
 last-continue	lesson 30 complete	20370	1	30	0	4
-last-continue	Continue from final lesson	20820	0	0	0	1
-last-continue	overview remembers last lesson	21620	1	30	0	7
+last-continue	final lesson farewell	20820	1	30	0	9
+last-continue	farewell stays on screen	22620	1	30	0	9
+last-continue	farewell returns to title	23690	0	0	0	1
+last-continue	overview remembers last lesson	24490	1	30	0	7
 last-reboot	last lesson after power cycle	3710	1	30	0	6
 title-exit	Just play from title	2680	0	0	0	0
 host-bounds	zero lesson	2600	2	0	0	1
@@ -65,3 +67,5 @@ host-done	OCTDN	4000	2	2	0	4
 host-done	OCTDN	7000	1	2	2	3
 host-done	OCTUP	4000	2	2	0	4
 host-done	OCTUP	7000	1	3	0	8
+host-last-farewell	Next	4000	2	30	0	4
+host-last-farewell	Next	5400	1	30	0	9

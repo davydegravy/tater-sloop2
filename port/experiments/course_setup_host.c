@@ -117,14 +117,68 @@ static void render_lesson_22(unsigned depth, const char *path)
     assert(fclose(output) == 0);
 }
 
+static void tap_white(unsigned layer, unsigned number)
+{
+    unsigned k=0;
+    while (k<27 && punch_key(k)!=(int)(number-1)) k++;
+    assert(k<27);
+    layer_key(layer,k,1);
+    layer_key(layer,k,0);
+}
+
+static void render_live_show(int arm, const char *path)
+{
+    const uint8_t *step=tc2_step(tc2_lesson(tater_data,23),1);
+    const uint8_t *p=step+7, *end=p+tc_u16(step+5);
+    assert(step[2]==CK_SETUP && step[4]==CT_SETUP && end==step+tc_u16(step));
+    while (p<end) { assert(*p && end-p>=(int)*p+1); apply(p+1); p+=1+*p; }
+    assert(tc4_clip(6));  /* independently reconstruct the unedited first bar of C */
+    assert(!memcmp(&proj_slot[0],&autosave_buf,sizeof autosave_buf));
+    /* The learner changes a kick, saves B, then recalls it through the stock panel. */
+    dstep_set(&trk[TRK_DRUM].dstep[2],0,LV_NORM,0);
+    tap_white(LY_SONG,6); tap_white(LY_SONG,6);
+    tap_white(LY_SONG,1); assert(live_sec==0);
+    tap_white(LY_SONG,2); assert(live_sec==1);
+    for (unsigned k=0;k<NTRK;k++) for (unsigned i=0;i<16;i++) {
+        const proj_trk_t *a=&proj_slot[0].t[k], *b=&proj_slot[1].t[k];
+        int fill=k==TRK_DRUM && (i==13 || i==15);
+        assert(pt_fill(a,i)==0 && pt_fill(b,i)==(fill?FC_FILL:0));
+        if (fill) {
+            /* Two existing closed hats; the fill adds only the snare. */
+            assert(dstep_mask(&a->dstep[i])==(1u<<4));
+            assert(dstep_mask(&b->dstep[i])==((1u<<4)|(1u<<2)));
+            assert(dstep_lvl(&a->dstep[i],4)==dstep_lvl(&b->dstep[i],4));
+        } else if (k==TRK_DRUM && i==2) {
+            assert(dstep_mask(&b->dstep[i])==(dstep_mask(&a->dstep[i])|1u));
+        } else assert(!memcmp(&a->step[i],&b->step[i],sizeof(step_t)));
+    }
+    APPLY(CS_PLAY);
+    FILE *out=fopen(path,"wb"); assert(out);
+    int32_t pcm[CTL*2];
+    int filled=0, returned=0;
+    for (unsigned block=0;block<7000;block++) {
+        if (arm && block==250) { tap_white(LY_MIX,10); assert(fill_arm); }
+        mix_block(pcm,CTL);
+        if (fill_bar_on) { filled=1; assert(step_plays(&trk[TRK_DRUM],13)); }
+        else { assert(!step_plays(&trk[TRK_DRUM],13)); if (filled) returned=1; }
+        assert(fwrite(pcm,sizeof pcm,1,out)==1);
+    }
+    assert(filled==arm && returned==arm && !fclose(out));
+}
+
 int main(int argc, char **argv)
 {
-    if (argc != 4 || (strcmp(argv[2], "0") && strcmp(argv[2], "63"))) {
-        fprintf(stderr, "usage: setup-host PACK 0|63 OUTPUT_PCM\n");
+    if (argc != 4 || (strcmp(argv[2],"plain23") && strcmp(argv[2],"fill23") &&
+                      strcmp(argv[2], "0") && strcmp(argv[2], "63"))) {
+        fprintf(stderr, "usage: setup-host PACK 0|63|plain23|fill23 OUTPUT_PCM\n");
         return 2;
     }
     harness_init();
     mount_course(argv[1]);
+    if (argv[2][0]=='f' || argv[2][0]=='p') {
+        render_live_show(argv[2][0]=='f',argv[3]);
+        return 0;
+    }
     check_working_loops();
     render_lesson_22((unsigned)atoi(argv[2]), argv[3]);
     return 0;
