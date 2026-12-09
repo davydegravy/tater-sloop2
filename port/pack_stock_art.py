@@ -9,8 +9,26 @@ from pathlib import Path
 from stock_lz4 import compress
 
 
+def fold_glyph_offsets(text):
+    """Omit the pinned Terminus table only after checking every generated offset."""
+    count, stride = 224, 24
+    pattern = r"static const uint16_t FONT_S_OFF\[(\d+)\]\s*=\s*\{([^{}]*)\};"
+    tables = list(re.finditer(pattern, text))
+    if len(tables) != 1:
+        raise ValueError("FONT_S_OFF: expected one generated glyph-offset table")
+    table = tables[0]
+    offsets = [int(item.strip(), 0) for item in table[2].split(",") if item.strip()]
+    if int(table[1]) != count or offsets != list(range(0, count * stride, stride)):
+        raise ValueError("FONT_S_OFF: generated offsets differ from the pinned 24-byte glyph layout")
+    # Other fonts can keep explicit offset tables. Only this table becomes a null pointer.
+    replacement = f"#define TATER_STOCK_GLYPH_STRIDE {stride}u\n#define FONT_S_OFF ((const uint16_t *)0)"
+    return text[:table.start()] + replacement + text[table.end():]
+
+
 def compact_header(source, destination, array):
     text = source.read_text()
+    if array == "FONT_S_DATA":
+        text = fold_glyph_offsets(text)
     definition = re.compile(
         rf"static const uint8_t {array}(?P<shape>(?:\[\d+\])+)"
         r"\s*=\s*\{(?P<data>.*?)\};",

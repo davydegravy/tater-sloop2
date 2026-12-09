@@ -216,10 +216,12 @@ static int tc4_setup_op(const uint8_t *op)
             song_dirty=1;
         }
         break;
-    case CS_SONGMODE:
-        if (a[0]!=arrangement_enabled && !tc4_stopped()) return 0;
-        arrangement_enabled=a[0];
+    case CS_SONGMODE: {
+        unsigned on=a[0]==2 ? arr_valid(&arrangement,arrangement_ready()) : a[0];
+        if (on!=arrangement_enabled && !tc4_stopped()) return 0;
+        arrangement_enabled=on;
         break;
+    }
     case CS_MFILT: {
         int pct=(int8_t)a[0];
         song.g[G_FILT]=(int16_t)(pct<0 ? (pct*64-50)/100 : (pct*63+50)/100);

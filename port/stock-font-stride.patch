@@ -1,0 +1,15 @@
+--- a/firmware/src/gfx.c
++++ b/firmware/src/gfx.c
+@@ -272,7 +272,12 @@
+         uint32_t gi = glyph(f, (uint8_t)*s), gx, gy, w, bpr;
+         const uint8_t *gd;
+         w = f->bw[gi];
++#ifdef TATER_STOCK_GLYPH_STRIDE
++        /* The target packer checks the fixed offsets before omitting the table. */
++        gd = f->data + (f->off ? f->off[gi] : gi * TATER_STOCK_GLYPH_STRIDE);
++#else
+         gd = f->data + f->off[gi];
++#endif
+         if (f->bits == 1u) {                           /* on / off pixels: full colour where a bit is set */
+             uint32_t sw = w >> f->sh;
+             for (gy = 0; gy < f->h; gy++)

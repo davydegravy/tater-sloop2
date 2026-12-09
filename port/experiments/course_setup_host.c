@@ -97,6 +97,28 @@ static void check_working_loops(void)
     assert(!memcmp(original, proj_slot, sizeof original));
 }
 
+static void check_capstone_preview(void)
+{
+    APPLY(CS_FRESH_SONG);
+    assert(arrangement_ready()==0 && !undo.valid);
+    APPLY(CS_SONGMODE,2); APPLY(CS_PLAY);
+    assert(song.playing && !arrangement_enabled && !arrangement_clock.running);
+    APPLY(CS_STOP);
+    APPLY(CS_ADD,0,64,100,0,1,0);
+    section_store(1);
+    APPLY(CS_LINES,2,4,1,2);                 /* One saved section, followed by an empty one. */
+    APPLY(CS_SONGMODE,2); APPLY(CS_PLAY);
+    assert(song.playing && !arrangement_enabled && !arrangement_clock.running);
+    APPLY(CS_STOP);
+    assert(tc4_note_mask(0,64)==1 && arrangement_ready()==2 && arrangement.count==2);
+    assert(arrangement.entry[0].scene==1 && arrangement.entry[1].scene==2);
+    APPLY(CS_SONGLEN,1);
+    APPLY(CS_SONGMODE,2); APPLY(CS_PLAY);
+    assert(song.playing && arrangement_enabled && arrangement_clock.running);
+    APPLY(CS_STOP);
+    assert(tc4_note_mask(0,64)==1 && arrangement_ready()==2 && arrangement.count==1);
+}
+
 static void render_lesson_22(unsigned depth, const char *path)
 {
     APPLY(CS_SONG,2);
@@ -181,5 +203,6 @@ int main(int argc, char **argv)
     }
     check_working_loops();
     render_lesson_22((unsigned)atoi(argv[2]), argv[3]);
+    check_capstone_preview();
     return 0;
 }

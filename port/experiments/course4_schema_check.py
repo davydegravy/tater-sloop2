@@ -75,6 +75,8 @@ def check_sender_features(directory,song):
     assert fresh[4]==3
     lesson.write_text('# Lesson 1: Fresh\n\n## Steps\n\n1. **Setup:** start empty song\n')
     assert course_image([lesson],song)[4]==3
+    lesson.write_text('# Lesson 1: Preview\n\n## Steps\n\n1. **Setup:** song mode if ready; play\n')
+    assert course_image([lesson],song)[4]==3
     lesson.write_text('# Lesson 1: Compose\n\n## Steps\n\n1. **Strip:** Make a beat. *(confirm section loads)*\n'
                       '   - **OCT+:** Done\n')
     assert course_image([lesson],song)[4]==3

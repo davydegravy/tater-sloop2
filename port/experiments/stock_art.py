@@ -3,6 +3,7 @@
 """Compare stock art with the fitted target C decoder, using the native compiler."""
 
 import argparse
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -16,7 +17,7 @@ def main():
     tree = args.prepared.resolve()
     tools = tree / "tools"
     sys.path.insert(0, str(tools))
-    from pack_stock_art import pack_stock_art
+    from pack_stock_art import fold_glyph_offsets, pack_stock_art
 
     with TemporaryDirectory() as temp:
         root = Path(temp)
@@ -27,13 +28,30 @@ def main():
             subprocess.run([sys.executable, str(tools / f"gen_{asset}.py"), str(original / filename)],
                            check=True)
         pack_stock_art(original)
-        # Both native programs use the actual stock glyph metrics type and headers.
-        gfx = (tree / "firmware/src/gfx.c").read_text()
-        font_decl = gfx.split("typedef struct {", 1)[1].split("} felucca_font_t;", 1)[0]
+        # A single nonuniform offset invalidates the implicit-stride representation.
+        stock_font = (original / "felucca_font.h").read_text()
+        changed, matches = re.subn(r"(FONT_S_OFF\[224\] = \{0, )24,", r"\g<1>25,", stock_font)
+        assert matches == 1
+        try:
+            fold_glyph_offsets(changed)
+        except ValueError as error:
+            assert "generated offsets differ" in str(error)
+        else:
+            raise AssertionError("accepted a nonuniform font-offset table")
+
         code = root / "art_check.c"
-        code.write_text("#include <stdint.h>\n#include <stdio.h>\n" +
-                        "typedef struct {" + font_decl + "} felucca_font_t;\n" + r"""
-#include "felucca_font.h"
+        code.write_text(r"""
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+static void lcd_sync(void) {}
+static void lcd_blit(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint16_t *px) {
+    (void)x; (void)y; (void)w; (void)h; (void)px;
+}
+#define __attribute__(x)
+#include "gfx.c"
+#undef __attribute__
+static uint32_t st_crc32(const void *p, uint32_t n) { (void)p; (void)n; abort(); }
 #include "felucca_icons.h"
 #include "sloop_logo.h"
 #ifdef TATER_PACKED_FONT_S_DATA
@@ -46,6 +64,20 @@ int main(void) {
     fwrite(FONT_S_DATA, 1, sizeof FONT_S_DATA, stdout);
     fwrite(ICON_DATA, 1, sizeof ICON_DATA, stdout);
     fwrite(SLOOP_SPLASH_RLE, 1, sizeof SLOOP_SPLASH_RLE, stdout);
+    /* Also check the generic explicit-offset path with deliberately reordered glyphs. */
+    uint16_t offsets[224];
+    for (unsigned i=0; i<224; i++) offsets[i]=(223-i)*24;
+    felucca_font_t alternate = FONT_S;
+    alternate.off = offsets;
+    const felucca_font_t *fonts[] = { &FONT_S, &FONT_L, &alternate };
+    for (unsigned f=0; f<3; f++) for (unsigned ch=0; ch<256; ch++) {
+        char text[2] = { (char)ch, 0 };
+        cv_begin(32, 32, 0x0044);
+        int32_t width = text_w(fonts[f], text), end = cv_text(4, 0, fonts[f], text, 0xabcd);
+        fwrite(&width, sizeof width, 1, stdout);
+        fwrite(&end, sizeof end, 1, stdout);
+        fwrite(cv_px, sizeof *cv_px, 32*32, stdout);
+    }
     return ferror(stdout) != 0;
 }
 """)
@@ -57,8 +89,9 @@ int main(void) {
                             str(code), "-o", str(program)], check=True)
             output.append(subprocess.check_output([str(program)], timeout=15))
         if output[0] != output[1]:
-            raise ValueError("fitted graphics differ from stock")
-        print(f"Stock and target decoder match across {len(output[0]):,} artwork bytes.")
+            raise ValueError("fitted artwork, font metrics or glyph rendering differs from stock")
+        print("Stock artwork, glyph pixels and metrics match for all 256 character codes "
+              "at both sizes and for an alternate font with explicit offsets.")
 
 
 if __name__ == "__main__":

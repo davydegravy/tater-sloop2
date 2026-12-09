@@ -21,6 +21,6 @@ enum { CC_DIAL = 33, CC_LAYER = 34, CC_LIVE_SECTION = 35, CC_CHAIN = 36,
        CC_ENTRY = 37, CC_SONGMODE = 38, CC_DRUMLEVEL = 39 };
 enum { CN_RECORDED = 18, CS_SONGLEN = 26, CS_ENTRY = 27, CS_FRESH_SONG = 28 };
 enum { CT_DIAL = 18, CW_SONG_END = 4, CC_FAVORITE = 40, CC_SECTION_SAVED = 41, CC_PUNCH_FX = 42, CC_ECHO_THROW = 43 };
-#define TC4_SET_ARGS "","","c","sc","t","tn","tqvbM","t","H","v","P","","","m","m","","tS","tv","d","pj","","L","b","u","tjv","","i","l",""
+#define TC4_SET_ARGS "","","c","sc","t","tn","tqvbM","t","H","v","P","","","m","m","","tS","tv","d","pj","","L","j","u","tjv","","i","l",""
 #define TC4_CON_ARGS "","","","","","","","","","","","","t","P","tb","tb","tqM","tqM","t","N","t","tbS","tab","ts","tsb","S","S","k","k","e","ls","ln","d","En","kb","s","C","l","b","dsM","j","","F",""
 #endif

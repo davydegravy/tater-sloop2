@@ -1,47 +1,49 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-"""Verify octave, guarded finish and genuine section persistence on a disposable FM-1."""
+"""Check the capstone's octave controls, guarded finish and optional section save."""
 import argparse
+from copy import deepcopy
 import json
 from pathlib import Path
 
-from course_walk import FIT, Panel, lesson_source, plan, scratch_flash
+from course_walk import FIT, Panel, lesson_source, plan, scratch_flash, verify_seed_firmware
 from five_step_emulator import LOCAL, STEP, guide
 from hello_emulator import seeded
-from hello_song_emulator import OBJECTS, current_object, project
+from hello_song_emulator import OBJECTS, SETTINGS, current_object, project
 from tater_host import state as guide_state
 from usb_emulator import run_shot, sysex
 
 
 def verify(emulator, firmware, pack, out, seed=None):
     out.mkdir(parents=True)
-    flash = out / "flash.bin"
     if not seed:
         seed = seeded(emulator, firmware, pack, out / "seed")
-    scratch_flash(seed, pack, 30, flash)
+    verify_seed_firmware(firmware, seed)
     source, = (FIT / "lessons").glob("30-*.md")
     phrases, steps = lesson_source(source)
-    intro = plan(30, phrases, steps, True, {}, overrides={(30, 3): "right"})
+    fresh, = (side for key, side in (("OCT-", "left"), ("OCT+", "right"))
+              if steps[0][key].startswith("Start empty"))
+    intro = plan(30, phrases, steps, True, {}, overrides={(30, 1): fresh, (30, 3): "right"})
     free = next(t for t, n, kind, _ in intro.checks if n == 9 and kind == "gesture")
     panel = Panel(free + 350)
     panel.edges.extend((t, edge) for t, edge in intro.edges if t < free)
-    checks, requests = [], []
+    opening = deepcopy(panel)
+    checks = []
 
     def check(label, step, playing=False):
-        t = panel.time
-        requests.extend(((t, guide(1)), (t + 80, sysex(77, (0,)))))
-        checks.append((t, label, step, playing))
-        panel.time += 240
+        checks.append((panel.time, label, step, playing))
+        panel.time += 300
 
     check("free on TRACKS", 9)
-    panel.play("press SEQ, tap A3, press HOME, hold SAVE, tap box 6 6", phrases)
-    check("saved B during free composition", 9)
+    panel.play("press SEQ, tap A3, press HOME, hold SAVE, tap box 5 6 7", phrases)
+    check("saved one note in A, B and C during composition", 9)
     panel.tap("OCTUP")
     check("octave up on TRACKS", 9)
     panel.play("press SEQ, tap A3, press HOME", phrases)
     panel.tap("OCTDN")
     check("octave down on TRACKS", 9)
-    panel.play("press SEQ, tap A3, press HOME", phrases)
+    panel.play("press SEQ, tap A3, press HOME, hold SAVE, tap box 8", phrases)
+    check("saved all three notes in D during composition", 9)
     panel.play("press SAVE, press PLAY", phrases)
     check("playing on SONG", 9, True)
     panel.edge("OCTUP", 350)
@@ -52,31 +54,78 @@ def verify(emulator, firmware, pack, out, seed=None):
     check("released previous playing press", 9)
     panel.tap("OCTUP")
     check("fresh stopped SONG finish", 10)
-    panel.play("press HOME, hold SAVE, tap box 7 7", phrases)
-    check("saved C after finish", 11)
-    shot = run_shot(emulator, firmware, out / "panel", flash=flash, duration=panel.time + 13000,
-                    keys=",".join(f"{t}:{key}" for t, key in panel.edges), usb=requests)
-    results = {}
-    for t, label, expected_step, playing in checks:
-        msg, = shot.replies(78, t, t + 72)
-        mode, number, step, view, *_ = guide_state(msg)
-        assert (mode, number, step, view) == (LOCAL, 30, expected_step, STEP), (label, step, shot.log)
-        live, = shot.replies(77, t + 80, t + 200)
-        assert bool(live[1] & 1) == playing, (label, live, shot.log)
-        results[label] = {"step": step, "playing": playing}
+    prefix, prefix_checks = panel, checks
 
-    # Storage's newest committed B and C each have an intact header and CRC.
-    # B contains the first A3; C preserves it alongside the same white key
-    # entered after octave up and again after returning to the starting octave.
-    image = flash.read_bytes()
-    for label, obj in (("B", 3), ("C", 4)):
-        tracks = project(current_object(image, OBJECTS[obj]))["tracks"]
-        results[label] = [n for i, notes in sorted(tracks[0]["events"].items()) for n in notes]
-    first, = results["B"]
-    assert results["C"] == [first, first + 12, first], results
+    # Reuse identical panel inputs up to the save strip. Compare both copies
+    # of every native section object, including commit headers and generations.
+    images, results = {}, {}
+    for route in ("before-next", "already-saved", "optional-save", "working-loop"):
+        panel, checks = deepcopy(prefix), list(prefix_checks)
+        if route == "working-loop":
+            panel, checks = deepcopy(opening), []
+            panel.play("press SEQ, tap A3, press HOME, press SAVE, press OCT+", phrases)
+            check("no saved sections", 10)
+        if route == "optional-save":
+            panel.play("press HOME, hold SAVE, tap box 1", phrases)
+            check("wrong key for A leaves three-note working loop intact", 10)
+            panel.play("hold SAVE, tap box 7 7", phrases)
+            check("confirmed occupied C and still on save strip", 10)
+        if route != "before-next":
+            panel.tap("OCTUP")
+            check("Next reached the self-assessment", 11)
+        if route == "working-loop":
+            panel.tap("OCTUP")
+            panel.time += 1100
+            check("working preview plays", 13, True)
+            panel.tap("OCTUP")
+            panel.time += 700
+            check("stopped after the working preview", 15)
+        flash = out / f"{route}.bin"
+        scratch_flash(seed, pack, 30, flash)
+        requests = [(t + delay, msg) for t, *_ in checks
+                    for delay, msg in ((0, guide(1)), (80, sysex(77, (0,))), (170, sysex(30, (0, 2))))]
+        shot = run_shot(emulator, firmware, out / route, flash=flash, duration=panel.time + 13000,
+                        keys=",".join(f"{t}:{key}" for t, key in panel.edges), usb=requests)
+        state = {}
+        for t, label, step, playing in checks:
+            msg, = shot.replies(78, t, t + 80)
+            assert guide_state(msg)[:4] == (LOCAL, 30, step, STEP), (label, msg, shot.log)
+            live, = shot.replies(77, t + 80, t + 170)
+            assert bool(live[1] & 1) == playing, (label, live, shot.log)
+            note, = shot.replies(30, t + 170, t + 300)
+            assert note[:2] == bytes((0, 2)), (label, note)
+            state[label] = {"step": step, "playing": playing, "slot_mask": live[19],
+                            "song_mode": bool(live[1] & 4), "third_note": list(note[3:3+note[2]])}
+        image = flash.read_bytes()
+        if route == "working-loop":
+            assert not state["working preview plays"]["song_mode"]
+            assert all(s["slot_mask"] == 0 for s in state.values()), state
+            assert all(not current_object(image, OBJECTS[i]) for i in range(2, 6))
+            melody = project(current_object(image, OBJECTS[0]))["tracks"][0]["events"]
+            assert len(melody) == 1 and len(melody[0]) == 1, melody
+            results[route] = {"checks": state, "working_notes": list(melody[0])}
+            continue
+        images[route] = {s: b"".join(image[a:a+4096] for a in OBJECTS[i][1:])
+                         for i, s in enumerate("ABCD", 2)}
+        notes = {}
+        for i, key in enumerate("ABCD", 2):
+            events = project(current_object(image, OBJECTS[i]))["tracks"][0]["events"]
+            notes[key] = [n for _, values in sorted(events.items()) for n in values]
+        first, = notes["B"]
+        assert notes["A"] == [first] and notes["D"] == [first, first+12, first], notes
+        assert notes["C"] == (notes["D"] if route == "optional-save" else notes["B"]), notes
+        if route == "optional-save":
+            assert state["fresh stopped SONG finish"]["third_note"] == [first]
+            assert state["wrong key for A leaves three-note working loop intact"]["third_note"] == [first]
+        results[route] = {"checks": state, "notes": notes, "order": list(current_object(image, SETTINGS)[48:84])}
+    assert images["already-saved"] == images["before-next"], "Next wrote to a saved section"
+    assert {k for k in "ABCD" if images["optional-save"][k] != images["before-next"][k]} == {"C"}
+    assert all(results[r]["order"] == results["before-next"]["order"] for r in ("already-saved", "optional-save"))
+    assert results["working-loop"]["working_notes"] == results["before-next"]["notes"]["A"]
     (out / "checks.json").write_text(json.dumps(results, indent=2) + "\n")
-    print(f"Lesson 30: both octave directions reached the stock notes {results['C']}, "
-          f"the gate required a fresh stopped SONG press, and B/C persisted separately.")
+    print("Lesson 30: Next preserved every saved section and the song order. A mistaken load left the "
+          "working melody intact. Confirming C changed only C. With no saved sections, the learner "
+          "could finish and hear the unsaved working loop.")
 
 
 if __name__ == "__main__":

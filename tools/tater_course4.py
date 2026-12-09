@@ -72,7 +72,7 @@ class Compiler(source.Pack):
             elif words[:2] == ['song','entry']:
                 data = rec(SET['ENTRY'], int(words[2])-1)
             elif words[:2] == ['song','mode']:
-                data = rec(SET['SONGMODE'], {'on':1,'off':0}[words[2]])
+                data = rec(SET['SONGMODE'], {'on':1,'off':0,'if ready':2}[' '.join(words[2:])])
             else:
                 data = super().setup(clause, song)
             output.extend(data)
@@ -229,7 +229,8 @@ def transfer_version(lessons):
                 for effect in opgrams(answer.split(b'\0', 1)[1]):
                     if effect[0] == source.EFF['SETUP']:
                         setups.append(effect[1:])
-            if any(op[0] == SET['FRESH_SONG'] for setup in setups for op in opgrams(setup)):
+            if any(op[0] == SET['FRESH_SONG'] or op == bytes((SET['SONGMODE'],2))
+                   for setup in setups for op in opgrams(setup)):
                 return 3
             if any(op[0] == CON['ECHO_THROW'] for until in step.all('UNTIL') for op in opgrams(until)):
                 version = 2
