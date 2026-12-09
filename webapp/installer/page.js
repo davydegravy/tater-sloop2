@@ -1,10 +1,42 @@
 // SPDX-License-Identifier: GPL-3.0-only
-import {courseHeader, exchange, sendLessons} from "./course.js";
+import {courseHeader, exchange, readCourseSlots, sendLessons} from "./course.js";
 import {readLoader, checkLoader, writeLoader} from "./boot.js";
 
 export function attachTater(api, spec) {
   const el = id => document.getElementById(id);
   const boot = el("tater-boot"), send = el("tater-send");
+  const setup = el("install");
+  const dialog = el("tater-dialog");
+  function stage(name, status) {
+    setup.dataset.stage = name;
+    el("setup-status").textContent = status;
+    el("learn-next").hidden = name !== "complete";
+  }
+  function describeLessons(kind) {
+    const text = [
+      "",
+      "A course is already installed. You can send your chosen course to replace it.",
+      "The last lesson transfer was interrupted. Send your chosen course again.",
+      "All four sound slots are in use. Open the SLOOP editor to free space for a course."
+    ];
+    stage("lessons", kind === 0 ? "TATER is installed. There are no lessons on your FM-1 yet. Send your chosen course." : "TATER is running. " + text[kind]);
+  }
+  el("dialog-proceed").addEventListener("click", () => dialog.close("proceed"));
+  el("dialog-cancel").addEventListener("click", () => dialog.close("cancel"));
+  dialog.addEventListener("cancel", event => {
+    event.preventDefault();
+    dialog.close("cancel");
+  });
+  function confirmWrite(message, action) {
+    el("dialog-message").textContent = message;
+    el("dialog-proceed").textContent = action;
+    dialog.returnValue = "";
+    dialog.showModal();
+    el("dialog-cancel").focus();
+    return new Promise(resolve => {
+      dialog.addEventListener("close", () => resolve(dialog.returnValue === "proceed"), {once: true});
+    });
+  }
   // A cached installer from before the catalogue contains just the default pack.
   const courses = spec.courses ?? [{id: "default", title: "the lessons", course: spec.course, courseSHA: spec.courseSHA}];
   const choice = el("course-choice");
@@ -19,6 +51,8 @@ export function attachTater(api, spec) {
     if (course !== selected) {
       el("tater-status").textContent = "";
       el("tater-bar").value = 0;
+      if (setup.dataset.stage === "complete")
+        stage("lessons", "Send your newly selected course to your FM-1.");
     }
     selected = course;
     if (choice) choice.value = course.id;
@@ -42,9 +76,9 @@ export function attachTater(api, spec) {
   }
   async function fetchChecked(url, hash) {
     const r = await fetch(url, {cache: "no-cache"});
-    if (!r.ok) throw new Error(`File download failed (${r.status}). Reload this page.`);
+    if (!r.ok) throw new Error("The file could not be downloaded. Reload this page and try again.");
     const bytes = new Uint8Array(await r.arrayBuffer());
-    if (await api.sha256hex(bytes) !== hash) throw new Error("File fingerprint mismatch. Reload this page.");
+    if (await api.sha256hex(bytes) !== hash) throw new Error("The downloaded file does not match this release. Reload the page and try again.");
     return bytes;
   }
   async function find(access, probe) {
@@ -65,38 +99,136 @@ export function attachTater(api, spec) {
     }
     return null;
   }
+  function findTater(access) {
+    return find(access, async link => {
+      try {
+        const id = await exchange(link, 0, [], 600);
+        return String.fromCharCode(...id) === "\x01sloop-2.8.5\0";
+      } catch { return false; }
+    });
+  }
+
+  let stopWatching = () => {};
+  let checkingRestart = null;
+  function watchRestart(access, knownLink) {
+    stopWatching();
+    let active = true, timer, attempts = 0;
+    const keyOf = port => port.type + ":" + port.id;
+    const portsOf = link => [link.input, link.output].map(keyOf);
+    let verified = knownLink ? portsOf(knownLink) : null;
+    const states = new Map();
+    for (const port of [...access.inputs.values(), ...access.outputs.values()])
+      states.set(keyOf(port), port.state);
+    async function inspect() {
+      if (!active || api.busy() || verified) return;
+      const unit = await findTater(access);
+      if (!unit) return;
+      try {
+        const slots = await readCourseSlots(op => exchange(unit.link, op, [], 800));
+        if (active && !api.busy() && !unit.link.lost) {
+          describeLessons([1, 2, 0].find(kind => slots.includes(kind)) ?? 3);
+          verified = portsOf(unit.link);
+        }
+      } finally { unit.link.close(); }
+    }
+    function schedule(delay = 300) {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (active && !api.busy() && !verified) {
+          if (checkingRestart) { schedule(); return; }
+          // Either USB port can appear before TATER is ready to answer.
+          checkingRestart = inspect().catch(() => {}).finally(() => {
+            checkingRestart = null;
+            if (active && !verified && !api.busy() && ++attempts < 4) schedule(700 * attempts);
+          });
+        }
+      }, delay);
+    }
+    function changed(event) {
+      const port = event.port;
+      const key = keyOf(port);
+      if (states.get(key) === port.state) return; // An open port also receives statechange.
+      states.set(key, port.state);
+      if (port.state === "disconnected" && verified?.includes(key)) {
+        verified = null;
+        stage("firmware", "FM-1 disconnected. Reconnect it and wait for TATER to check your lessons.");
+        el("boot-status").textContent = "";
+        el("boot-bar").value = 0;
+        el("tater-status").textContent = "";
+        el("tater-bar").value = 0;
+      }
+      if (!verified && port.state === "connected") { attempts = 0; schedule(); }
+    }
+    access.addEventListener?.("statechange", changed);
+    stopWatching = () => {
+      active = false;
+      clearTimeout(timer);
+      access.removeEventListener?.("statechange", changed);
+    };
+    if (!verified) schedule();
+  }
   async function operate(prefix, handle) {
     if (api.busy()) return;
     const message = value => { el(prefix + "-status").textContent = value; };
     const progress = percent => { el(prefix + "-bar").value = percent; };
-    api.lock(true); boot.disabled = send.disabled = true; progress(0);
+    let nextFocus = prefix === "boot" ? boot : send;
+    stopWatching();
+    api.lock(true); boot.disabled = send.disabled = true;
+    for (const part of ["boot", "tater"]) {
+      el(part + "-status").textContent = "";
+      el(part + "-bar").value = 0;
+    }
+    const checkingMessage = "Checking the connected FM-1…";
+    stage("firmware", checkingMessage);
     if (choice) choice.disabled = true;
     try {
       if (!navigator.requestMIDIAccess || !window.isSecureContext)
         throw new Error("Open this page over HTTPS or localhost in Chrome or Edge to use MIDI.");
       const access = await navigator.requestMIDIAccess({sysex: true});
-      await handle(access, message, progress);
-    } catch (e) { message(e.name === "NotAllowedError" ? "Allow MIDI system-exclusive access, then try again." : e.message); }
+      if (checkingRestart) await checkingRestart; // One reader per MIDI input.
+      nextFocus = (await handle(access, message, progress)) ?? nextFocus;
+    } catch (e) {
+      if (el("setup-status").textContent === checkingMessage)
+        stage("firmware", "Couldn’t confirm the connected FM-1. See the message in the step you just tried.");
+      if (e.name === "NotAllowedError" || e.name === "SecurityError")
+        message("Allow this page to use your MIDI device, then try again.");
+      else if (["TypeError", "InvalidStateError", "NetworkError"].includes(e.name))
+        message("The installer could not finish. Check your connection and try again.");
+      else message(e.message);
+    }
     finally {
       api.lock(false);
       boot.disabled = send.disabled = false;
       if (choice) choice.disabled = false;
+      if (document.activeElement === document.body)
+        nextFocus.focus({preventScroll: true});
     }
   }
   boot.addEventListener("click", () => operate("boot", async (access, message, progress) => {
     message("Checking m-bootloader MIDI MODE…");
     const device = await find(access, link => readLoader(link, api));
-    if (!device) throw new Error("No m-bootloader in MIDI MODE. Follow the power-on instructions above, then try again.");
+    if (!device) throw new Error("Your FM-1 did not reply in MIDI MODE. Follow the power-on instructions above, then try again.");
     try {
-      const chip = checkLoader(device.info, spec);
+      checkLoader(device.info, spec);
+      stopWatching();
+      stage("firmware", "Your FM-1 is ready to install the firmware.");
       const pkg = await fetchChecked(spec.firmware, spec.firmwareSHA);
       const image = api.logicalImage(pkg);
-      if (!window.confirm(`Install TATER for SLOOP 2.8.5 on the FM-1 with ${chip} flash? Keep USB connected until the write finishes.`)) {
+      if (!await confirmWrite("Install TATER for SLOOP 2.8.5 on your FM-1? This replaces its current firmware. Keep the USB cable connected.", "Install firmware")) {
         message("Firmware installation cancelled."); return;
       }
-      message(`Writing firmware to the FM-1 (${chip}). Keep USB connected.`);
-      await writeLoader(device.link, api, image, spec, progress);
-      message("m-bootloader finished the write. Start TATER for SLOOP 2.8.5, then send your chosen lessons.");
+      message("Installing TATER on your FM-1. Keep USB connected.");
+      stage("firmware", "Keep USB connected while your FM-1 installs TATER.");
+      try {
+        await writeLoader(device.link, api, image, spec, progress);
+      } catch (error) {
+        stage("firmware", "Firmware installation did not finish. Follow the firmware step to try again.");
+        throw error;
+      }
+      message("Firmware sent. Next, send your lessons in step 2.");
+      stage("lessons", "Step 1 done. Keep USB connected. When TATER appears on your FM-1, send your lessons to finish setup.");
+      watchRestart(access);
+      return send;
     } finally { device.link.close(); }
   }));
   send.addEventListener("click", () => operate("tater", async (access, message, progress) => {
@@ -105,24 +237,34 @@ export function attachTater(api, spec) {
     message(`Checking ${name} and the connected FM-1…`);
     const bytes = await fetchChecked(course.course, course.courseSHA);
     courseHeader(bytes);
-    const unit = await find(access, async link => {
-      try { const id = await exchange(link, 0, [], 600); return String.fromCharCode(...id) === "\x01sloop-2.8.5\0"; }
-      catch { return false; }
-    });
+    const unit = await findTater(access);
     if (!unit) throw new Error("No matching TATER firmware replied. Start TATER for SLOOP 2.8.5 on your FM-1 and check the USB cable.");
     try {
+      stopWatching();
+      stage("lessons", "TATER is running. Send your chosen course to your FM-1.");
       const slot = await sendLessons(bytes, (op, args) => exchange(unit.link, op, args),
-        ({slot, kind}) => {
-          const destination = `sample slot ${slot + 1} (USR${slot + 1})`;
-          const question = kind === 1 ? `Replace the course in ${destination} with ${name} and reset your lesson progress?` :
-                           kind === 2 ? `Retry the interrupted installation in ${destination}? This sends ${name} from the beginning.` :
-                                        `Save ${name} in empty ${destination} on your FM-1?`;
-          const approved = window.confirm(question);
-          if (approved) message(`Sending ${name} to your FM-1. Keep USB connected.`);
+        async ({kind}) => {
+          describeLessons(kind);
+          const question = kind === 1 ? `Replace the course on your FM-1 with ${name}? This will reset your lesson progress.` :
+                           kind === 2 ? `Retry sending ${name} from the beginning?` :
+                                        `Send ${name} to your FM-1?`;
+          const approved = await confirmWrite(question, kind === 1 ? "Replace course" : "Send lessons");
+          if (approved) {
+            stage("lessons", "Keep USB connected until your FM-1 finishes saving the lessons.");
+            message(`Sending ${name} to your FM-1…`);
+          }
           return approved;
         }, progress);
-      message(slot === null ? "Lesson installation cancelled." :
-        `Your lessons are ready. Unplug USB and choose Start lesson on the title screen to open ${course.title}.`);
+      if (slot === null) {
+        message("Lesson installation cancelled.");
+        watchRestart(access, unit.link);
+      } else {
+        stage("complete", "Setup complete. Your FM-1 is ready to play.");
+        message(`Your lessons are ready. ${course.title} is installed on your FM-1.`);
+      }
+    } catch (error) {
+      stage("lessons", "Lesson installation did not finish. See the lesson step below.");
+      throw error;
     } finally { unit.link.close(); }
   }));
 }

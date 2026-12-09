@@ -23,13 +23,13 @@ export function courseHeader(bytes) {
   const format = ascii(bytes.subarray(32, 36));
   if (!/^T2C[1-4]$/.test(format) || size !== bytes.length - 32 || size > 81408 ||
       progress < 10 || h.getUint32(28, true) !== 1024 || progress + 1024 !== size ||
-      bytes.subarray(32 + progress).some(v => v !== 255)) throw new Error("Invalid course layout.");
+      bytes.subarray(32 + progress).some(v => v !== 255)) throw new Error("This lesson file cannot be opened. Reload the page and try again.");
   let crc = 0xffffffff;
   for (const v of bytes.subarray(32)) {
     crc ^= v;
     for (let i = 0; i < 8; i++) crc = (crc >>> 1) ^ ((0 - (crc & 1)) & 0xedb88320);
   }
-  if (((~crc) >>> 0) !== h.getUint32(20, true)) throw new Error("Course checksum failed.");
+  if (((~crc) >>> 0) !== h.getUint32(20, true)) throw new Error("This lesson file is damaged. Reload the page and try again.");
   return Number(format[3]);
 }
 
@@ -42,10 +42,17 @@ export async function exchange(link, op, args = [], timeout = 5000) {
     if (!msg) break;
     if (msg.length < 8 || !editor.every((v, i) => msg[i] === v) || msg[5] !== op ||
         msg[msg.length - 1] !== 0xf7) continue;
-    if (msg[6] !== 0) throw new Error(`FM-1 refused course operation ${op} (status ${msg[6]}).`);
+    if (msg[6] !== 0) throw new Error("The FM-1 refused the lesson transfer. Check the connection and try again.");
     return msg.slice(7, -1);
   }
   throw new Error("No TATER reply. Start TATER for SLOOP 2.8.5, close other MIDI apps, and try again.");
+}
+
+export async function readCourseSlots(request) {
+  const slots = await request(2);
+  if (slots.length !== 4 || slots.some(v => v > 3))
+    throw new Error("Couldn’t check the lessons on your FM-1. Check the connection and try again.");
+  return slots;
 }
 
 export async function inspectCourse(request, format) {
@@ -53,13 +60,12 @@ export async function inspectCourse(request, format) {
   if (ascii(fit) !== "\x01" + FIT + "\0") throw new Error("This FM-1 runs a different firmware.");
   if (format !== 1 && !(await request(14)).includes(format))
     throw new Error("The FM-1 cannot read this pack. Install TATER for SLOOP 2.8.5 from this page, then send the lessons again.");
-  const slots = await request(2);
-  if (slots.length !== 4 || slots.some(v => v > 3)) throw new Error("Couldn’t check which sample slots are free. Check the FM-1 again.");
+  const slots = await readCourseSlots(request);
   for (const kind of [1, 2, 0]) {
     const slot = [1, 0, 2, 3].find(k => slots[k] === kind);
     if (slot !== undefined) return {slot, kind};
   }
-  throw new Error("All four sample slots are in use. Open the SLOOP editor and choose which slot to free for the lessons.");
+  throw new Error("All four sound slots are in use. Open the SLOOP editor and choose which one to free for lessons.");
 }
 
 export async function sendLessons(bytes, request, approve, progress) {
