@@ -4,9 +4,9 @@
 // https, so Web MIDI asks as usual (a downloaded file on Android opens as content://, where Chrome refuses MIDI).
 // Online the network always wins (the page as published, never an old one); the copy is only the fallback.
 // A new site (any file changed) is a new sw.js: the new copy replaces the old one.
-const STAMP = "e5c6beccabbaeecb9167";                          // version + a hash of the files
+const STAMP = "ef747174f45d72e0fec4";                          // version + a hash of the files
 const CACHE = "tater-sloop2-site-" + STAMP;
-const FILES = ["editor/", "editor/FUKIAI-LICENSE.txt", "editor/fukiai.ttf", "editor/preview-worklet.js", "editor/preview.js", "editor/sloop-preview.wasm", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "installer/", "sloop.webmanifest", "../firmware/tater-5901a41e185e.fwsc", "../firmware/lessons-16a12ca71c9f.tater", "installer/page.js", "installer/boot.js", "installer/course.js"];                          // relative to this file
+const FILES = ["editor/", "editor/FUKIAI-LICENSE.txt", "editor/fukiai.ttf", "editor/preview-worklet.js", "editor/preview.js", "editor/sloop-preview.wasm", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "installer/", "sloop.webmanifest", "../firmware/tater-72d720634e40.fwsc", "../firmware/lessons-67bc428e8545.tater", "installer/boot.js", "installer/course.js", "installer/page.js", "installer/installer.css", "installer/tater.png", "installer/lesson-sans.woff", "installer/screens/melody.png", "installer/screens/drums.png", "installer/screens/notes.png", "installer/screens/effects.png"];                          // relative to this file
 const KEEP = new Set(FILES.map((f) => new URL(f, self.location).href));
 
 const key = (url) => {                              // the copy's name of a request: no query, index.html = the folder

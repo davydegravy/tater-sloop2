@@ -4,9 +4,7 @@ import {readLoader, checkLoader, writeLoader} from "./boot.js";
 
 export function attachTater(api, spec) {
   const el = id => document.getElementById(id);
-  const boot = el("tater-boot"), send = el("tater-send"), status = el("tater-status"), bar = el("tater-bar");
-  const message = value => { status.textContent = value; };
-  const progress = percent => { bar.value = percent; };
+  const boot = el("tater-boot"), send = el("tater-send");
   async function fetchChecked(url, hash) {
     const r = await fetch(url, {cache: "no-cache"});
     if (!r.ok) throw new Error(`File download failed (${r.status}). Reload this page.`);
@@ -32,21 +30,23 @@ export function attachTater(api, spec) {
     }
     return null;
   }
-  async function operate(handle) {
+  async function operate(prefix, handle) {
     if (api.busy()) return;
+    const message = value => { el(prefix + "-status").textContent = value; };
+    const progress = percent => { el(prefix + "-bar").value = percent; };
     api.lock(true); boot.disabled = send.disabled = true; progress(0);
     try {
       if (!navigator.requestMIDIAccess || !window.isSecureContext)
         throw new Error("Open this page over HTTPS or localhost in Chrome or Edge to use MIDI.");
       const access = await navigator.requestMIDIAccess({sysex: true});
-      await handle(access);
+      await handle(access, message, progress);
     } catch (e) { message(e.name === "NotAllowedError" ? "Allow MIDI system-exclusive access, then try again." : e.message); }
     finally { api.lock(false); boot.disabled = send.disabled = false; }
   }
-  boot.addEventListener("click", () => operate(async access => {
+  boot.addEventListener("click", () => operate("boot", async (access, message, progress) => {
     message("Checking m-bootloader MIDI MODE…");
     const device = await find(access, link => readLoader(link, api));
-    if (!device) throw new Error("No m-bootloader in MIDI MODE. Hold PLAY at power-on and select MIDI MODE.");
+    if (!device) throw new Error("No m-bootloader in MIDI MODE. Follow the power-on instructions above, then try again.");
     try {
       const chip = checkLoader(device.info, spec);
       const pkg = await fetchChecked(spec.firmware, spec.firmwareSHA);
@@ -59,7 +59,7 @@ export function attachTater(api, spec) {
       message("m-bootloader finished the write. Restart into TATER, then send the lessons.");
     } finally { device.link.close(); }
   }));
-  send.addEventListener("click", () => operate(async access => {
+  send.addEventListener("click", () => operate("tater", async (access, message, progress) => {
     message("Checking the course and the connected FM-1…");
     const bytes = await fetchChecked(spec.course, spec.courseSHA);
     courseHeader(bytes);
@@ -80,7 +80,7 @@ export function attachTater(api, spec) {
           return approved;
         }, progress);
       message(slot === null ? "Lesson installation cancelled." :
-        "Your lessons are ready. Unplug USB and press OCT+ to begin.");
+        "Your lessons are ready. Unplug USB and choose Start on the title screen.");
     } finally { unit.link.close(); }
   }));
 }
