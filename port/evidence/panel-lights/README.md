@@ -1,4 +1,6 @@
-# Startup card panel lights
+# Earlier startup card panel lights
+
+These measurements predate the change that keeps button labels lit between flashes. See the [current panel behavior](../../COURSE-RESULTS.md).
 
 The fitted SLOOP 2.8.5 package came from commit `cdf4097` in [build 47980003152](https://github.com/davydegravy/tater-sloop2/actions/runs/47980003152). It used 579,352 bytes of application flash and left 2,212 bytes free. The stock comparison used the [rebuilt SLOOP 2.8.5 package](https://github.com/davydegravy/tater-sloop2/actions/runs/47945359469).
 
@@ -13,7 +15,7 @@ Outside the pulses the panel went dark. The same pairs of pulses recurred about 
 
 Eight separate `computer-wait` snapshots followed a USB computer claim on a fresh virtual FM-1. Before the first prompt, an [OCT+] press and release left the reported state unchanged. The **Computer connected** screen offered **Just play**, and the emulator saw only the [OCT-] LED during pulses and no LEDs between them.
 
-Run from the fitted repository with new output directories. Each command saves its own `samples.csv`.
+To reproduce this earlier test, use the packages above and the [test scripts at `b57bf0d`](https://github.com/davydegravy/tater-sloop2/tree/b57bf0d/port/experiments). Choose new output directories. Each command saves its own `samples.csv`.
 
 ```sh
 python3 port/experiments/panel_led_emulator.py "$FM1_LIVE" "$STOCK_FW" "$FITTED_FW" build/panel-led-test

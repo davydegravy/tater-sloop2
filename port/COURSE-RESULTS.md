@@ -4,9 +4,11 @@ All 30 lessons in the revised course reached their own completion screens in fm1
 
 The title offers **Just play** and **Start lesson**. From the four-part overview, **Lessons** opens the list and **Begin** opens the selected lesson. Turning the outlined **[SELECT]** knob browses the list. Every learner sees the explanation cards. Each lesson ends with a cheat sheet, then a completion screen naming the lesson and offering **Replay** and **Next**. The navigation test also exercised returning home, remembering the selected lesson across a restart and replaying a computer-led lesson on the FM-1. [Screens and navigation checks](evidence/course-navigation/README.md)
 
+On TATER screens and lesson strips, the 14 panel button labels use SLOOP’s **HIGH** backlight level. A button the lesson points to flashes at full brightness, then returns to the backlight level between pulses. **Just play** restores the saved **LIGHTS** setting and defaults to **HIGH** when there is no saved preference. The independent **KEYS** setting still controls which piano keys are backlit. The [earlier panel measurements](evidence/panel-lights/README.md) show the previous behavior, when the labels went dark between pulses.
+
 The current course contains 552 numbered steps and 291 instruction strips. In lessons 2–4, drum-entry prompts appear at the top so the selected sound stays visible below. In lesson 6, the Undo and Redo prompts appear at the bottom so SLOOP’s confirmation stays visible at the top. Piano-roll prompts leave the NOTE and PITCH fields visible when the learner needs them. The renderer checked 566 text variants, including hints and quiz replies, at the FM-1’s display width. [Lesson sources](COURSE-PORT.md) · [Display check](experiments/course_scene_check.py)
 
-The revised lesson pack (SHA-256 beginning `0ee60d45`) uses 74,110 of the 81,408 bytes available in one sample slot, including the saved lesson position. The corresponding application has 2,428 bytes of flash free.
+The revised lesson pack (SHA-256 beginning `0ee60d45`) uses 74,110 of the 81,408 bytes available in one sample slot, including the saved lesson position. The application before the button backlight change (firmware SHA-256 beginning `09bbb85b`) had 2,428 bytes of flash free.
 
 ## Earlier full-course playthrough
 
@@ -42,6 +44,7 @@ Use these checks on the FM-1 after installing the release.
 3. In lesson 6, listen for double kicks on beats one, two and three. Undo should remove the kick in box 10, and Redo should bring it back. Undo once more, then tap boxes 2 and 6 to remove those extra kicks. Listen for the original beat before saving section A.
 4. Choose lesson 8. Turn **[KNOB1]** until **NOTE** reads **2/16**. The bottom prompt should advance without a keypress. On the later box-4 step, turn through 4 and back, then play the blinking key.
 5. Try the two knobs together in lesson 28 and listen as the four hats change. In lesson 29, confirm you hear the drums disappear, then return when you recall A.
-6. Switch the FM-1 off and on without USB. Check the last lesson in the picker. During the complete playthrough, listen for a click or dropout under a busy screen and check that colours and text stay readable at normal brightness.
+6. On the welcome screen and a lesson strip, check that you can read the button labels between flashes. Choose **Just play** and check that your usual **LIGHTS** and **KEYS** settings are still in effect.
+7. Switch the FM-1 off and on without USB. Check the last lesson in the picker. During the complete playthrough, listen for a click or dropout under a busy screen and check that colours and text stay readable at normal brightness.
 
 [Build measurements](ROOM.md) · [Browser transfer tests](INSTALL-PAGE.md) · [All lesson sources](COURSE-PORT.md)

@@ -141,6 +141,19 @@ index be0702d..3f92dee 100644
          felucca_dbg.stage = 8;
          autosave_tick();                                /* the working project into flash, when quiet */
  #if FELUCCA_ARRANGER
+diff --git a/firmware/src/panel.c b/firmware/src/panel.c
+index e447fac..dfb5b20 100644
+--- a/firmware/src/panel.c
++++ b/firmware/src/panel.c
+@@ -77,7 +77,7 @@ struct { uint32_t magic, palette, lowcut, zoom; } settings __attribute__((sectio
+  * word keeps SYNC and the REC screen's MODE / START (seq.c rec_tempo, rec_count) */
+ enum { LIGHTS_OFF, LIGHTS_LOW, LIGHTS_MID, LIGHTS_HIGH, LIGHTS_N };
+ enum { KEYS_OFF, KEYS_C, KEYS_WHITE, KEYS_ALL, KEYS_N };   /* (ALL: SLOOP 2.4; an older SLOOP reads it as OFF) */
+-static uint8_t lights_lvl, lights_keys;
++static uint8_t lights_lvl = LIGHTS_HIGH, lights_keys; /* TATER: readable button labels by default */
+ static uint8_t lights_notes;                   /* 1: on a synth track the sounding notes light their keys */
+ static uint8_t lights_sync;                    /* GLO > SYSTEM > SYNC (G_SYNC), kept here: 0 INT, 1 USB, 2 TRS */
+ static uint8_t lights_mout;                    /* GLO > SYSTEM > MIDI (G_MIDI): 1 = the sequencer goes to MIDI OUT too */
 diff --git a/firmware/src/seq.c b/firmware/src/seq.c
 index 379606c..440a58d 100644
 --- a/firmware/src/seq.c
@@ -169,26 +182,51 @@ index 379606c..440a58d 100644
              clk_pos -= BEAT_U;
              clk_beat++;
 diff --git a/firmware/src/ui_input.c b/firmware/src/ui_input.c
-index b25fbbf..437909d 100644
+index b25fbbf..ebebce1 100644
 --- a/firmware/src/ui_input.c
 +++ b/firmware/src/ui_input.c
-@@ -211,6 +211,8 @@ UI_SMALL static uint32_t lights_keys_mask(void)
-     return m;
+@@ -197,11 +197,13 @@ UI_SMALL static uint32_t keys_guide(void)
+     return 1u << key_of_white(0) | 1u << key_of_white(4) | 1u << key_of_white(8) | 1u << key_of_white(12);
  }
 
-+#include "tater_lights.h" /* TATER: point at the active choices */
++#include "tater_lights.h" /* TATER: backlight and lesson cues */
 +
- UI_SMALL static void ui_leds(void)
+ /* the keys the backlight lights (menu KEYS): the Cs, every white key, or every key; bit k = key k (0 = F3) */
+ UI_SMALL static uint32_t lights_keys_mask(void)
  {
-     uint8_t nl[FM1_NCOL] = {0}, dl[FM1_NCOL] = {0}, bl[FM1_NCOL] = {0};
-@@ -247,6 +249,7 @@ UI_SMALL static void ui_leds(void)
-     if (lights_lvl)                                /* menu LIGHTS: every button glows, the lit ones stay full */
+     uint32_t k, m = 0;
+-    if (!lights_lvl || !lights_keys)
++    if (!tater_lights_level(lights_lvl) || !lights_keys) /* TATER: guide background also honors KEYS */
+         return 0u;
+     for (k = 0; k < 27u; k++) {
+         uint32_t pc = (53u + k) % 12u;             /* key 0 = F3 (53) */
+@@ -238,21 +240,22 @@ UI_SMALL static void ui_leds(void)
+     }
+     keys = keys_lit();
+     guide = (keys_guide() | keys_notes_dim()) & ~keys;
+-    back = lights_keys_mask() & ~keys & ~guide;
++    back = lights_keys_mask();                     /* TATER: keep the background under the guide */
+     for (k = 0; k < 27u; k++) {
+         led_put(nl, 14u + k, (int)((keys >> k) & 1u));
+         led_put(dl, 14u + k, (int)((guide >> k) & 1u));
+         led_put(bl, 14u + k, (int)((back >> k) & 1u));
+     }
+-    if (lights_lvl)                                /* menu LIGHTS: every button glows, the lit ones stay full */
++    if (tater_lights_level(lights_lvl))             /* TATER: every button label glows while guiding */
          for (k = 0; k < NB; k++)
              led_put(bl, panel.btn[k], 1);
-+    tater_panel_lights(nl, dl, bl); /* TATER */
++    tater_panel_lights(nl, dl); /* TATER */
      for (c = 0; c < FM1_NCOL; c++) {
          fm1_led[c] = nl[c];
          fm1_led_dim[c] = dl[c];
+-        fm1_led_bg[c] = (uint8_t)(bl[c] & ~nl[c]);
++        fm1_led_bg[c] = (uint8_t)(bl[c] & ~(nl[c] | dl[c])); /* TATER: mix after applying lesson cues */
+     }
+-    fm1_led_bg_ns = LIGHTS_NS[lights_lvl % LIGHTS_N];
++    fm1_led_bg_ns = LIGHTS_NS[tater_lights_level(lights_lvl) % LIGHTS_N]; /* TATER */
+ }
+
+ /* ---------------------------------------------------------- input --- */
 @@ -1071,6 +1074,8 @@ UI_SMALL static void holds_input(uint32_t pressed, uint32_t now_ms)
 
  /* (2.7) REMOTE: the buttons held over MIDI (seq.c remote_cc) as the panel's (fm1_input.h fm1_remote_btn, read as closed);

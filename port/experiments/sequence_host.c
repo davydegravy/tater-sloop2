@@ -21,7 +21,7 @@ static int step_pure_cont(const step_t *s) { return step_on(s) && s->continued =
 static unsigned tater_panel_button(unsigned i) { return i; }
 static uint32_t tater_capture, tater_capture_keys, tater_capture_enc;
 static uint32_t tater_demo_light, tater_revision;
-enum { FM1_NCOL = 12 };
+enum { FM1_NCOL = 12, LIGHTS_HIGH = 3 };
 static uint8_t led_pos[41];
 static uint32_t fm1_ms, tater_music_units;
 static uint8_t response[16];
@@ -113,29 +113,36 @@ static void choices_and_silence(void)
 
 static void strip_lights(void)
 {
-    uint8_t bright[FM1_NCOL] = {0}, dim[FM1_NCOL] = {0}, back[FM1_NCOL] = {0};
+    uint8_t bright[FM1_NCOL] = {0}, dim[FM1_NCOL] = {0};
     unsigned play = panel.btn[B_PLAY];
     led_pos[play] = (2u << 3) | 1u;
     led_pos[14+16] = (2u << 3) | 3u;
-    tater_visible = 1; tater_overlay_top = 205;
+    for (unsigned setting=0; setting<=LIGHTS_HIGH; setting++) {
+        tater_visible=0; assert(tater_lights_level(setting)==setting);
+        tater_visible=1; assert(tater_lights_level(setting)==LIGHTS_HIGH);
+    }
+    tater_overlay_top = 205;
     tater_point_buttons = 1u << play;
     tater_point_keys = 0; tater_demo_light = 1u << 16;
     for (unsigned bright_pulse=0; bright_pulse<2; bright_pulse++) {
         fm1_ms = bright_pulse ? 0 : 250;
-        bright[2] = dim[2] = back[2] = 0x1e;
-        tater_panel_lights(bright,dim,back);
-        /* All other stock brightness levels survive. The demo key is solid and
-         * the existing bright, dim and background PLAY now pulse as one light. */
+        bright[2] = dim[2] = 0x1e;
+        tater_panel_lights(bright,dim);
+        /* The demo key stays solid. During the dark part of the cue, PLAY
+         * relinquishes both foreground layers so its normal label is visible. */
         assert(bright[2] == (bright_pulse ? 0x1e : 0x1c));
-        assert(dim[2] == 0x14 && back[2] == 0x14);
+        assert(dim[2] == 0x14);
     }
     tater_point_buttons = tater_demo_light = 0;
-    bright[2]=0x12; dim[2]=0x04; back[2]=0x08;
-    tater_panel_lights(bright,dim,back);
-    assert(bright[2]==0x12 && dim[2]==0x04 && back[2]==0x08);
+    bright[2]=0x12; dim[2]=0x04;
+    tater_panel_lights(bright,dim);
+    assert(bright[2]==0x12 && dim[2]==0x04);
     tater_overlay_top = 0;
-    tater_panel_lights(bright,dim,back);
-    assert(!bright[2] && !dim[2] && !back[2]);
+    tater_panel_lights(bright,dim);
+    assert(!bright[2] && !dim[2]); /* A full card drops only foreground indications. */
+    tater_visible = 0; bright[2] = 0x12; dim[2] = 0x04;
+    tater_panel_lights(bright,dim);
+    assert(bright[2]==0x12 && dim[2]==0x04);
 }
 
 static void note_dial(void)

@@ -6,6 +6,8 @@ TATER is an open-source framework for writing interactive lessons and playing th
 
 On the title screen, press **[OCT−] Just play** to open SLOOP or **[OCT+] Start lesson** to see the course overview. **Begin** opens the card for the last lesson you started. Choose **Lessons** to browse the list, turn **[SELECT]** to pick a lesson, then choose **Begin** to start playing.
 
+TATER keeps all 14 panel button labels lit on the welcome screen, lesson cards and instruction strips. When a lesson points to a button, it flashes at full brightness above the steady backlight. **Just play** uses your saved SLOOP **LIGHTS** setting. If you have no saved setting, it starts at **HIGH**. Your piano-key **KEYS** setting stays the same.
+
 During a lesson, hold **[OCT−]** and **[OCT+]** together for about 1½ seconds to return to its opening card. After each lesson, **Replay** starts it again and **Next** opens the next lesson’s card. After the last lesson, **Next** returns to the title.
 
 Starting a lesson can replace the working loop, sections A–D and their order. To keep a song, open **Song & sections → Export this song** in the SLOOP editor first. The install page also lets you resend the lessons after an editor restore. [SLOOP editor](https://davydegravy.github.io/tater-sloop2/webapp/editor/)
