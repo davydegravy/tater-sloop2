@@ -160,7 +160,8 @@
     };
     const until = async (check, what) => {
       for (let i = 0; i < 3000; i++) { if (check()) return; await delay(10); }
-      throw new Error("Timed out waiting for " + what + ". " + setup() + " " + el("tater-status").textContent);
+      throw new Error("Timed out waiting for " + what + ". Dialog open: " + el("tater-dialog").open +
+                      ", last choice: " + el("tater-dialog").returnValue + ". " + setup() + " " + el("tater-status").textContent);
     };
     const dialog = el("tater-dialog");
     assert(dialog instanceof HTMLDialogElement && !dialog.open && dialog.getAttribute("aria-labelledby") === "dialog-title" &&
@@ -185,7 +186,7 @@
           el(approve ? "dialog-proceed" : "dialog-cancel").click();
         }
         return !el(id).disabled;
-      }, id);
+      }, id + " to report " + expected);
       const msg = el(id === "tater-boot" ? "boot-status" : "tater-status").textContent;
       assert(msg.includes(expected), id + " expected " + expected + "; got " + msg);
       collectMessages();
@@ -287,7 +288,10 @@
     refuseFirmware = false; await press("tater-boot", "Firmware sent");
     assert(upgrades === 2 && replies === 3 && stage() === "lessons", "firmware retry");
   }
-  window.addEventListener("load", () => check().then(()=>{
-    document.documentElement.dataset.testResult="PASS";
-  }).catch(e=>{document.documentElement.dataset.testResult="FAIL "+e.stack;}));
+  window.addEventListener("load", async () => {
+    let verdict = "PASS";
+    try { await check(); } catch (error) { verdict = "FAIL " + error.stack; }
+    document.documentElement.dataset.testResult = verdict;
+    await nativeFetch("/test-result", {method: "POST", body: verdict});
+  });
 })();

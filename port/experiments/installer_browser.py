@@ -4,7 +4,6 @@
 
 import argparse
 from functools import partial
-from html import unescape
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
@@ -13,7 +12,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import threading
+from time import monotonic
 from unittest.mock import patch
 
 FIXTURE = Path(__file__).with_name("installer_browser_fixture.js").read_text()
@@ -55,6 +54,19 @@ def build_guest_site(site, temporary):
 
 
 class FakeMidiPage(SimpleHTTPRequestHandler):
+    def do_POST(self):
+        if (self.path != "/test-result" or
+                self.headers.get("Origin") != f"http://127.0.0.1:{self.server.server_port}"):
+            self.send_error(404)
+            return
+        size = int(self.headers.get("Content-Length", 0))
+        if not 0 < size <= 16384:
+            self.send_error(400)
+            return
+        self.server.verdict = self.rfile.read(size).decode("utf-8")
+        self.send_response(204)
+        self.end_headers()
+
     def do_GET(self):
         path, _, query = self.path.partition("?")
         if path in ("/webapp/installer/", "/webapp/installer/index.html"):
@@ -82,22 +94,33 @@ def run_browser(site, chrome, query=""):
         if re.search(r"(?<![\w$.])(?:(?:window|globalThis)\.)?confirm\s*\(", source.read_text()):
             raise SystemExit(f"Native browser confirmation in {source.name}. Use the installer dialog.")
     handler = partial(FakeMidiPage, directory=str(site))
-    with ThreadingHTTPServer(("127.0.0.1", 0), handler) as http, tempfile.TemporaryDirectory() as profile:
-        thread = threading.Thread(target=http.serve_forever, daemon=True)
-        thread.start()
+    with (ThreadingHTTPServer(("127.0.0.1", 0), handler) as http,
+          tempfile.TemporaryDirectory() as profile, tempfile.TemporaryFile() as logs):
+        http.verdict = None
+        http.timeout = 0.25
+        # HTML dialog close events need rendering frames. Let the browser use its normal clock.
+        process = subprocess.Popen([chrome, "--headless", "--disable-gpu", "--no-first-run",
+                                    "--disable-background-networking", "--disable-dev-shm-usage", "--no-sandbox",
+                                    "--user-data-dir=" + profile,
+                                    f"http://127.0.0.1:{http.server_port}/webapp/installer/{query}"],
+                                   stdout=subprocess.DEVNULL, stderr=logs)
         try:
-            result = subprocess.run([chrome, "--headless", "--disable-gpu", "--no-first-run",
-                                     "--disable-background-networking", "--disable-dev-shm-usage", "--no-sandbox",
-                                     "--user-data-dir=" + profile, "--dump-dom", "--virtual-time-budget=100000",
-                                     f"http://127.0.0.1:{http.server_port}/webapp/installer/{query}"],
-                                    capture_output=True, text=True, timeout=120)
+            deadline = monotonic() + 120
+            while http.verdict is None and process.poll() is None and monotonic() < deadline:
+                http.handle_request()
+            if http.verdict != "PASS":
+                logs.seek(0)
+                detail = logs.read().decode(errors="replace")[-700:]
+                stopped = "timed out" if process.returncode is None else f"exited with {process.returncode}"
+                raise SystemExit(http.verdict or f"Chrome {stopped} before reporting a result. {detail}")
         finally:
-            http.shutdown()
-            thread.join()
-    verdict = re.search(r'<html[^>]*data-test-result="([^"]*)"', result.stdout)
-    if result.returncode or not verdict or verdict[1] != "PASS":
-        raise SystemExit(unescape(verdict[1]) if verdict else
-                         f"Chrome exit {result.returncode}, no completion result. {result.stderr[-700:]}")
+            if process.poll() is None:
+                process.terminate()
+                try:
+                    process.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    process.wait()
 
 
 def main():
