@@ -8,7 +8,7 @@
 - **Style in the end:** house (this is the lesson the house beat belongs to)
 - **Tied to the song:** boxes 1, 5, 9 and 13. Any style with a kick on every beat works.
 
-This SLOOP 2.8.5 author draft preserves the source lesson's 17 steps. Some actions and conditions require additions to the fitted player. The installable trial still contains Hello and the NOTE dial exercise. [Step requirements and acceptance checks](../LESSON-02-PORT.md) · [Teachie Beachie lesson and original tester notes](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/02-sixteen-boxes.md)
+This SLOOP 2.8.5 author draft preserves the source lesson's 17 steps. Some actions and conditions require additions to the fitted player. The installable trial still contains Hello and the NOTE dial exercise. [Step requirements and acceptance checks](../LESSON-02-PORT.md) · [Original Teachie Beachie lesson](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/02-sixteen-boxes.md)
 
 ## Steps
 

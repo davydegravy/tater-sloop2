@@ -8,7 +8,7 @@ from pathlib import Path
 import re
 
 from PIL import Image
-from course_walk import scratch_flash
+from course_walk import scratch_flash, verify_seed_firmware
 from five_step_emulator import SCREEN
 from usb_emulator import run_shot
 
@@ -45,6 +45,7 @@ if __name__=='__main__':
     p.add_argument('--lessons',type=int,nargs='+',default=list(range(1,31)))
     p.add_argument('--jobs',type=int,default=3)
     args=p.parse_args()
+    verify_seed_firmware(args.firmware, args.seed)
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
         results=list(pool.map(lambda n:replay(args,n),args.lessons))
     with (args.output/'results.tsv').open('w') as output:

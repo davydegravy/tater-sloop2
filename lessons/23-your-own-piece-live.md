@@ -43,4 +43,4 @@
 
 ## Notes for the AI assistant
 
-The first bar of C is also stored in A for the original groove. B holds the learner’s changed beat. D holds the last working loop when the performance ends. The one-press fill stays in this lesson. The tester removed the separate exercise for marking a fill note. [Original lesson](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/23-your-own-piece-live.md) · [SLOOP 2.8.5 guide](../firmware/GUIDE.md)
+The first bar of C is also stored in A for the original groove. B holds the learner’s changed beat. D holds the last working loop when the performance ends. This lesson uses the one-press fill. [Original lesson](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/23-your-own-piece-live.md) · [SLOOP 2.8.5 guide](../firmware/GUIDE.md)

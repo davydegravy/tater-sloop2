@@ -14,7 +14,7 @@ The same firmware runs all 23 steps of **Hello** and the **box-4 piano-roll exer
 
 The combined pack puts the short exercise immediately after Hello for the hardware trial. The learner presses **Next lesson** after Hello. The pack remembers that selection after a restart. The exercise prepares one bar of HOUSE ONE, empties bass, mutes lead and chords, and leaves the drums playing when the learner starts the transport. The complete four sections and their order are still available. [Standalone runs and stock data](evidence/note-dial/README.md) · [Computer-led runs](evidence/note-dial/host.md)
 
-The hardware trial led to a clearer final prompt. Its strip now sits at the bottom so the **NOTE** heading and its **2/16** readout are fully visible. The figure above records the original trial. [Updated final screen](evidence/title-screen/note-readout.png) · [Updated build](https://github.com/davydegravy/tater-sloop2/actions/runs/48157318905)
+The final prompt sits at the bottom so the **NOTE** heading and its **2/16** readout are fully visible. The figure above records the original trial. [Updated final screen](evidence/title-screen/note-readout.png) · [Updated build](https://github.com/davydegravy/tater-sloop2/actions/runs/48157318905)
 
 ## What was verified
 

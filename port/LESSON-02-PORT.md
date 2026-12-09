@@ -1,6 +1,6 @@
 # Lesson 2 on SLOOP 2.8.5 · Sixteen boxes
 
-The learner hears KICK on the lowest white key, opens the drum grid and writes four kicks on the same row. The stock grid supports the original exercise. The trial pack’s second item is a separate piano-roll exercise. [SLOOP 2.8.5 author draft](drafts/02-sixteen-boxes.md) · [Original lesson and tester notes](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/02-sixteen-boxes.md) · [Course inventory](COURSE-PORT.md)
+The learner hears KICK on the lowest white key, opens the drum grid and writes four kicks on the same row. The stock grid supports the original exercise. The trial pack’s second item is a separate piano-roll exercise. [SLOOP 2.8.5 author draft](drafts/02-sixteen-boxes.md) · [Original Teachie Beachie lesson](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/02-sixteen-boxes.md) · [Course inventory](COURSE-PORT.md)
 
 ## Words and panel actions
 

@@ -96,7 +96,7 @@ def host_completion(emulator,firmware,seed,out,rows):
         run=run_shot(emulator,firmware,out/('host-done-'+choice),duration=7200,flash=seed,
                      usb=[(2180,connect),(2700,guide(11,(*u21(revision),2,len(steps)))),
                           (3300,guide(6,(*u21(revision+1),2,0))),
-                          (4000,guide(1)),(7000,guide(1))],keys='4600-4700:'+choice)
+                          (4000,guide(1)),(7000,guide(1))],keys=f'4600:{choice},4700:{choice}^')
         for ms,wanted in [(4000,(2,2,0,DONE)),(7000,after)]:
             state=state_at(run,ms)
             actual=state.mode,state.lesson,state.step,state.view
@@ -115,6 +115,7 @@ def verify(emulator,firmware,seed,out):
     # Check start at the first lesson, with a real left detent against the lower limit.
     w=Walk()
     w.check('power on',0,0,TITLE,0)
+    w.run(emulator,firmware,flash('screen-title'),out,'title',rows,True)
     w.start()
     w.check('course overview',1,0,OVERVIEW)
     w.run(emulator,firmware,flash('overview'),out,'overview',rows,True)

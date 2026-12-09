@@ -126,7 +126,7 @@ The title-screen build kept the original course pack. The later bottom-strip cha
 `212769ce133264bd915069da302a2f17437eb96db5521e75265f26ca8ab9d5bb`.
 [Build and checksums](https://github.com/davydegravy/tater-sloop2/actions/runs/48157318905)
 
-## Full course
+## First full course
 
 The final 30-lesson fit retains the factory drum kits, sounds, effects and original boot picture. The generated factory tables and artwork are stored losslessly. The existing boot decoder reconstructs the original bytes before playback. The course reserves 1,024 bytes for the remembered lesson.
 
@@ -139,3 +139,9 @@ The final 30-lesson fit retains the factory drum kits, sounds, effects and origi
 | Course payload, including progress | 71,343 | 81,408 | 10,065 |
 
 The linked application has 2,052 bytes beyond the required 1,024-byte reserve. The transferable course file is 71,375 bytes with its 32-byte header. [GitHub target build](https://github.com/davydegravy/tater-sloop2/actions/runs/48165529359) · [Course verification](COURSE-RESULTS.md)
+
+## Revised 30-lesson course
+
+The revised navigation, control outlines and text wrapping use 579,188 of 581,564 application bytes. That leaves **2,376 bytes free**, including the 1,024-byte reserve. Ordinary RAM uses 95,084 of 98,304 bytes. Low RAM uses 22,772 of 29,384 bytes and the buffer pool uses 333,900 of 344,064 bytes.
+
+The course payload, including progress, uses 73,908 of 81,408 bytes in one sample slot, leaving 7,500 bytes. The transfer file is 73,940 bytes with its 32-byte header. [Fitted build](https://github.com/davydegravy/tater-sloop2/actions/runs/48192175077) · [Firmware and course checksums](evidence/full-course/artifacts.txt)

@@ -23,7 +23,8 @@ from stock_usb_emulator import SAMPLE_BASES, SAMPLE_DATA
 from usb_emulator import FL_HEADER, run_shot, u21
 
 FIT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(FIT / 'tools'))
+sys.path[:0] = [str(FIT / 'tools'), str(FIT / 'firmware/tools')]
+from fm1pkg_make import FLASH_SIZE
 from tater_host import state as guide_state
 
 from sloop_course_words import keys_of, parse_do
@@ -198,6 +199,15 @@ def plan(lesson, phrases, steps, chooser, corrections, overrides=None):
     return Schedule(panel.edges,checks,panel.time+1700,revisions)
 
 
+def verify_seed_firmware(firmware, seed):
+    # With --flash, fm1-live boots the application inside the flash file.
+    # The SLOOP package embeds that entire firmware region as flash.bin.
+    with seed.open('rb') as stream:
+        application = stream.read(FLASH_SIZE)
+    if len(application) != FLASH_SIZE or application not in firmware.read_bytes():
+        raise ValueError(f'{seed} contains different firmware. Generate a fresh seed using {firmware}.')
+
+
 def scratch_flash(seed,pack,lesson,destination):
     image=pack.read_bytes()
     data=bytearray(seed.read_bytes())
@@ -332,6 +342,7 @@ def main():
     args.output.mkdir(parents=True,exist_ok=True)
     image=args.pack.read_bytes()
     if not args.seed:args.seed=seeded(args.emulator,args.firmware,args.pack,args.output/'seed')
+    verify_seed_firmware(args.firmware, args.seed)
     if len(image)<44 or image[32:35]!=b'T2C':raise ValueError('Expected a TATER rich course file')
     lessons=args.lessons or list(range(1,image[38]+1))
     if any(n<1 or n>image[38] for n in lessons):raise ValueError('Lesson outside installed pack')

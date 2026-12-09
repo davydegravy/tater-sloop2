@@ -17,4 +17,4 @@ These 240 × 240 LCD captures come from the updated firmware in FM-1 Emulator 0.
 
 The test read the NOTE heading and fraction from stock LCD pixels. It separately polled the guide state and box 2's pitches over virtual USB. The box stayed empty throughout. In a separate replay with virtual USB disconnected, dismissing the completion screen revealed 2/16 in all four configurations. A two-detent turn from 3 could complete the lesson while passing through 2. When it skipped 2, one clockwise detent from 1 completed the lesson.
 
-The combined pack had SHA-256 `83c807d5e0045fc735de78e2b9bc7134a9d2a150fcd3576ea509ae32bc34dda7`. Physical-device confirmation of the reported stall is pending.
+The combined pack had SHA-256 `83c807d5e0045fc735de78e2b9bc7134a9d2a150fcd3576ea509ae32bc34dda7`.

@@ -1,10 +1,18 @@
 # Playing the full course on SLOOP 2.8.5
 
-All 30 lessons reached **Lesson complete** on the fitted FM-1 in fm1-live 0.4.0. The pack contains 540 numbered steps. The ordinary runs started from the title and lesson picker, used the physical panel controls, and recorded the firmware's response before every scheduled gesture or answer. Some numbered steps are short setups or belong to alternate routes. The table reports how many the observer saw in each run. [Per-lesson results](evidence/full-course/panel-walk.tsv) · [Alternate routes](evidence/early-lessons/README.md)
+All 30 lessons reached their own completion screen in fm1-live 0.4.0. The panel test followed all 550 numbered steps. It observed 532 directly, including every learner-facing step. The other 18 were automatic setups that finished between polls. A second run replayed every lesson with virtual USB disconnected. All 30 final screens matched the connected runs pixel for pixel. [Per-lesson results](evidence/full-course/panel-walk.tsv) · [Disconnected results](evidence/full-course/unplugged.tsv)
 
-A second run of every lesson replayed the same panel movements with USB disconnected. Each final LCD matched the corresponding observed completion screen pixel for pixel. [Disconnected results for all 30](evidence/full-course/unplugged.tsv) · [Replay script](experiments/course_unplugged.py)
+The title offers **Just play** and **Start lesson**. From the four-part overview, **Lessons** opens the list and **Begin** opens the selected lesson. Turning the outlined **[SELECT]** knob browses the list. Every learner sees the explanation cards. Each lesson ends with a cheat sheet, then a completion screen naming the lesson and offering **Replay** and **Next**. The navigation test also exercised returning home, remembering the selected lesson across a restart and replaying a computer-led lesson on the FM-1. [Screens and navigation checks](evidence/course-navigation/README.md)
 
-The pack was sent over emulated USB to a free sample slot with the same sender used for the instrument. Installing the pack and choosing **Just play** preserved the marker song on that virtual FM-1. Selecting a lesson loaded its own musical setup. The computer-led tests also compared the saved working loop, the four sections and their playing order with the originals. [Computer-led cases and help](evidence/computer-course/README.md)
+The course contains 288 instruction strips. Reviewing their placement against SLOOP’s own screens moved 34 across 16 lessons. In lessons 2–4, drum-entry prompts appear at the top so the selected sound stays visible below. Piano-roll prompts that use the NOTE and PITCH fields leave those fields visible at the top. The renderer checked 564 text variants, including hints and quiz replies, at the FM-1’s display width. [Lesson sources](COURSE-PORT.md) · [Display check](experiments/course_scene_check.py)
+
+The firmware and course tested here came from source commit `2f8f57f`. The fitted application leaves 2,376 bytes of flash free. The course uses 73,908 of the 81,408 bytes available in one sample slot, including its saved lesson position. [Verified build](https://github.com/davydegravy/tater-sloop2/actions/runs/48192175077) · [Artifact checksums](evidence/full-course/artifacts.txt)
+
+## Focused checks
+
+On this build the computer-led tests exercised lessons 2, 18 and 28, including **Show me** and advancing past a help prompt. In lessons 8 and 28 the NOTE, STEP and LEVEL frames followed the on-screen values, including both STEP ADVANCE settings in lesson 8. In lesson 2, playing the wrong drum kept the lesson on the kick prompt until the correct hit was entered. [Computer-led test](experiments/course_host_walk.py) · [Wrong-drum test](experiments/course_wrong_drum.py)
+
+The following checks from earlier builds cover additional exercise behavior, saved music and sound. The pack was transferred over emulated USB, and installing it and choosing **Just play** preserved a marker song. [Computer-led cases](evidence/computer-course/README.md)
 
 | Lesson | What was checked beyond reaching the end |
 | --- | --- |
@@ -17,19 +25,15 @@ The pack was sent over emulated USB to a free sample slot with the same sender u
 | 29, Keep it and share it | Saving, clearing and recalling section A produced 72 → 0 → 72 drum hits. All 64 boxes matched the saved drum notes, levels and ratchets after recall. [Section recovery](evidence/section-recall/README.md) |
 | 30, The final test | Octave controls remained available during composition. Holding OCT+ through playback stopping did not finish the task. A fresh press on stopped SONG advanced it. The finished exercise retained distinct sections and their order. [Capstone regression](experiments/capstone_finish_emulator.py) |
 
-The chooser reached lessons 1, 15 and 30 with real SELECT detents. A power cycle reopened it at the last started lesson. The beginner and experienced paths both worked. The factory sound comparison exercised all 512 drum sounds in the 32 kits. [Navigation and restart](evidence/course-navigation/README.md) · [Audio comparison](evidence/course-audio/README.md)
-
-The install files come from source commit `95949e9`. The fitted application has 3,076 bytes of flash free. The course uses 71,343 of 81,408 bytes in one sample slot, including room to remember the lesson. [Verified GitHub build](https://github.com/davydegravy/tater-sloop2/actions/runs/48165529359) · [Installer and course checksums](https://davydegravy.github.io/tater-sloop2/firmware/SHA256SUMS)
-
-The `main` build reproduced the published firmware and lesson checksums. SLOOP’s separate stock test suite flags four audio routines against its historical instruction-cost limits. Comparing the tagged binary with the fitted binary gives sample playback 593 → 567, grain playback 2,387 → 2,387, drum mixing 6,811 → 6,807 and the audio interrupt 268 → 268. The other 14 routines stayed within the upstream thresholds. These are static instruction scores. The playback comparison above measured actual audio. [Fitted build](https://github.com/davydegravy/tater-sloop2/actions/runs/48166639931) · [Unchanged stock results](NOTES.md#second-github-build)
+The factory sound comparison on the first full release exercised 512 drum sounds in 32 synthesized kits. Its separate stock test suite flagged four audio routines against historical instruction-cost limits. Comparing the tagged SLOOP binary with that fitted binary gave sample playback 593 → 567, grain playback 2,387 → 2,387, drum mixing 6,811 → 6,807 and audio interrupt 268 → 268. The other 14 routines stayed within the upstream thresholds. [Audio comparison](evidence/course-audio/README.md) · [First full release](https://github.com/davydegravy/tater-sloop2/actions/runs/48166639931) · [Stock results](NOTES.md#second-github-build)
 
 ## Try it on a real FM-1
 
-The physical trial to date used the earlier Hello and NOTE-dial build. The complete course still needs the owner's playthrough. Start with these checks on the original FM-1 and record newer-panel results separately.
+Use these checks on the FM-1 after installing the release.
 
 1. In Chrome, install the fitted firmware. After it restarts into Tater, select **Check FM-1 and send lessons**. Unplug USB. [Installer](https://davydegravy.github.io/tater-sloop2/webapp/installer/)
-2. Press **OCT+** at the title. Turn **SELECT** to lesson 2, **Sixteen boxes**, and press **OCT+** to begin. Check that the four kicks sound and that the LEDs are easy to follow.
-3. Choose lesson 8. Turn **KNOB1** until **NOTE** reads **2/16**. The bottom prompt should advance without a keypress. On the later box-4 step, turn through 4 and back, then play the blinking key.
+2. Choose **Start lesson** at the title and **Lessons** at the course overview. Turn **[SELECT]** to lesson 2, **Sixteen boxes**, and follow the **Begin** prompts. Check that each new kick lands on the expected beat. In lesson 3, watch the selected drum while placing the snare on boxes 5 and 13. In lesson 4, do the same for the low and high toms on 15 and 16.
+3. Choose lesson 8. Turn **[KNOB1]** until **NOTE** reads **2/16**. The bottom prompt should advance without a keypress. On the later box-4 step, turn through 4 and back, then play the blinking key.
 4. Try the two knobs together in lesson 28 and listen as the four hats change. In lesson 29, confirm you hear the drums disappear, then return when you recall A.
 5. Switch the FM-1 off and on without USB. Check the last lesson in the picker. During the complete playthrough, listen for a click or dropout under a busy screen and check that colours and text stay readable at normal brightness.
 

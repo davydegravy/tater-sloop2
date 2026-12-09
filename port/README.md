@@ -1,6 +1,6 @@
 # port/: the record of one fitting
 
-This fit builds on SLOOP 2.8.5. The [NOTE dial results](NOTE-DIAL-RESULTS.md) cover the box-4 exercise from lesson 8. The [hardware trial card](HARDWARE-TRIAL.md) describes the first physical check. The [Hello results](HELLO-RESULTS.md) include the lesson screens, music, and verified behaviors. The [five-step results](STAGE-4-RESULTS.md) cover basic gestures and safe course transfers.
+This fit builds on SLOOP 2.8.5. The [NOTE dial results](NOTE-DIAL-RESULTS.md) cover the box-4 exercise from lesson 8. The [hardware guide](HARDWARE-TRIAL.md) links to the current checks on the instrument. The [Hello results](HELLO-RESULTS.md) include the lesson screens, music, and verified behaviors. The [five-step results](STAGE-4-RESULTS.md) cover basic gestures and safe course transfers.
 
 The [30-lesson inventory](COURSE-PORT.md) lists every fitted lesson and its verification status. [Sixteen boxes](LESSON-02-PORT.md) documents the four-kick exercise in lesson 2.
 

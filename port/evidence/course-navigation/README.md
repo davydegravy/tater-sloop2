@@ -1,16 +1,18 @@
-# Choosing a lesson and returning to it
+# Choosing and replaying a lesson
 
-The FM-1 emulator opened the 30-lesson pack at its title. The test used separate physical SELECT detents and octave-button presses to choose lessons 1, 15 and 30. It read the guide state after each action. Reboots used the flash file the preceding panel run had written. [Test program](../../experiments/course_navigation_emulator.py) · [Observed states](navigation.tsv)
+The FM-1 emulator opened the installed 30-lesson course and exercised the title, overview, lesson list, opening and completion cards using panel input. It queried the guide state after each action and reused the saved flash when testing a power cycle. [Test program](../../experiments/course_navigation_emulator.py) · [Observed states](navigation.tsv)
 
-| Action | Result |
+| Screen or action | Observed result |
 | --- | --- |
-| At the title, press OCT+, then turn SELECT. | The chooser opened on lesson 1. Fourteen right clicks reached lesson 15. At the ends, one extra click left on 1 or right on 30 stayed at that lesson. |
-| In lesson 2's chooser, turn KNOB1 left for beginner or right for experienced. | Beginner opened step 2 and showed both introductory cards. Experienced opened the track instruction at step 4. |
-| Open lesson 15 and tap HOME, then hold both octave buttons for 1.8 seconds. | HOME kept the learner at step 2. Holding both octave buttons returned to the chooser on lesson 15. |
-| Power the emulator off and reopen the chooser. | Lesson 15 was remembered. A separate run completed lesson 30, restarted the emulator, and reopened on 30. |
-| At the final lesson, enter a note, store a section, finish the free step and confirm the song is finished. | The final card advanced to Lesson complete. OCT+ returned to the title, where Start lesson reopened the chooser at 30. OCT− from completion returned to SLOOP. OCT− also returned to SLOOP from the chooser and title. |
-| Ask the host interface for lesson 0, 31 or 127, or step 0, 16 in lesson 30, or 127 in lesson 1. | Each request returned refusal status 1. A stale revision also returned status 1. The host remained on its title with the same revision, then accepted lesson 30, step 15 with status 0. |
+| Title | **[OCT−] Just play** returned to SLOOP. **[OCT+] Start lesson** opened the four-part course overview. |
+| Course overview | **[OCT−] Lessons** opened the lesson list. **[OCT+] Begin** opened the selected lesson’s title card. That card offered Lessons and Begin. |
+| Lesson list | The framed **[SELECT]** knob with its two-way turn icon browsed the course. Fourteen right clicks reached lesson 15. An extra click at either end left the selection at lesson 1 or 30. Home returned to the title. |
+| Start lesson 2 | Both introductory explanations appeared before the track instruction, including after a turn of **[KNOB1]** in the list. |
+| Leave lesson 15 | Pressing **[HOME]** during step 2 kept the lesson active. Holding **[OCT−]** and **[OCT+]** together for 1.8 seconds returned to its opening card. Rebooting retained lesson 15 in the list. |
+| Complete lesson 30 | The test entered a note, stored a section, confirmed the song was finished and advanced through the final recap. The completion screen named lesson 30 and its title. Replay began lesson 30 again. Next returned to the course title. The list retained lesson 30 across a reboot. |
+| Complete a computer-led lesson | After the computer presented the last stored card and marked lesson 2 complete, Replay restarted it on the instrument. Next opened lesson 3 on the instrument. |
+| Request an invalid stored card | Lesson 0, 31 or 127, step 0, step 17 in lesson 30, step 127 in lesson 1, and a stale revision all returned status 1. Each left the title and revision unchanged. The last valid card, lesson 30 step 16, returned status 0. |
 
-[Chooser on lesson 30](last-selected.png) · [Final completion screen](last-complete.png)
+[Title](title.png) · [Course overview](overview.png) · [Lesson list](last-selected.png) · [Lesson 30 complete](last-complete.png)
 
-The run used fm1-live 0.4.0, firmware SHA-256 `5901a41e185eb9e89227cdf333b7cfdfadccbab09ea4f19873ae6e1905df0896`, and course SHA-256 `16a12ca71c9f7d6f57afb8908060b3ff91c415854b541fa44da52e634f6232dc`. These are emulator results for [build 48165529359](https://github.com/davydegravy/tater-sloop2/actions/runs/48165529359).
+The test used fm1-live 0.4.0 with firmware SHA-256 `72d720634e40ef34f1a7c7b581436960dd43d4d1e5591379f592d306712394b3` and course SHA-256 `67bc428e8545aaccd2bee9a1c34233eb5b1838303d1497aca9d85798b3f4ab42`. [Fitted build 48192175077](https://github.com/davydegravy/tater-sloop2/actions/runs/48192175077)

@@ -1,51 +1,57 @@
 run	check	ms	mode	lesson	step	view
+title	power on	2350	0	0	0	1
+overview	power on	2350	0	0	0	1
+overview	course overview	3150	1	1	0	7
 first	power on	2350	0	0	0	1
-first	SELECT left at first lesson	3275	1	1	0	6
-first	begin first lesson	5175	1	1	2	3
-middle-exit	14 SELECT detents	4780	1	15	0	6
-middle-exit	begin middle lesson	7030	1	15	2	3
-middle-exit	HOME keeps current lesson	7480	1	15	2	3
-middle-exit	hold both octave buttons for chooser	9885	1	15	0	6
+first	course overview	3150	1	1	0	7
+first	lesson opening	3950	1	1	0	8
+first	SELECT left at first lesson	4525	1	1	0	6
+first	begin first lesson	6425	1	1	2	3
+middle-exit	14 SELECT detents	5460	1	15	0	6
+middle-exit	begin middle lesson	7710	1	15	2	3
+middle-exit	HOME keeps current lesson	8160	1	15	2	3
+middle-exit	hold both octave buttons for lesson opening	10565	1	15	0	8
 remembered	power cycle	2350	0	0	0	1
-remembered	chooser restored lesson	3150	1	15	0	6
-remembered	Just play from chooser	3600	0	0	0	0
-mode-beginner	choose lesson and experience	3405	1	2	0	6
-path-beginner	choose lesson and experience	3405	1	2	0	6
-path-beginner	first visible step	5605	1	2	2	3
-path-beginner	second beginner card	6055	1	2	3	3
-path-beginner	shared track instruction	6505	1	2	4	3
-mode-experienced	choose lesson and experience	3280	1	2	0	6
-path-experienced	choose lesson and experience	3280	1	2	0	6
-path-experienced	first visible step	5480	1	2	4	3
-last-selected	SELECT right at last lesson	6780	1	30	0	6
-last-complete	SELECT right at last lesson	6780	1	30	0	6
-last-complete	begin last lesson	8630	1	30	2	3
-last-complete	free composition	10950	1	30	9	3
-last-complete	acknowledge finished composition	14330	1	30	10	3
-last-complete	judge the song	16390	1	30	11	3
-last-complete	listen	17590	1	30	13	3
-last-complete	last course card	18790	1	30	15	3
-last-complete	lesson 30 complete	19240	1	30	0	4
-completed-to-stock	SELECT right at last lesson	6780	1	30	0	6
-completed-to-stock	begin last lesson	8630	1	30	2	3
-completed-to-stock	free composition	10950	1	30	9	3
-completed-to-stock	acknowledge finished composition	14330	1	30	10	3
-completed-to-stock	judge the song	16390	1	30	11	3
-completed-to-stock	listen	17590	1	30	13	3
-completed-to-stock	last course card	18790	1	30	15	3
-completed-to-stock	lesson 30 complete	19240	1	30	0	4
-completed-to-stock	Just play from final completion	19690	0	0	0	0
-last-continue	SELECT right at last lesson	6780	1	30	0	6
-last-continue	begin last lesson	8630	1	30	2	3
-last-continue	free composition	10950	1	30	9	3
-last-continue	acknowledge finished composition	14330	1	30	10	3
-last-continue	judge the song	16390	1	30	11	3
-last-continue	listen	17590	1	30	13	3
-last-continue	last course card	18790	1	30	15	3
-last-continue	lesson 30 complete	19240	1	30	0	4
-last-continue	Continue from final lesson	19690	0	0	0	1
-last-continue	last lesson is still selected	20490	1	30	0	6
-last-reboot	last lesson after power cycle	3030	1	30	0	6
+remembered	overview restored lesson	3150	1	15	0	7
+remembered	remembered selection	3600	1	15	0	6
+remembered	Home from list	4050	0	0	0	1
+remembered	Just play from title	4500	0	0	0	0
+explanations	selected lesson	3960	1	2	0	6
+explanations	first explanation	6160	1	2	2	3
+explanations	second explanation	6610	1	2	3	3
+explanations	track instruction	7060	1	2	4	3
+last-selected	SELECT right at last lesson	7460	1	30	0	6
+last-complete	SELECT right at last lesson	7460	1	30	0	6
+last-complete	begin last lesson	9310	1	30	2	3
+last-complete	free composition	11630	1	30	9	3
+last-complete	acknowledge finished composition	15010	1	30	10	3
+last-complete	judge the song	17070	1	30	11	3
+last-complete	listen	18270	1	30	13	3
+last-complete	last course card	19470	1	30	15	3
+last-complete	final recap	19920	1	30	16	3
+last-complete	lesson 30 complete	20370	1	30	0	4
+replay	SELECT right at last lesson	7460	1	30	0	6
+replay	begin last lesson	9310	1	30	2	3
+replay	free composition	11630	1	30	9	3
+replay	acknowledge finished composition	15010	1	30	10	3
+replay	judge the song	17070	1	30	11	3
+replay	listen	18270	1	30	13	3
+replay	last course card	19470	1	30	15	3
+replay	final recap	19920	1	30	16	3
+replay	lesson 30 complete	20370	1	30	0	4
+replay	Replay final lesson	21920	1	30	2	3
+last-continue	SELECT right at last lesson	7460	1	30	0	6
+last-continue	begin last lesson	9310	1	30	2	3
+last-continue	free composition	11630	1	30	9	3
+last-continue	acknowledge finished composition	15010	1	30	10	3
+last-continue	judge the song	17070	1	30	11	3
+last-continue	listen	18270	1	30	13	3
+last-continue	last course card	19470	1	30	15	3
+last-continue	final recap	19920	1	30	16	3
+last-continue	lesson 30 complete	20370	1	30	0	4
+last-continue	Continue from final lesson	20820	0	0	0	1
+last-continue	overview remembers last lesson	21620	1	30	0	7
+last-reboot	last lesson after power cycle	3710	1	30	0	6
 title-exit	Just play from title	2680	0	0	0	0
 host-bounds	zero lesson	2600	2	0	0	1
 host-bounds	past last lesson	2820	2	0	0	1
@@ -54,4 +60,8 @@ host-bounds	zero step	3260	2	0	0	1
 host-bounds	past final step	3480	2	0	0	1
 host-bounds	largest wire step	3700	2	0	0	1
 host-bounds	stale revision	3920	2	0	0	1
-host-bounds	last valid card	4140	2	30	15	3
+host-bounds	last valid card	4140	2	30	16	3
+host-done	OCTDN	4000	2	2	0	4
+host-done	OCTDN	7000	1	2	2	3
+host-done	OCTUP	4000	2	2	0	4
+host-done	OCTUP	7000	1	3	0	8
