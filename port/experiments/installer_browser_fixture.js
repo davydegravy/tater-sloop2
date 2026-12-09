@@ -89,6 +89,11 @@
     courseBytes = new Uint8Array(await (await nativeFetch(spec.course)).arrayBuffer());
     logical = repoBytes.filter((_,i) => i >= 960 || (i % 48) !== 47);
     const el=id=>document.getElementById(id);
+    await document.fonts.ready;
+    const tot=document.querySelector(".hero img");
+    assert(tot.naturalWidth === 1254 && tot.naturalHeight === 1254, "square TATER artwork");
+    assert(Array.from(document.fonts).some(face=>face.family.includes("Google Sans") && face.status==="loaded"),
+           "installer Google Sans loaded");
     assert(document.querySelector('a[href="https://davydegravy.github.io/teachie-beachie-fm1/"]') &&
            document.querySelector('a[href="https://github.com/davydegravy/tater-fm1"]'), "related course and toolkit");
     assert(el("install") && el("tater-course") && document.querySelectorAll(".gallery img").length === 4, "installer navigation and lesson screens");

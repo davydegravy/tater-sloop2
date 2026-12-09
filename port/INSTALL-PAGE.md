@@ -2,7 +2,7 @@
 
 The generated site includes the SLOOP installer and editor, the fitted firmware, its matching lesson file, licences and credits. Both binaries have SHA-256 fingerprints. The page keeps each file with its own fingerprinted name, including in the offline cache. CI links the page to the source commit that built it.
 
-The public installer and editor are served together on GitHub Pages. The installer shows the TATER logo, four screenshots from SLOOP 2.8.5 and links to Teachie Beachie for SLOOP 3.4.2 and the TATER toolkit. It uses Teachie Beachie’s lesson colors and locally served Google Sans web font. [Install TATER for SLOOP 2.8.5](https://davydegravy.github.io/tater-sloop2/webapp/installer/) · [Published checksums](https://davydegravy.github.io/tater-sloop2/firmware/SHA256SUMS)
+The public installer and editor are served together on GitHub Pages. The installer shows the transparent tater tot artwork, four screenshots from SLOOP 2.8.5 and links to Teachie Beachie for SLOOP 3.4.2 and the TATER toolkit. It uses Teachie Beachie’s lesson colors and locally served Google Sans web font. [Install TATER for SLOOP 2.8.5](https://davydegravy.github.io/tater-sloop2/webapp/installer/) · [Published checksums](https://davydegravy.github.io/tater-sloop2/firmware/SHA256SUMS)
 
 ## Firmware and course
 

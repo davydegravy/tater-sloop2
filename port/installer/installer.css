@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* The FM-1 lesson cards and Teachie Beachie use peach paper and dark red ink. */
 @font-face {
-  font-family: "Lesson Sans";
+  font-family: "Google Sans";
   src: url("lesson-sans.woff") format("woff");
   font-weight: 400 700;
   font-display: swap;
@@ -14,7 +14,7 @@
   --line: #d57a62;
   background: var(--paper);
   color: var(--ink);
-  font: 17px/1.5 "Lesson Sans", system-ui, sans-serif;
+  font: 17px/1.5 "Google Sans", system-ui, sans-serif;
   scroll-padding-top: 1.5rem;
 }
 * { box-sizing: border-box; }
@@ -30,7 +30,7 @@ a:hover { color: #630000; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
 [hidden] { display: none !important; }
 .hero { display: grid; grid-template-columns: minmax(9rem, 1fr) 2.6fr; align-items: center; gap: 1.5rem; padding: .5rem 0 1.75rem; }
-.wordmark { display: block; width: 100%; height: auto; }
+.tot { display: block; width: 100%; height: auto; }
 .lead { max-width: 48ch; margin: .65rem 0 1rem; font-size: clamp(1.05rem, 2vw, 1.24rem); line-height: 1.42; }
 nav { display: flex; flex-wrap: wrap; gap: .6rem; }
 .action, button {
@@ -58,13 +58,13 @@ progress[value="0"] { display: none; }
 .status:empty { margin: 0; }
 details { margin-top: .75rem; }
 summary { cursor: pointer; text-decoration: underline; text-underline-offset: .16em; }
-pre { max-height: 12rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .8rem; }
+pre { font-family: inherit; font-variant-numeric: tabular-nums; max-height: 12rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .8rem; }
 footer { margin-top: 1.8rem; padding-top: .8rem; border-top: 1px solid var(--line); font-size: .87rem; }
 footer details { margin: 0 0 1rem; }
 @media (max-width: 660px) {
   main { padding-top: 1rem; }
   .hero { display: block; }
-  .wordmark { width: 10rem; margin: 0 auto .6rem; }
+  .tot { width: 10rem; margin: 0 auto .6rem; }
   h1, nav { text-align: center; justify-content: center; }
   .lead { margin: .7rem auto 1rem; }
   .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }

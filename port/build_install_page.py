@@ -144,7 +144,7 @@ def build(firmware, course, sums, output):
         if credit not in html:
             raise ValueError(f"required upstream credit missing: {credit}")
     page.write_text(html)
-    installer_files = ["boot.js", "course.js", "page.js", "installer.css", "tater.webp", "lesson-sans.woff"]
+    installer_files = ["boot.js", "course.js", "page.js", "installer.css", "tater.png", "lesson-sans.woff"]
     for name in installer_files:
         shutil.copy(assets / name, app / "installer" / name)
     (app / "installer/screens").mkdir()
