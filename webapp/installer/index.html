@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Install TATER for SLOOP 2.8.5</title>
-<!--PWA--><link rel="manifest" href="../sloop.webmanifest"><meta name="theme-color" content="#ffcba4"><link rel="icon" href="../icon-192.png"><!--/PWA-->
+<!--PWA--><link rel="manifest" href="../sloop.webmanifest"><meta name="theme-color" content="#ffcba4"><link rel="icon" type="image/png" sizes="64x64" href="tater-icon.png"><!--/PWA-->
 <link rel="stylesheet" href="installer.css">
 </head>
 <body>
@@ -34,7 +34,7 @@
   <div class="catalog-list">
     <article class="catalog-entry" aria-labelledby="catalog-make-a-song">
   <h3 id="catalog-make-a-song">Learn How to Make a Song</h3>
-  <p class="catalog-meta">By <a href="https://github.com/davydegravy">davy degravy</a> · 30 lessons</p>
+  <p class="catalog-meta">30 lessons</p>
   <p>Build a drum beat, write a bass line and arrange your first song.</p>
   <a class="action" href="#tater-course" data-course-id="make-a-song" aria-describedby="catalog-make-a-song">Choose this course</a>
 </article>
@@ -122,7 +122,7 @@
     <p>Hold <kbd>OCT−</kbd> alone while powering on for USB rescue. For device recovery, see <a href="https://github.com/kurogedelic/FM-1-transporter">FM-1-transporter</a>. To return to the original firmware, get the M-UPGRADE updater and official FM-1 firmware from <a href="https://www.m-vave.com/download">M-VAVE Downloads</a>.</p>
   </details>
   <p>Built on <a href="https://github.com/isod89/sloop-fm1/tree/v2.8.5">SLOOP 2.8.5 by isod89</a> and <a href="https://github.com/hugelton/Felucca">Felucca</a> by Leo Kuroshita, Hügelton Instruments.</p>
-  <p>Fonts include Google Sans and Terminus. Sounds include the Versilian Studios collections and the Hügelton Sample Pack. TATER is an independent project. <a href="../../licenses/LICENSING.md">Licences and credits</a> · <a href="https://github.com/davydegravy/tater-sloop2#source-and-credit">Lesson credits</a> · <a href="https://github.com/davydegravy/tater-sloop2/tree/45bfadb4f86cc407c6de78d6fb878a37124d28f4">TATER source and build instructions</a> · <a href="https://github.com/jvitkauskas/m-bootloader">m-bootloader</a></p>
+  <p>Fonts include Google Sans and Terminus. Sounds include the Versilian Studios collections and the Hügelton Sample Pack. TATER is an independent project. <a href="../../licenses/LICENSING.md">Licences and credits</a> · <a href="https://github.com/davydegravy/tater-sloop2#source-and-credit">Lesson credits</a> · <a href="https://github.com/davydegravy/tater-sloop2/tree/e461334585098ed6665791a0c011864dd09ff682">TATER source and build instructions</a> · <a href="https://github.com/jvitkauskas/m-bootloader">m-bootloader</a></p>
 </footer>
 </main>
 <script type="module">
@@ -628,7 +628,7 @@ $("go").addEventListener("click", async () => {
 /* Returning to the official firmware is done with M-VAVE's own updater (M-UPGRADE): the in-browser
    revert was removed because it is not reliable on every system. The note under "stockTitle" points there. */
 import {attachTater} from "./page.js";
-attachTater({Link, pack7, unpack7, parseRequest, response, UPGRADE, logicalImage, sha256hex, busy: () => writing, lock: lockAll}, {"firmware": "../../firmware/tater-72d720634e40.fwsc", "firmwareSHA": "72d720634e40ef34f1a7c7b581436960dd43d4d1e5591379f592d306712394b3", "course": "../../firmware/lessons-67bc428e8545.tater", "courseSHA": "67bc428e8545aaccd2bee9a1c34233eb5b1838303d1497aca9d85798b3f4ab42", "flashBytes": 602112, "key": 38927, "courses": [{"id": "make-a-song", "title": "Learn How to Make a Song", "author": "davy degravy", "count": 30, "course": "../../firmware/lessons-67bc428e8545.tater", "courseSHA": "67bc428e8545aaccd2bee9a1c34233eb5b1838303d1497aca9d85798b3f4ab42"}]});
+attachTater({Link, pack7, unpack7, parseRequest, response, UPGRADE, logicalImage, sha256hex, busy: () => writing, lock: lockAll}, {"firmware": "../../firmware/tater-72d720634e40.fwsc", "firmwareSHA": "72d720634e40ef34f1a7c7b581436960dd43d4d1e5591379f592d306712394b3", "course": "../../firmware/lessons-67bc428e8545.tater", "courseSHA": "67bc428e8545aaccd2bee9a1c34233eb5b1838303d1497aca9d85798b3f4ab42", "flashBytes": 602112, "key": 38927, "courses": [{"id": "make-a-song", "title": "Learn How to Make a Song", "author": "", "count": 30, "course": "../../firmware/lessons-67bc428e8545.tater", "courseSHA": "67bc428e8545aaccd2bee9a1c34233eb5b1838303d1497aca9d85798b3f4ab42"}]});
 </script>
 </body>
 </html>
