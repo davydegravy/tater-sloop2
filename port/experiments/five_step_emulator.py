@@ -81,8 +81,8 @@ def guide(operation, args=()):
     return sysex(GUIDE, (operation, *args))
 
 
-def response(shot, operation, time):
-    replies = shot.replies(GUIDE, time, time + 30)
+def response(shot, operation, time, timeout=30):
+    replies = shot.replies(GUIDE, time, time + timeout)
     assert len(replies) == 1 and replies[0].startswith(bytes((operation, 0))), (shot.log, time, replies)
     return replies[0][2:]
 
@@ -97,8 +97,8 @@ class State:
     cursor: int
 
 
-def state_at(shot, time):
-    data = response(shot, STATE, time)
+def state_at(shot, time, timeout=30):
+    data = response(shot, STATE, time, timeout)
     return State(*decode_state(bytes((STATE, 0)) + data))
 
 

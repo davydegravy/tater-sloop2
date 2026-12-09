@@ -52,7 +52,9 @@ class Walk:
                       keys=','.join(f'{t}:{key}' for t,key in panel.edges),
                       usb=[*self.host,*[(row[0],guide(1)) for row in self.checks]],timed_lcd=True)
         for ms,label,mode,lesson,step,view in self.checks:
-            got=state_at(shot,ms)
+            # Saving the working loop can hold the emulated USB reply for a flash erase.
+            # Checks are spaced by at least 120 ms, so the replies remain unambiguous.
+            got=state_at(shot,ms,timeout=100)
             actual=(got.mode,got.lesson,got.step,got.view)
             assert actual==(mode,lesson,step,view),(name,label,actual,(mode,lesson,step,view),shot.log)
             rows.append((name,label,ms,*actual))

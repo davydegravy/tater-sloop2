@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 
 from course_walk import FIT, Panel, lesson_source, plan, scratch_flash, verify_seed_firmware
-from five_step_emulator import LOCAL, STEP, guide
+from five_step_emulator import DONE, LOCAL, STEP, guide
 from hello_emulator import seeded
 from hello_song_emulator import OBJECTS, SETTINGS, current_object, project
 from tater_host import state as guide_state
@@ -59,12 +59,18 @@ def verify(emulator, firmware, pack, out, seed=None):
     # Reuse identical panel inputs up to the save strip. Compare both copies
     # of every native section object, including commit headers and generations.
     images, results = {}, {}
-    for route in ("before-next", "already-saved", "optional-save", "working-loop"):
+    for route in ("before-next", "already-saved", "optional-save", "working-loop", "partial-before", "partial-order"):
         panel, checks = deepcopy(prefix), list(prefix_checks)
         if route == "working-loop":
             panel, checks = deepcopy(opening), []
             panel.play("press SEQ, tap A3, press HOME, press SAVE, press OCT+", phrases)
             check("no saved sections", 10)
+        if route.startswith("partial-"):
+            panel, checks = deepcopy(opening), []
+            panel.play("press SEQ, tap A3, press HOME, hold SAVE, tap box 6, let go, "
+                       "press SEQ, tap C4, press HOME, press SAVE, turn KNOB 4 right 1, "
+                       "press SAVE, press OCT+", phrases)
+            check("B saved, A empty, order A then B", 10)
         if route == "optional-save":
             panel.play("press HOME, hold SAVE, tap box 1", phrases)
             check("wrong key for A leaves three-note working loop intact", 10)
@@ -73,13 +79,19 @@ def verify(emulator, firmware, pack, out, seed=None):
         if route != "before-next":
             panel.tap("OCTUP")
             check("Next reached the self-assessment", 11)
-        if route == "working-loop":
+        if route in ("working-loop", "partial-order"):
             panel.tap("OCTUP")
             panel.time += 1100
             check("working preview plays", 13, True)
             panel.tap("OCTUP")
             panel.time += 700
             check("stopped after the working preview", 15)
+            panel.tap("OCTUP")
+            panel.time += 600
+            check("last card", 16)
+            panel.tap("OCTUP")
+            panel.time += 650
+            check("course complete", 0)
         flash = out / f"{route}.bin"
         scratch_flash(seed, pack, 30, flash)
         requests = [(t + delay, msg) for t, *_ in checks
@@ -89,7 +101,7 @@ def verify(emulator, firmware, pack, out, seed=None):
         state = {}
         for t, label, step, playing in checks:
             msg, = shot.replies(78, t, t + 80)
-            assert guide_state(msg)[:4] == (LOCAL, 30, step, STEP), (label, msg, shot.log)
+            assert guide_state(msg)[:4] == (LOCAL, 30, step, STEP if step else DONE), (label, msg, shot.log)
             live, = shot.replies(77, t + 80, t + 170)
             assert bool(live[1] & 1) == playing, (label, live, shot.log)
             note, = shot.replies(30, t + 170, t + 300)
@@ -97,6 +109,20 @@ def verify(emulator, firmware, pack, out, seed=None):
             state[label] = {"step": step, "playing": playing, "slot_mask": live[19],
                             "song_mode": bool(live[1] & 4), "third_note": list(note[3:3+note[2]])}
         image = flash.read_bytes()
+        if route.startswith("partial-"):
+            snapshots = {i: current_object(image, obj) for i, obj in OBJECTS.items()}
+            order = current_object(image, SETTINGS)[48:84]
+            assert order[0]==2 and order[4]==0 and order[6]==1
+            assert [len(snapshots[i]) for i in range(2,6)] == [0,3816,0,0]
+            saved = project(snapshots[3])["tracks"][0]["events"]
+            working = project(snapshots[0])["tracks"][0]["events"]
+            assert len(working)==2 and len(saved)==1 and saved[0]==working[0]
+            assert all(s["slot_mask"]==2 for s in state.values())
+            if route=="partial-order":
+                assert not state["working preview plays"]["song_mode"]
+            images[route]=(snapshots,order)
+            results[route]={"checks":state,"order":list(order),"working_notes":working,"saved_B_notes":saved}
+            continue
         if route == "working-loop":
             assert not state["working preview plays"]["song_mode"]
             assert all(s["slot_mask"] == 0 for s in state.values()), state
@@ -118,14 +144,15 @@ def verify(emulator, firmware, pack, out, seed=None):
             assert state["fresh stopped SONG finish"]["third_note"] == [first]
             assert state["wrong key for A leaves three-note working loop intact"]["third_note"] == [first]
         results[route] = {"checks": state, "notes": notes, "order": list(current_object(image, SETTINGS)[48:84])}
+    assert images["partial-before"] == images["partial-order"], "Preview changed an incomplete song"
     assert images["already-saved"] == images["before-next"], "Next wrote to a saved section"
     assert {k for k in "ABCD" if images["optional-save"][k] != images["before-next"][k]} == {"C"}
     assert all(results[r]["order"] == results["before-next"]["order"] for r in ("already-saved", "optional-save"))
     assert results["working-loop"]["working_notes"] == results["before-next"]["notes"]["A"]
     (out / "checks.json").write_text(json.dumps(results, indent=2) + "\n")
     print("Lesson 30: Next preserved every saved section and the song order. A mistaken load left the "
-          "working melody intact. Confirming C changed only C. With no saved sections, the learner "
-          "could finish and hear the unsaved working loop.")
+          "working melody intact. Confirming C changed only C. Both an empty and a partially saved song "
+          "reached course completion while preserving the unsaved working loop.")
 
 
 if __name__ == "__main__":
