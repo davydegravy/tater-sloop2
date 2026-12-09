@@ -45,14 +45,14 @@ export async function exchange(link, op, args = [], timeout = 5000) {
     if (msg[6] !== 0) throw new Error(`FM-1 refused course operation ${op} (status ${msg[6]}).`);
     return msg.slice(7, -1);
   }
-  throw new Error("No TATER reply. Start the fitted firmware, close other MIDI apps, and try again.");
+  throw new Error("No TATER reply. Start TATER for SLOOP 2.8.5, close other MIDI apps, and try again.");
 }
 
 export async function inspectCourse(request, format) {
   const fit = await request(0);
   if (ascii(fit) !== "\x01" + FIT + "\0") throw new Error("This FM-1 runs a different firmware.");
   if (format !== 1 && !(await request(14)).includes(format))
-    throw new Error("Install this version of TATER first. The FM-1 cannot read these lessons.");
+    throw new Error("The FM-1 cannot read this pack. Install TATER for SLOOP 2.8.5 from this page, then send the lessons again.");
   const slots = await request(2);
   if (slots.length !== 4 || slots.some(v => v > 3)) throw new Error("Couldn’t check which sample slots are free. Check the FM-1 again.");
   for (const kind of [1, 2, 0]) {
