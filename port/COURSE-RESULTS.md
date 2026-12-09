@@ -8,7 +8,11 @@ On TATER screens and lesson strips, the 14 panel button labels use SLOOP’s **H
 
 The current course contains 555 numbered steps and 294 instruction strips. In lessons 2–4, drum-entry prompts appear at the top so the selected sound stays visible below. In lesson 6, the Undo and Redo prompts appear at the bottom so SLOOP’s confirmation stays visible at the top. Piano-roll prompts leave the NOTE and PITCH fields visible when the learner needs them. The renderer checked 577 text variants, including hints and quiz replies, at the FM-1’s display width. [Lesson sources](COURSE-PORT.md) · [Display check](experiments/course_scene_check.py)
 
-The [verified firmware build](https://github.com/davydegravy/tater-sloop2/actions/runs/48399223719) (SHA-256 beginning `8d21b391`) leaves 1,444 bytes of application flash free. Its lesson pack (SHA-256 beginning `b2177a4d`) uses 75,281 of the 81,408 bytes available in one sample slot, including the saved lesson position.
+The [firmware with the TATER photo](https://github.com/davydegravy/tater-sloop2/actions/runs/48408293766) (SHA-256 beginning `05c8fb8b`) leaves 1,604 bytes of application flash free. The transfer file for the original 30 lessons is byte-identical to the [previous release](https://github.com/davydegravy/tater-sloop2/actions/runs/48399223719). The lesson pack (SHA-256 beginning `b2177a4d`) uses 75,281 of the 81,408 bytes available in one sample slot, including the saved lesson position.
+
+In the emulator, the photo and mixed-case **for Sloop 2.8.5** caption appeared at power-on and on the welcome menu, both with and without a course. A firmware-only update from the previous release preserved the working song, sections, song order and the remembered lesson. Resending the same course is unnecessary and would reset its saved position.
+
+The [contributor example](fixtures/credits/example.credits.json) adds an artist introduction and a YouTube video after the cheat sheet. The [credits test](experiments/credits_emulator.py) exercised the example through both the standalone and computer-led players. The cards matched their expected images in both modes, and replay and completion remained available. [How to credit a lesson](CREATE-A-LESSON.md#add-a-credits-page)
 
 ## Earlier full-course playthrough
 
