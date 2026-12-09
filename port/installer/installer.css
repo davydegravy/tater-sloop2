@@ -1,5 +1,4 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* The FM-1 lesson cards and Teachie Beachie use peach paper and dark red ink. */
 @font-face {
   font-family: "Google Sans";
   src: url("lesson-sans.woff") format("woff");
@@ -32,6 +31,8 @@ a:hover { color: #630000; }
 .hero { display: grid; grid-template-columns: minmax(9rem, 1fr) 2.6fr; align-items: center; gap: 1.5rem; padding: .5rem 0 1.75rem; }
 .tot { display: block; width: 100%; height: auto; }
 .lead { max-width: 48ch; margin: .65rem 0 1rem; font-size: clamp(1.05rem, 2vw, 1.24rem); line-height: 1.42; }
+.full-name { margin: 0 0 1rem; font-size: .94rem; }
+.section-links { margin-top: .7rem; column-gap: 1.1rem; }
 nav { display: flex; flex-wrap: wrap; gap: .6rem; }
 .action, button {
   display: inline-block; padding: .58em .95em; font: inherit; font-weight: 600; line-height: 1.24;
@@ -42,11 +43,19 @@ button, .action.primary { background: var(--ink); color: var(--paper); }
 .action:hover, button:hover:enabled { background: #f8bd99; color: var(--ink); }
 button:disabled { opacity: .5; cursor: default; }
 kbd { font: inherit; font-size: .94em; font-weight: 600; border: 1.5px solid currentColor; padding: 0 .23em; border-radius: .22em; white-space: nowrap; }
-.gallery { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(.65rem, 2vw, 1.15rem); }
+.gallery { margin: 1.2rem 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(.65rem, 2vw, 1.15rem); }
 figure { margin: 0; text-align: center; }
 figure img { display: block; width: 100%; height: auto; border: clamp(6px, 1.1vw, 12px) solid #464549; border-radius: .95rem; background: #101013; padding: 2px; }
 figcaption { margin-top: .45rem; font-size: .91rem; }
 .about { margin: 2.25rem 0; }
+.about h3 { margin-top: 1.3rem; }
+.catalog-list { margin: .9rem 0 1.1rem; }
+.catalog-entry { padding: 1rem 0; border-top: 1px solid var(--line); }
+.catalog-entry h3 { margin: 0; }
+.catalog-meta { margin-top: .25rem; font-size: .94rem; }
+#course-picker label { display: block; margin: 1rem 0 .3rem; font-weight: 600; }
+#course-choice { max-width: 100%; font: inherit; color: inherit; background: var(--panel); padding: .35rem; }
+#selected-course { font-weight: 600; }
 .step { margin: 1.1rem 0; padding: clamp(1.1rem, 3vw, 1.8rem); border-radius: 1rem; background: var(--panel); }
 .step button { margin-top: .35rem; }
 .routes { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1.25rem; }

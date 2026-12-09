@@ -1,18 +1,31 @@
 <section class="step" id="tater-course" aria-labelledby="course-title">
-  <h2 id="course-title">3. Send the lessons</h2>
-  <p>With TATER running normally and USB still connected, send the course. You can come back to this step whenever you need the lessons again.</p>
-  <p>Your FM-1 has four sample slots for your own sounds and drum kits. The whole course fits in one. The installer picks an empty slot for you, starting with sample slot 2 (labeled <strong>USR2</strong> in SLOOP). Your sounds and drum kits stay in place.</p>
+  <h2 id="course-title">3. Send your chosen lessons</h2>
+  <p>Start TATER for SLOOP 2.8.5 and leave USB connected. You can return here to load a different lesson or course.</p>
+  <p>Your FM-1 has four sample slots for your own sounds and drum kits. A lesson pack fits in one slot. The installer picks an empty slot for you, starting with sample slot 2 (labeled <strong>USR2</strong> in SLOOP). Your sounds and drum kits stay in place.</p>
+  <div id="course-picker" hidden>
+    <label for="course-choice">Lesson or course to send</label>
+    <select id="course-choice"></select>
+  </div>
+  <p id="selected-course"></p>
   <button type="button" id="tater-send">Check FM-1 and send lessons</button>
   <progress id="tater-bar" aria-label="Lesson transfer" max="100" value="0"></progress>
   <p id="tater-status" class="status" role="status"></p>
   <details><summary>Replacing lessons or freeing space</summary>
-    <p>If the course is already installed, the installer asks before replacing it and resetting your lesson progress. If all four slots hold your sounds, open the <a href="../editor/">SLOOP editor</a> to choose which slot to free. Restoring an editor backup can remove the course or its progress. If that happens, send the lessons again and choose your lesson.</p>
+    <p>Your FM-1 plays one lesson pack at a time. Sending another replaces the installed lessons and resets their progress. The installer asks you to confirm first. If all four slots hold your sounds, open the <a href="../editor/">SLOOP editor</a> to choose which slot to free. Restoring an editor backup can remove the course or its progress. If that happens, send the lessons again and choose your lesson.</p>
   </details>
 </section>
 
 <section class="step" aria-labelledby="play-title">
   <h2 id="play-title">4. Play your first lesson</h2>
-  <p>When the lessons are ready, unplug USB. At the title screen press <kbd>OCT+</kbd> to start the course, or <kbd>OCT−</kbd> to play SLOOP on your own.</p>
+  <p>When the lessons are ready, unplug USB. At the title screen press <kbd>OCT+</kbd> to start a lesson, or <kbd>OCT−</kbd> to play SLOOP on your own.</p>
+</section>
+
+<section class="about" id="tater-builds" aria-labelledby="builds-title">
+  <h2 id="builds-title">TATER for other FM-1 firmware</h2>
+  <p><a href="#install">TATER for SLOOP 2.8.5</a> is available now. We’re considering CoralFlower for the next TATER build.</p>
+  <h3>Want to make TATER for a different firmware?</h3>
+  <p>The TATER kit includes the lesson format, player, and a guide to connecting it to your firmware’s screen, controls, and sounds. Once the player is in place, anyone can write lessons for that build.</p>
+  <p><a class="action" href="https://github.com/davydegravy/tater-fm1">Get the TATER kit</a></p>
 </section>
 
 <footer>
@@ -22,6 +35,6 @@
     <p>Switch the running-firmware updater’s messages to <button id="lang" type="button"></button></p>
     <p>Hold <kbd>OCT−</kbd> alone while powering on for USB rescue. For device recovery, see <a href="https://github.com/kurogedelic/FM-1-transporter">FM-1-transporter</a>. To return to the original firmware, get the M-UPGRADE updater and official FM-1 firmware from <a href="https://www.m-vave.com/download">M-VAVE Downloads</a>.</p>
   </details>
-  <p>Built on <a href="https://github.com/isod89/sloop-fm1/tree/v2.8.5">SLOOP 2.8.5 by isod89</a> and <a href="https://github.com/hugelton/Felucca">Felucca</a> by Leo Kuroshita, Hügelton Instruments. The course originated in <a href="https://github.com/davydegravy/teachie-beachie-fm1">Teachie Beachie</a>.</p>
-  <p>Fonts include Google Sans and Terminus. Sounds include the Versilian Studios collections and the Hügelton Sample Pack. TATER is an independent project. <a href="../../licenses/LICENSING.md">Licences and credits</a> · <a href="https://github.com/davydegravy/tater-sloop2">TATER source and build instructions</a> · <a href="https://github.com/jvitkauskas/m-bootloader">m-bootloader</a></p>
+  <p>Built on <a href="https://github.com/isod89/sloop-fm1/tree/v2.8.5">SLOOP 2.8.5 by isod89</a> and <a href="https://github.com/hugelton/Felucca">Felucca</a> by Leo Kuroshita, Hügelton Instruments.</p>
+  <p>Fonts include Google Sans and Terminus. Sounds include the Versilian Studios collections and the Hügelton Sample Pack. TATER is an independent project. <a href="../../licenses/LICENSING.md">Licences and credits</a> · <a href="https://github.com/davydegravy/tater-sloop2#source-and-credit">Lesson credits</a> · <a href="https://github.com/davydegravy/tater-sloop2">TATER source and build instructions</a> · <a href="https://github.com/jvitkauskas/m-bootloader">m-bootloader</a></p>
 </footer>

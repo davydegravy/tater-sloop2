@@ -69,9 +69,11 @@
       if (range.length) nextRead();
     }
   }};
-  const nativeFetch = globalThis.fetch.bind(globalThis); let corrupt = false;
+  const nativeFetch = globalThis.fetch.bind(globalThis);
+  let corrupt = false, substitute = null;
   globalThis.fetch = async (...args) => {
     const resp = await nativeFetch(...args);
+    if (substitute && String(args[0]).endsWith(".tater")) return new Response(substitute);
     if (corrupt && String(args[0]).endsWith(".tater")) {
       const data = new Uint8Array(await resp.arrayBuffer()); data[42] ^= 1;
       return new Response(data);
@@ -86,7 +88,18 @@
   async function check() {
     const spec = JSON.parse(document.querySelector('script[type="module"]').textContent.match(/lock: lockAll\}, (\{[^\n]*\})\);/)[1]);
     repoBytes = new Uint8Array(await (await nativeFetch(spec.firmware)).arrayBuffer());
-    courseBytes = new Uint8Array(await (await nativeFetch(spec.course)).arrayBuffer());
+    const courses = spec.courses;
+    assert(courses.map(c => c.id).join() === window.expectedCourseIds.join(), "expected published catalogue");
+    const first = courses[0];
+    assert(first.id === "make-a-song" && first.title === "Learn How to Make a Song" &&
+           first.author === "davy degravy" && first.count === 30, "release course and author credit");
+    const fetchPack = async course => {
+      const response = await nativeFetch(course.course);
+      assert(response.ok, "course file available: " + course.title);
+      return new Uint8Array(await response.arrayBuffer());
+    };
+    const firstBytes = await fetchPack(first);
+    courseBytes = firstBytes;
     logical = repoBytes.filter((_,i) => i >= 960 || (i % 48) !== 47);
     const el=id=>document.getElementById(id);
     await document.fonts.ready;
@@ -94,8 +107,42 @@
     assert(tot.naturalWidth === 1254 && tot.naturalHeight === 1254, "square TATER artwork");
     assert(Array.from(document.fonts).some(face=>face.family.includes("Google Sans") && face.status==="loaded"),
            "installer Google Sans loaded");
-    assert(document.querySelector('a[href="https://davydegravy.github.io/teachie-beachie-fm1/"]') &&
-           document.querySelector('a[href="https://github.com/davydegravy/tater-fm1"]'), "related course and toolkit");
+    const installLabel = "Install TATER for SLOOP 2.8.5";
+    assert(document.querySelector(".hero h1").innerText.trim() === "TATER for SLOOP 2.8.5", "firmware title");
+    assert(document.querySelector('.hero a[href="#install"]').innerText.trim() === installLabel, "firmware install link");
+    for (const id of ["go", "tater-boot"]) {
+      assert(el(id).innerText.trim() === installLabel, "firmware install button " + id);
+    }
+    assert(!/Teachie\s+Beachie/i.test(document.body.innerText), "installer names this TATER build");
+    const authoring = el("create-lessons");
+    const authoringHeading = document.querySelector('#create-lessons:is(h2,h3), #create-lessons :is(h2,h3)');
+    const authoringLink = document.querySelector('a[href="#create-lessons"]');
+    assert(authoringHeading && /lesson/i.test(authoringHeading.innerText) && authoringLink &&
+           /lesson/i.test(authoringLink.innerText) && /SLOOP/i.test(authoring.innerText), "SLOOP lesson authoring");
+    const builds = el("tater-builds");
+    assert(document.querySelector('a[href="#tater-builds"]') && builds && /considering CoralFlower/i.test(builds.innerText),
+           "firmware builds and prospective CoralFlower support");
+    assert(document.querySelector('a[href="https://github.com/davydegravy/tater-fm1"]'), "TATER toolkit");
+    assert(authoring.querySelector('a[href^="https://github.com/davydegravy/tater-sloop2/issues/new"]'), "submit a lesson");
+    const catalog = el("lesson-catalog"), choice = el("course-choice"), summary = el("selected-course");
+    assert(catalog && document.querySelector('a[href="#lesson-catalog"]'), "browse published lessons");
+    assert(choice instanceof HTMLSelectElement && !document.querySelector('input[type="file"]'), "published pack selection");
+    assert(el("course-picker").hidden === (courses.length === 1), "single vs multiple course choice");
+    const courseLinks = [...catalog.querySelectorAll('a[data-course-id]')];
+    assert(courseLinks.length === courses.length && choice.options.length === courses.length, "all published courses");
+    for (const [i, course] of courses.entries()) {
+      const link = courseLinks[i], article = link.closest("article"), option = choice.options[i];
+      assert(link.dataset.courseId === course.id && link.hash === "#tater-course" &&
+             article.querySelector("h3").innerText === course.title && article.innerText.includes(course.author),
+             "course listing and attribution: " + course.title);
+      assert(option.value === course.id && option.text.includes(course.title) && option.text.includes(course.author),
+             "course picker label: " + course.title);
+    }
+    const selectionIs = course => choice.value === course.id && summary.innerText.includes(course.title) &&
+      summary.innerText.includes(course.author) && summary.innerText.includes(course.count + " lesson");
+    assert(selectionIs(first), "initial course selection");
+    const destination = el("tater-course").textContent;
+    assert(/replac/i.test(destination) && /reset/i.test(destination), "existing course and progress disclosure");
     assert(el("install") && el("tater-course") && document.querySelectorAll(".gallery img").length === 4, "installer navigation and lesson screens");
     const until = async (cb) => { for(let i=0; i<3000; i++) { if(cb()) return; await delay(10); } throw new Error("UI timed out: "+el("tater-status").textContent); };
     const reset=(kind="course")=>{preset=kind; requests=[];slot=[3,0,3,3];written=[];prompts=[];approve=true;replyError=false;changes=false;corrupt=false;upgrades=0;replies=0;key=0x980f;chip=0x856014;model="FM-1_900";};
@@ -105,7 +152,39 @@
       assert(msg.includes(expected),id+" expected "+expected+"; got "+msg);
     };
     await until(()=>!el("go").disabled);
-    reset(); await press("tater-send","Your lessons are ready"); assert(requests.includes(5) && prompts.length === 1 && prompts[0].includes("empty sample slot 2 (USR2)"),"new pack");
+    reset(); await press("tater-send","Your lessons are ready");
+    assert(requests.includes(5) && prompts.length === 1 && prompts[0].includes("empty sample slot 2 (USR2)") &&
+           prompts[0].includes(first.title) && prompts[0].includes(first.author), "new release course");
+    const guest = courses.find(c => c.id === "browser-fixture");
+    if (guest) {
+      courseLinks.find(link => link.dataset.courseId === guest.id).click();
+      assert(selectionIs(guest) && location.hash === "#tater-course", "choose guest lesson from catalogue");
+      const otherBytes = await fetchPack(guest);
+      assert(guest.author !== first.author && guest.count === 1 && guest.courseSHA !== first.courseSHA &&
+             otherBytes.length !== firstBytes.length, "two different compatible packs");
+      courseBytes = otherBytes;
+      reset(); slot[1] = 1; approve = false;
+      await press("tater-send", "cancelled");
+      assert(!requests.includes(3) && prompts.length === 1 && /replace/i.test(prompts[0]) &&
+             /reset/i.test(prompts[0]) && prompts[0].includes(guest.title) && prompts[0].includes(guest.author),
+             "cancel replacing installed lessons with the chosen pack");
+      approve = true;
+      await press("tater-send", guest.title);
+      assert(requests.includes(5), "transferred the complete guest pack");
+      reset(); substitute = firstBytes;
+      await press("tater-send", "fingerprint mismatch");
+      substitute = null;
+      assert(!requests.length && !prompts.length, "refuse a valid but different pack before MIDI");
+      choice.value = first.id;
+      choice.dispatchEvent(new Event("change", {bubbles:true}));
+      assert(selectionIs(first) && !el("tater-status").textContent && el("tater-bar").value === 0,
+             "change packs using the selector");
+      courseBytes = firstBytes;
+      reset(); slot[1] = 1;
+      await press("tater-send", first.title);
+      assert(requests.includes(5), "transferred the release course again");
+      return;
+    }
     reset(); slot=[3,3,0,3];approve=false; await press("tater-send","cancelled"); assert(!requests.includes(3) && prompts[0].includes("empty sample slot 3 (USR3)"),"alternate slot label");
     reset(); slot[1]=1;approve=false; await press("tater-send","cancelled"); assert(!requests.includes(3) && prompts[0].includes("reset"),"existing progress");
     reset(); slot=[3,3,3,3];await press("tater-send","All four sample slots are in use"); assert(!requests.includes(3),"full slots");

@@ -4,6 +4,7 @@
 
 import argparse
 import hashlib
+from html import escape
 import json
 import os
 from pathlib import Path
@@ -11,6 +12,7 @@ import re
 import shutil
 import struct
 import sys
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 PORT = ROOT / "port"
@@ -85,6 +87,62 @@ def lesson_count(image):
     return len(lessons)
 
 
+def load_catalog(assets, release_image):
+    entries = json.loads((assets / "catalog.json").read_text())
+    if not isinstance(entries, list) or not entries:
+        raise ValueError("the lesson catalog needs a release entry")
+    courses = []
+    images = {}
+    ids = set()
+    for index, entry in enumerate(entries):
+        course_id = entry["id"]
+        if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", course_id) or course_id in ids:
+            raise ValueError(f"invalid or repeated lesson catalog id: {course_id!r}")
+        ids.add(course_id)
+        if not all(isinstance(entry.get(k), str) and entry[k].strip() for k in ("title", "author", "description")):
+            raise ValueError(f"{course_id}: supply a title, author and description")
+        author_url = entry.get("authorUrl")
+        if author_url:
+            url = urlsplit(author_url)
+            if url.scheme != "https" or not url.hostname:
+                raise ValueError(f"{course_id}: authorUrl must be an HTTPS link")
+        pack = entry["pack"]
+        if index == 0:
+            if pack != "release":
+                raise ValueError("the first catalog entry must use the release pack")
+            image = release_image
+        else:
+            if not re.fullmatch(r"[A-Za-z0-9_-][A-Za-z0-9_.-]*\.tater", pack):
+                raise ValueError(f"{course_id}: pack must name a .tater file in installer/packs")
+            image = verified(assets / "packs" / pack, {pack: entry.get("sha256")})
+        count = lesson_count(image)
+        sha = digest(image)
+        filename = f"lessons-{sha[:12]}.tater"
+        if filename in images and images[filename] != image:
+            raise ValueError(f"{course_id}: course filename checksum prefix collision")
+        images[filename] = image
+        courses.append(dict(id=course_id, title=entry["title"], author=entry["author"], authorUrl=author_url,
+                            description=entry["description"], count=count,
+                            course="../../firmware/" + filename, courseSHA=sha))
+    return courses, images
+
+
+def catalog_article(course):
+    title_id = "catalog-" + course["id"]
+    author = escape(course["author"])
+    if course["authorUrl"]:
+        author = f'<a href="{escape(course["authorUrl"])}">{author}</a>'
+    count = course["count"]
+    lessons = "1 lesson" if count == 1 else f"{count} lessons"
+    choice = "Choose this lesson" if count == 1 else "Choose this course"
+    return f'''<article class="catalog-entry" aria-labelledby="{title_id}">
+  <h3 id="{title_id}">{escape(course["title"])}</h3>
+  <p class="catalog-meta">By {author} · {lessons}</p>
+  <p>{escape(course["description"])}</p>
+  <a class="action" href="#tater-course" data-course-id="{course["id"]}" aria-describedby="{title_id}">{choice}</a>
+</article>'''
+
+
 def build(firmware, course, sums, output):
     # A separate empty destination prevents mixing candidates or publishing partial updates.
     if output.exists() and any(output.iterdir()):
@@ -94,8 +152,10 @@ def build(firmware, course, sums, output):
         sha, filename = line.split(None, 1)
         checksums[filename.strip().lstrip("*")] = sha.lower()
     pkg, image = verified(firmware, checksums), verified(course, checksums)
-    product, count = validate_firmware(pkg), lesson_count(image)
+    product = validate_firmware(pkg)
     stock_docs, assets = STOCK / "docs", PORT / "installer"
+    courses, images = load_catalog(assets, image)
+    default_course = courses[0]
     app = output / "webapp"
     shutil.copytree(stock_docs / "webapp", app)
     licenses = output / "licenses"
@@ -104,10 +164,12 @@ def build(firmware, course, sums, output):
         shutil.copyfile(sums.parent / name, licenses / name)
     files = output / "firmware"
     files.mkdir()
-    fw_name, course_name = "tater-" + digest(pkg)[:12] + ".fwsc", "lessons-" + digest(image)[:12] + ".tater"
-    (files / fw_name).write_bytes(pkg)
-    (files / course_name).write_bytes(image)
-    (files / "SHA256SUMS").write_text(f"{digest(pkg)}  {fw_name}\n{digest(image)}  {course_name}\n")
+    fw_name = "tater-" + digest(pkg)[:12] + ".fwsc"
+    sums_text = []
+    for name, data in [(fw_name, pkg), *images.items()]:
+        (files / name).write_bytes(data)
+        sums_text.append(f"{digest(data)}  {name}\n")
+    (files / "SHA256SUMS").write_text("".join(sums_text))
     page = app / "installer/index.html"
     html = page.read_text()
     meta = re.search(r"(?m)^const meta = (\{.*\});$", html)
@@ -117,12 +179,13 @@ def build(firmware, course, sums, output):
     manifest.update(pkg="../../firmware/" + fw_name, sha256=digest(pkg))
     html = replace_one(html, meta[0], "const meta = " + json.dumps(manifest) + ";")
     html = replace_one(html, "<title>SLOOP installer</title>", "<title>Install TATER for SLOOP 2.8.5</title>")
-    panel = (assets / "panel.html").read_text().replace("__COUNT__", str(count))
+    panel = (assets / "panel.html").read_text().replace("__COUNT__", str(default_course["count"]))
+    panel = replace_one(panel, "__COURSE_CATALOG__", "\n".join(catalog_article(c) for c in courses))
     lesson_panel = (assets / "lessons.html").read_text()
     commit = os.environ.get("GITHUB_SHA", "")
     if re.fullmatch("[0-9a-f]{40}", commit):
-        lesson_panel = replace_one(lesson_panel, 'tater-sloop2">TATER source',
-                                   f'tater-sloop2/tree/{commit}">TATER source')
+        source = 'href="https://github.com/davydegravy/tater-sloop2"'
+        lesson_panel = replace_one(lesson_panel, source, source[:-1] + f'/tree/{commit}"')
     # Keep the original updater and service worker. Supply TATER's own interface for them.
     for tag, replacement in (
         ("style", '<link rel="stylesheet" href="installer.css">'),
@@ -134,11 +197,15 @@ def build(firmware, course, sums, output):
         html = replace_one(html, sections[0], replacement)
     html = replace_one(html, 'name="theme-color" content="#000000"', 'name="theme-color" content="#ffcba4"')
     html = replace_one(html, 'document.documentElement.lang = lang;', '$("status").lang = lang;')
-    spec = dict(firmware=manifest["pkg"], firmwareSHA=digest(pkg), course="../../firmware/" + course_name,
-                courseSHA=digest(image), flashBytes=FLASH_SIZE, key=KEY)
+    html = replace_one(html, 'say(`SLOOP ${meta.version}`);', 'say(`TATER for SLOOP ${meta.version}`);')
+    spec = dict(firmware=manifest["pkg"], firmwareSHA=digest(pkg), course=default_course["course"],
+                courseSHA=default_course["courseSHA"], flashBytes=FLASH_SIZE, key=KEY,
+                courses=[{k: c[k] for k in ("id", "title", "author", "count", "course", "courseSHA")} for c in courses])
+    # Catalogue text is data even when an author includes HTML in a title.
+    spec_json = json.dumps(spec).replace("<", "\\u003c")
     bridge = ('\nimport {attachTater} from "./page.js";\n'
               'attachTater({Link, pack7, unpack7, parseRequest, response, UPGRADE, logicalImage, '
-              'sha256hex, busy: () => writing, lock: lockAll}, ' + json.dumps(spec) + ');\n')
+              'sha256hex, busy: () => writing, lock: lockAll}, ' + spec_json + ');\n')
     html = replace_one(html, "\n</script>", bridge + "</script>")
     for credit in ("SLOOP 2.8.5 by isod89", "Leo Kuroshita", "Hügelton Instruments", "Hügelton Sample Pack"):
         if credit not in html:
@@ -161,14 +228,14 @@ def build(firmware, course, sums, output):
     root = (stock_docs / "index.html").read_text().replace("SLOOP", "TATER for SLOOP 2.8.5")
     (output / "index.html").write_text(root)
     # Preserve the stock offline editor and its network-first service worker. Its cache
-    # also receives both versioned files plus the installer modules, with an isolated prefix.
+    # also receives the versioned firmware and every listed pack, with an isolated prefix.
     sw_path = app / "sw.js"
     worker = sw_path.read_text().replace('"sloop-site-"', '"tater-sloop2-site-"')
     files_line = re.search(r"(?m)^const FILES = (\[.*?\]);", worker)
     if not files_line:
         raise ValueError("upstream offline file list changed")
     offline = [f for f in json.loads(files_line[1]) if not f.endswith(".fwsc")]
-    offline += ["../firmware/" + fw_name, "../firmware/" + course_name]
+    offline += ["../firmware/" + name for name in (fw_name, *images, "SHA256SUMS")]
     offline += ["installer/" + name for name in installer_files]
     stamp = hashlib.sha256()
     for url in sorted(offline):
@@ -179,7 +246,7 @@ def build(firmware, course, sums, output):
     if changed != 1:
         raise ValueError("upstream offline cache stamp changed")
     sw_path.write_text(worker)
-    print(f"{page}: {count} lessons, firmware {digest(pkg)}, course {digest(image)}")
+    print(f"{page}: {len(courses)} catalog entries, firmware {digest(pkg)}, default course {default_course['courseSHA']}")
 
 
 if __name__ == "__main__":

@@ -1,8 +1,8 @@
 # TATER for SLOOP 2.8.5
 
-TATER brings the 30 Teachie Beachie lessons to an M-VAVE FM-1 running SLOOP 2.8.5. Play the instrument while its screen shows the next instruction and its keys light up. The course includes the four-track version of HOUSE ONE.
+TATER is an open-source framework for writing interactive lessons and playing them directly on the M-VAVE FM-1. This build is for SLOOP 2.8.5. The first course, **Learn How to Make a Song** by **davy degravy**, takes you from a drum beat to a finished song in 30 lessons.
 
-[Install the firmware and send the course](https://davydegravy.github.io/tater-sloop2/webapp/installer/) · [Lesson list and emulator results](port/COURSE-PORT.md)
+[Install TATER for SLOOP 2.8.5](https://davydegravy.github.io/tater-sloop2/webapp/installer/) · [Write your first lesson](port/CREATE-A-LESSON.md) · [Share a lesson](https://davydegravy.github.io/tater-sloop2/webapp/installer/#create-lessons)
 
 On the title screen, press **[OCT−] Just play** to open SLOOP or **[OCT+] Start lesson** to see the course overview. **Begin** opens the card for the last lesson you started. Choose **Lessons** to browse the list, turn **[SELECT]** to pick a lesson, then choose **Begin** to start playing.
 
