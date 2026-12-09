@@ -60,13 +60,23 @@
     - **Do:** turn KNOB 1 left 1
     - **Until:** song entry is 1
     - **Page:** SONG
-15. **Strip:** [SAVE] keeps the order. / [OCT-]: song mode. / [PLAY] to listen.
-    - **Do:** press SAVE, press OCT-, press PLAY
-    - **Until:** song playing and playing
-16. **Strip:** Your song. / [OCT+] when it's done.
+15. **Strip top:** Tap [SAVE] to keep / your song order.
+    - **Do:** press SAVE
+    - **Until:** says only SONG SAVED
+    - **Hint:** If music is playing, / press [PLAY] to stop. / Then tap [SAVE].
+16. **Strip:** Tap [OCT-] to turn / song mode on.
+    - **Do:** press OCT-
+    - **Until:** song mode is on
+    - **Hint:** Look at the top. / If it says playing, tap / [PLAY] to stop first.
+17. **Strip:** Press [PLAY] to hear / the sections in order.
+    - **Do:** press PLAY
+    - **Until:** song playing
+    - **Hint:** If a loop is playing, / tap [PLAY] to stop. / Choose song mode first.
+    - **Hint:** Top says loop mode? / Tap [OCT-] while stopped, / then press [PLAY].
+18. **Strip:** Your song. / [OCT+] when it's done.
     - **OCT+:** Done
-17. **Setup:** stop; song mode off; page TRACKS
-18. **Card:** _Cheat sheet / From TRACKS, tap [SAVE]. / Each SONG entry holds / a section and its bars. / [OCT-] sets song mode. / [PLAY] starts the song.
+19. **Setup:** stop; song mode off; page TRACKS
+20. **Card:** _Cheat sheet / From TRACKS, tap [SAVE]. / Each SONG entry holds / a section and its bars. / [OCT-] sets song mode. / [PLAY] starts the song.
     - **OCT+:** Done
 
 ## Notes for the AI assistant

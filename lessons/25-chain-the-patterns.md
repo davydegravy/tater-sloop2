@@ -45,24 +45,30 @@
     - **Do:** hold SAVE, tap box 14, let go, press PLAY
     - **Until:** recorded song has 3 entries or more and stopped
     - **Hint:** Use [SAVE] + [14] / to record. Play three / parts for a bar each.
-14. **Strip top:** [SAVE] + [13]: song mode. / Press [PLAY] to listen.
-    - **Do:** hold SAVE, tap box 13, let go, press PLAY
+14. **Strip:** Hold [SAVE]. Tap white / key [13] for song mode.
+    - **Do:** hold SAVE, tap box 13
+    - **Until:** song mode is on
+    - **Hint:** [13] is the fourth white / key from the right.
+15. **Strip:** Release [SAVE]. Press / [PLAY] to hear your song.
+    - **Do:** press PLAY
     - **Until:** song playing
-15. **Strip:** Your song plays. / [OCT+] when done.
+    - **Hint:** Loop still playing? / Press [PLAY] to stop, / then [PLAY] to start.
+    - **Hint:** Hold [SAVE]. See LOOP? / Tap [13] for SONG.
+16. **Strip:** Your song plays. / [OCT+] when done.
     - **OCT+:** Done
-16. **Strip:** [SAVE] + [13] again: / back to looping.
+17. **Strip:** Hold [SAVE], tap [13] / to return to loop mode.
     - **Do:** hold SAVE, tap box 13
     - **Until:** song mode is off
-17. **Strip:** If still playing, / press [PLAY] to stop.
+18. **Strip:** If still playing, / press [PLAY] to stop.
     - **Do:** press PLAY
     - **Until:** stopped
-18. **Card:** _Cheat sheet / Chain: hold [SAVE], / tap sections in order. / Record: [SAVE] + [14]. / Song: [SAVE] + [13]. / Start it: [PLAY].
+19. **Card:** _Cheat sheet / Chain: hold [SAVE], / tap sections in order. / Record: [SAVE] + [14]. / Song or loop: [SAVE] + [13]. / Start the song: [PLAY].
     - **OCT+:** Done
 
 ## Notes for the AI assistant
 
 The learner stays on TRACKS. Keys 1–4 under SAVE call sections A–D. While playing, a live change takes effect on the next bar. On release after two or more taps in one hold, the quick chain plays each section for its longest track's length. One tap of A ends the chain.
 
-During SONG REC the instrument counts a section after it has played. Allow at least one bar each for A, B and C. Stopping a recording before a bar has begun can show NO SONG. Repeat the recording gesture and the three section changes if needed. SONG PARTS reports how many entries were captured. Stop the transport to let the FM-1 persist that order. Switching to SONG MODE selects the recorded order. Press PLAY from stopped to hear it. Playback normally stops at the end. [Native song layer and transport](../firmware/GUIDE.md#14-song-mode-sections-chains-songs)
+During SONG REC the instrument counts a section after it has played. Allow at least one bar each for A, B and C. Stopping a recording before a bar has begun can show NO SONG. Repeat the recording gesture and the three section changes if needed. SONG PARTS reports how many entries were captured. Stop the transport to let the FM-1 persist that order. On the SAVE map the bottom-left tile reads loop or song. Switching to song mode selects the recorded order for the next start. If an ordinary loop is already playing, stop it and start again to hear the recorded order. Playback normally stops at the end. [Native song layer and transport](../firmware/GUIDE.md#14-song-mode-sections-chains-songs)
 
 [Original lesson](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/25-chain-the-patterns.md)
