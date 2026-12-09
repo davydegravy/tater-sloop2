@@ -99,13 +99,17 @@ def load_catalog(assets, release_image):
         if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", course_id) or course_id in ids:
             raise ValueError(f"invalid or repeated lesson catalog id: {course_id!r}")
         ids.add(course_id)
-        if not all(isinstance(entry.get(k), str) and entry[k].strip() for k in ("title", "author", "description")):
-            raise ValueError(f"{course_id}: supply a title, author and description")
+        if not all(isinstance(entry.get(k), str) and entry[k].strip() for k in ("title", "description")):
+            raise ValueError(f"{course_id}: supply a title and description")
+        author = entry.get("author", "")
+        if not isinstance(author, str):
+            raise ValueError(f"{course_id}: author must be a name")
+        author = author.strip()
         author_url = entry.get("authorUrl")
         if author_url:
             url = urlsplit(author_url)
-            if url.scheme != "https" or not url.hostname:
-                raise ValueError(f"{course_id}: authorUrl must be an HTTPS link")
+            if not author or url.scheme != "https" or not url.hostname:
+                raise ValueError(f"{course_id}: authorUrl needs an author name and an HTTPS link")
         pack = entry["pack"]
         if index == 0:
             if pack != "release":
@@ -121,7 +125,7 @@ def load_catalog(assets, release_image):
         if filename in images and images[filename] != image:
             raise ValueError(f"{course_id}: course filename checksum prefix collision")
         images[filename] = image
-        courses.append(dict(id=course_id, title=entry["title"], author=entry["author"], authorUrl=author_url,
+        courses.append(dict(id=course_id, title=entry["title"], author=author, authorUrl=author_url,
                             description=entry["description"], count=count,
                             course="../../firmware/" + filename, courseSHA=sha))
     return courses, images
@@ -134,10 +138,11 @@ def catalog_article(course):
         author = f'<a href="{escape(course["authorUrl"])}">{author}</a>'
     count = course["count"]
     lessons = "1 lesson" if count == 1 else f"{count} lessons"
+    metadata = f"By {author} · {lessons}" if author else lessons
     choice = "Choose this lesson" if count == 1 else "Choose this course"
     return f'''<article class="catalog-entry" aria-labelledby="{title_id}">
   <h3 id="{title_id}">{escape(course["title"])}</h3>
-  <p class="catalog-meta">By {author} · {lessons}</p>
+  <p class="catalog-meta">{metadata}</p>
   <p>{escape(course["description"])}</p>
   <a class="action" href="#tater-course" data-course-id="{course["id"]}" aria-describedby="{title_id}">{choice}</a>
 </article>'''
@@ -179,6 +184,8 @@ def build(firmware, course, sums, output):
     manifest.update(pkg="../../firmware/" + fw_name, sha256=digest(pkg))
     html = replace_one(html, meta[0], "const meta = " + json.dumps(manifest) + ";")
     html = replace_one(html, "<title>SLOOP installer</title>", "<title>Install TATER for SLOOP 2.8.5</title>")
+    html = replace_one(html, '<link rel="icon" href="../icon-192.png">',
+                       '<link rel="icon" type="image/png" sizes="64x64" href="tater-icon.png">')
     panel = (assets / "panel.html").read_text().replace("__COUNT__", str(default_course["count"]))
     panel = replace_one(panel, "__COURSE_CATALOG__", "\n".join(catalog_article(c) for c in courses))
     lesson_panel = (assets / "lessons.html").read_text()
@@ -211,7 +218,7 @@ def build(firmware, course, sums, output):
         if credit not in html:
             raise ValueError(f"required upstream credit missing: {credit}")
     page.write_text(html)
-    installer_files = ["boot.js", "course.js", "page.js", "installer.css", "tater.png", "lesson-sans.woff"]
+    installer_files = ["boot.js", "course.js", "page.js", "installer.css", "tater.png", "tater-icon.png", "lesson-sans.woff"]
     for name in installer_files:
         shutil.copy(assets / name, app / "installer" / name)
     (app / "installer/screens").mkdir()

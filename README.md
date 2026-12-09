@@ -1,6 +1,6 @@
 # TATER for SLOOP 2.8.5
 
-TATER is an open-source framework for writing interactive lessons and playing them directly on the M-VAVE FM-1. This build is for SLOOP 2.8.5. The first course, **Learn How to Make a Song** by **davy degravy**, takes you from a drum beat to a finished song in 30 lessons.
+TATER is an open-source framework for writing interactive lessons and playing them directly on the M-VAVE FM-1. This build is for SLOOP 2.8.5. The first course, **Learn How to Make a Song**, takes you from a drum beat to a finished song in 30 lessons.
 
 [Install TATER for SLOOP 2.8.5](https://davydegravy.github.io/tater-sloop2/webapp/installer/) · [Write your first lesson](port/CREATE-A-LESSON.md) · [Share a lesson](https://davydegravy.github.io/tater-sloop2/webapp/installer/#create-lessons)
 

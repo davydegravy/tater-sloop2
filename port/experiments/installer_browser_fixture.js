@@ -92,7 +92,7 @@
     assert(courses.map(c => c.id).join() === window.expectedCourseIds.join(), "expected published catalogue");
     const first = courses[0];
     assert(first.id === "make-a-song" && first.title === "Learn How to Make a Song" &&
-           first.author === "davy degravy" && first.count === 30, "release course and author credit");
+           first.author === "" && first.count === 30, "starter course without a byline");
     const fetchPack = async course => {
       const response = await nativeFetch(course.course);
       assert(response.ok, "course file available: " + course.title);
@@ -105,6 +105,12 @@
     await document.fonts.ready;
     const tot=document.querySelector(".hero img");
     assert(tot.naturalWidth === 1254 && tot.naturalHeight === 1254, "square TATER artwork");
+    const iconLink = document.querySelector('head link[rel~="icon"][href="tater-icon.png"][type="image/png"][sizes~="64x64"]');
+    assert(iconLink, "TATER tab icon link");
+    const icon = new Image();
+    icon.src = iconLink.href;
+    await icon.decode();
+    assert(icon.naturalWidth === 64 && icon.naturalHeight === 64, "loaded 64-pixel TATER tab icon");
     assert(Array.from(document.fonts).some(face=>face.family.includes("Google Sans") && face.status==="loaded"),
            "installer Google Sans loaded");
     const installLabel = "Install TATER for SLOOP 2.8.5";
@@ -130,16 +136,18 @@
     assert(el("course-picker").hidden === (courses.length === 1), "single vs multiple course choice");
     const courseLinks = [...catalog.querySelectorAll('a[data-course-id]')];
     assert(courseLinks.length === courses.length && choice.options.length === courses.length, "all published courses");
+    const label = course => course.author ? course.title + " by " + course.author : course.title;
+    const countLabel = course => course.count + (course.count === 1 ? " lesson" : " lessons");
     for (const [i, course] of courses.entries()) {
       const link = courseLinks[i], article = link.closest("article"), option = choice.options[i];
+      const metadata = course.author ? "By " + course.author + " · " + countLabel(course) : countLabel(course);
       assert(link.dataset.courseId === course.id && link.hash === "#tater-course" &&
-             article.querySelector("h3").innerText === course.title && article.innerText.includes(course.author),
+             article.querySelector("h3").innerText === course.title && article.querySelector(".catalog-meta").innerText === metadata,
              "course listing and attribution: " + course.title);
-      assert(option.value === course.id && option.text.includes(course.title) && option.text.includes(course.author),
+      assert(option.value === course.id && option.text === label(course),
              "course picker label: " + course.title);
     }
-    const selectionIs = course => choice.value === course.id && summary.innerText.includes(course.title) &&
-      summary.innerText.includes(course.author) && summary.innerText.includes(course.count + " lesson");
+    const selectionIs = course => choice.value === course.id && summary.innerText === label(course) + " · " + countLabel(course);
     assert(selectionIs(first), "initial course selection");
     const destination = el("tater-course").textContent;
     assert(/replac/i.test(destination) && /reset/i.test(destination), "existing course and progress disclosure");
@@ -153,14 +161,14 @@
     };
     await until(()=>!el("go").disabled);
     reset(); await press("tater-send","Your lessons are ready");
-    assert(requests.includes(5) && prompts.length === 1 && prompts[0].includes("empty sample slot 2 (USR2)") &&
-           prompts[0].includes(first.title) && prompts[0].includes(first.author), "new release course");
+    assert(requests.includes(5) && prompts.length === 1 && prompts[0].includes(first.title + " in empty sample slot 2 (USR2)"),
+           "new release course without a byline");
     const guest = courses.find(c => c.id === "browser-fixture");
     if (guest) {
       courseLinks.find(link => link.dataset.courseId === guest.id).click();
       assert(selectionIs(guest) && location.hash === "#tater-course", "choose guest lesson from catalogue");
       const otherBytes = await fetchPack(guest);
-      assert(guest.author !== first.author && guest.count === 1 && guest.courseSHA !== first.courseSHA &&
+      assert(guest.author === "Guest author" && guest.count === 1 && guest.courseSHA !== first.courseSHA &&
              otherBytes.length !== firstBytes.length, "two different compatible packs");
       courseBytes = otherBytes;
       reset(); slot[1] = 1; approve = false;
