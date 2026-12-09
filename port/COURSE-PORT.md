@@ -1,6 +1,6 @@
 # The 30 lessons on SLOOP 2.8.5
 
-The FM-1 runs all 30 lessons and their four-track HOUSE ONE song from one sample slot. The course contains 552 numbered steps, including musical setups, listening time, and both sides of choices. Every lesson ends with a cheat sheet. Lesson 2 teaches the drum grid. Lesson 6 uses the drum grid for Undo and Redo. Lesson 8 introduces the piano roll with a bass line.
+The FM-1 runs all 30 lessons and their four-track HOUSE ONE song from one sample slot. The course contains 555 numbered steps, including musical setups, listening time, and both sides of choices. Every lesson ends with a cheat sheet. Lesson 2 teaches the drum grid. Lesson 6 uses the drum grid for Undo and Redo. Lesson 8 introduces the piano roll with a bass line.
 
 The original lesson and the fitted teaching file are linked below. The playback report records the covered route, observed steps and actual panel inputs for each lesson. [Full-course verification](COURSE-RESULTS.md) · [First hardware trial](NOTE-DIAL-RESULTS.md) · [Authoring vocabulary](WORDS.md)
 
@@ -30,8 +30,8 @@ The original lesson and the fitted teaching file are linked below. The playback 
 | 22 | [Wobble and arps](../lessons/22-wobble-and-arps.md) | 26 | [Wobble and arps](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/22-wobble-and-arps.md) |
 | 23 | [Your own piece, live](../lessons/23-your-own-piece-live.md) | 14 | [Your own piece, live](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/23-your-own-piece-live.md) |
 | 24 | [Songs have parts](../lessons/24-songs-have-parts.md) | 24 | [Songs have parts](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/24-songs-have-parts.md) |
-| 25 | [Chain the sections](../lessons/25-chain-the-patterns.md) | 18 | [Chain the patterns](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/25-chain-the-patterns.md) |
-| 26 | [Write it line by line](../lessons/26-write-it-line-by-line.md) | 18 | [Write it line by line](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/26-write-it-line-by-line.md) |
+| 25 | [Chain the sections](../lessons/25-chain-the-patterns.md) | 19 | [Chain the patterns](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/25-chain-the-patterns.md) |
+| 26 | [Write it line by line](../lessons/26-write-it-line-by-line.md) | 20 | [Write it line by line](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/26-write-it-line-by-line.md) |
 | 27 | [Build-ups and drops](../lessons/27-build-ups-and-drops.md) | 15 | [Build-ups and drops](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/27-build-ups-and-drops.md) |
 | 28 | [Swing and feel](../lessons/28-swing-and-feel.md) | 20 | [Swing and feel](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/28-swing-and-feel.md) |
 | 29 | [Keep it and share it](../lessons/29-keep-it-and-share-it.md) | 17 | [Keep it and share it](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/29-keep-it-and-share-it.md) |
@@ -43,5 +43,6 @@ The original lesson and the fitted teaching file are linked below. The playback 
 - In lesson 6, learners add three extra kicks on boxes 2, 6 and 10. Undo and Redo act on the last kick, in box 10. After undoing it again, learners tap boxes 2 and 6 to clear the other extra kicks, listen to the original beat and save section A.
 - Lesson 8 places the NOTE 2/16 prompt at the bottom. Reaching 2 advances the lesson immediately. Later note-entry steps wait for a written note, with different behavior for a held note or a silent box.
 - Lesson 10 teaches what SLOOP can undo from a live take. Lessons 16 and 23–26 use the four native sections and their playing order. Lesson 24 times the part names against the complete arrangement.
+- Lesson 25 confirms song mode before asking the learner to start the recorded sections. Its two prompts leave the SONG/LOOP tile visible while **[SAVE]** is held. Lesson 26 confirms the edited order was saved, then checks song mode and playback separately on the SONG page.
 - Lesson 28 teaches STEP and LEVEL independently. Lesson 29 saves and recalls a section using the FM-1. The editor’s **Export this song** command saves the working loop, all four sections and their order together.
 - Lesson 30 starts with an empty working loop. The learner keeps normal instrument controls while composing, signals completion on stopped SONG, and stores the final section. [Native music checks](evidence/late-lessons/README.md) · [Section recovery](evidence/section-recall/README.md)
