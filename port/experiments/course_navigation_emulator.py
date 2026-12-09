@@ -216,11 +216,11 @@ def verify(emulator,firmware,seed,out):
     w.run(emulator,firmware,flash('screen-last'),out,'last-selected',rows,True)
     w.start()
     w.panel.time+=1050
-    w.check('begin last lesson',30,2,STEP)
+    w.check('choose whether to keep the current song',30,1,STEP)
     phrases,steps=lesson_source(next((FIT/'lessons').glob('30-*.md')))
     intro=plan(30,phrases,steps,True,{},overrides={(30,3):'right'})
     free=next(t for t,n,kind,_ in intro.checks if n==9 and kind=='gesture')
-    first=next(t for t,n,kind,_ in intro.checks if n==2 and kind=='answer')
+    first=next(t for t,n,kind,_ in intro.checks if n==1 and kind=='answer')
     shift=w.panel.time-first
     w.panel.edges.extend((t+shift,key) for t,key in intro.edges if first<=t<free)
     w.panel.time=free+shift+400
@@ -230,9 +230,9 @@ def verify(emulator,firmware,seed,out):
     w.panel.tap('OCTUP')
     w.panel.time+=350
     w.check('acknowledge finished composition',30,10,STEP)
-    w.panel.play('press HOME, hold SAVE, tap box 7 7',phrases)
+    w.panel.tap('OCTUP')  # B was already saved. No second save or section overwrite.
     w.panel.time+=350
-    w.check('judge the song',30,11,STEP)
+    w.check('judge the already saved song',30,11,STEP)
     w.panel.tap('OCTUP')
     w.panel.time+=750
     w.check('listen',30,13,STEP)
@@ -252,7 +252,7 @@ def verify(emulator,firmware,seed,out):
     leave=deepcopy(w)
     leave.panel.tap('OCTDN')
     leave.panel.time+=1100
-    leave.check('Replay final lesson',30,2,STEP)
+    leave.check('Replay waits before changing the song',30,1,STEP)
     leave.run(emulator,firmware,flash('replay'),out,'replay',rows)
     w.panel.tap('OCTUP')
     w.check('final lesson farewell',30,0,LAST_LESSON)

@@ -117,8 +117,13 @@ static void tater4_begin(void)
         irq_restore(flags);
     } else tater4_after_play();
 }
+static int tater4_confirm_loads(void)
+{
+    return tater4.step && (tater4.step[3]&CF_CONFIRM_LOADS);
+}
 static void tater4_prepare(const uint8_t *record)
 {
+    if (sec_armed>4) sec_armed=0;       /* Recall confirmation belongs to this step. */
     memset(&tater4,0,sizeof tater4);
     tater4.step=record;
     tater4.next=tater_step_no+1u;

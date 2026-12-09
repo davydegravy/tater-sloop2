@@ -74,7 +74,7 @@ def validate_firmware(pkg):
 
 
 def lesson_count(image):
-    if len(image)<16 or image[:4]!=b"T2PK" or image[5:16]!=b"sloop-2.8.5" or image[4] not in (1,2):
+    if len(image)<16 or image[:4]!=b"T2PK" or image[5:16]!=b"sloop-2.8.5" or image[4] not in (1,2,3):
         raise ValueError("course uses a different fit")
     if image[32:36] == b"T2C4":
         from tater_course4 import parse_course

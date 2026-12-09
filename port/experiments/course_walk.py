@@ -115,7 +115,7 @@ def delay(text, tempo, anchor, now):
 def route(lesson, steps, overrides):
     # Visit the manual hat entry and the capstone reference cards on the ordinary
     # run. Other choices can be exercised once and then return to the main path.
-    choices = {(3,15): 'left', (30,3): 'left', **(overrides or {})}
+    choices = {(3,15): 'left', (30,1): 'left', (30,3): 'left', **(overrides or {})}
     index, visits = 1, 0
     while index <= len(steps):
         visits += 1

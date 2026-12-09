@@ -57,7 +57,7 @@ def write_transfer(lessons,resource,fit,*,header_version=1):
     fit=fit.encode('ascii')
     if not 1<=len(fit)<=11 or not printable(fit):
         raise ValueError('fit identity must contain 1–11 printable ASCII bytes')
-    if header_version not in (1, 2):
+    if header_version not in (1, 2, 3):
         raise ValueError('unknown course header version')
     return HEADER.pack(b'T2PK',header_version,fit,len(payload),zlib.crc32(payload),at,RESERVE)+payload
 

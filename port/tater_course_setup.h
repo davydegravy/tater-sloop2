@@ -76,11 +76,25 @@ static int tc4_setup_op(const uint8_t *op)
 {
     const uint8_t *a=op+1;
     switch (op[0]) {
-    case CS_NEW:
+    case CS_NEW: case CS_FRESH_SONG:
         if (!tc4_stopped()) return 0;
-        project_new();                  /* The stock NEW leaves all saved sections intact. */
+        if (op[0]==CS_FRESH_SONG) {
+            /* The learner explicitly chose an empty song. An empty native object
+             * prevents both the live keys and the SONG editor from reloading it. */
+            for (unsigned s=0;s<4;s++)
+                if (project_used(s) && project_restore(s,0,0)) return -1;
+            arr_defaults(&arrangement);
+            arrangement.count=song_dirty=1;
+            song_cursor=0;
+            live_sec=live_req=-1;
+        }
+        project_new();                  /* CS_NEW alone keeps the saved sections. */
         arrangement_enabled=srec=0;
         track_select(0);
+        if (op[0]==CS_FRESH_SONG) {
+            undo.valid=0;               /* NEW left the preceding song's drum track in Undo. */
+            persist_flush_now();
+        }
         return tc4_setup_page(0);
     case CS_SONG: {
         if (!tater_data || tater_mount<0) return -1;

@@ -1,44 +1,15 @@
 /* SPDX-License-Identifier: GPL-3.0-only
  * Build with the prepared fit's src/ and hal/ and the generated stock font. */
-#include <assert.h>
-#include <stdint.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-
-static void lcd_sync(void) {}
-static void lcd_blit(uint32_t, uint32_t, uint32_t, uint32_t, const uint16_t *);
+#include "host_lcd.h"
+#define UI_SMALL
+#include "lcd.c"
 #define __attribute__(x)
 #include "gfx.c"
 #undef __attribute__
 static uint32_t st_crc32(const void *p, uint32_t n) { (void)p; (void)n; abort(); }
 
 #include "tater_input.h"
-#include "tater_display.h"
-static uint16_t display[240][240], welcome[240][240];
-static unsigned band_blits;
-static void lcd_fill(uint32_t x, uint32_t y, uint32_t w, uint32_t h, uint16_t color)
-{
-    tater_clip_rows(&y, &h);
-    if (!h) return;
-    tater_lcd_rows(y, y + h - 1);
-    for (uint32_t row = y; row < y + h; row++)
-        for (uint32_t col = x; col < x + w; col++)
-            display[row][col] = color;
-}
-
-static void lcd_blit(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint16_t *pixels)
-{
-    pixels += w * tater_clip_rows(&y, &h);
-    if (!h) return;
-    tater_lcd_rows(y, y + h - 1);
-    assert(x + w <= 240 && y + h <= 240);
-    for (uint32_t row = 0; row < h; row++)
-        for (uint32_t col = 0; col < w; col++)
-            display[y + row][x + col] = swap16(*pixels++);
-    band_blits++;
-}
-
+static uint16_t welcome[SIDE][SIDE];
 enum { B_OCTDN, B_OCTUP };
 static struct { uint8_t btn[2]; } panel = {{4, 9}}; /* Deliberately remapped. */
 static struct { int force; } ui;
@@ -60,6 +31,7 @@ static void check_edge_strips(void)
         tater_cover_page = tater_visible = 1;
         tater_dirty_bands = 0;
         lcd_blit(0,y,w,h,pixels);
+        lcd_sync();
         for (unsigned row=0; row<h; ++row)
             for (unsigned col=0; col<w; ++col) {
                 int visible = edge ? y+row<35 : y+row>=35;
@@ -67,6 +39,7 @@ static void check_edge_strips(void)
             }
         assert(display[y-1][0] == sentinel && display[y+h][0] == sentinel);
         lcd_fill(0,y,w,h,C_BLACK);
+        lcd_sync();
         for (unsigned row=0; row<h; ++row)
             assert(display[y+row][0] == ((edge ? y+row<35 : y+row>=35) ? C_BLACK : sentinel));
         assert(!tater_dirty_bands);
@@ -80,7 +53,8 @@ int main(void)
     tater_open();
     assert(tater_take_button(right, 0) && !tater_answer); /* Before the first paint. */
     tater_after_draw();
-    assert(band_blits == 2 && tater_armed == (left | right));
+    lcd_sync();
+    assert(card_bands == 2 && tater_armed == (left | right));
     assert(tater_take_button(right, 1) && !tater_answer);
     memcpy(welcome, display, sizeof display);
     assert(tater_point_buttons == (left | right));
@@ -90,30 +64,54 @@ int main(void)
     lcd_fill(0, 10, 240, 180, C_BLACK);
     cv_begin(240, 120, C_BLACK);
     cv_blit(0, 120);
+    lcd_sync();
     assert(!memcmp(display, welcome, sizeof display)); /* Even during the stock draw. */
     tater_after_draw();
-    assert(band_blits == 2);
+    lcd_sync();
+    assert(card_bands == 2);
     for (unsigned y = 0; y < 180; y++)
         for (unsigned x = 0; x < 8; x++)
             assert(display[y][x] == TATER_PAPER && display[y][239 - x] == TATER_PAPER);
+    /* Native input handlers can also write after a frame has finished. */
+    unsigned before_input = windows;
     lcd_fill(15, 73, 20, 4, C_BLACK);
+    cv_begin(240, 120, C_BLACK);
+    cv_blit(0, 0);
+    lcd_sync();
+    assert(windows == before_input);
+    assert(!tater_dirty_bands && !memcmp(display, welcome, sizeof display));
     tater_after_draw();
-    assert(band_blits == 3 && !memcmp(display, welcome, sizeof display));
+    lcd_sync();
+    assert(card_bands == 2);
+
+    /* Inject an explicit out-of-band write to exercise repaint recovery. */
+    tater_cover_page = 0;
+    lcd_fill(15, 73, 20, 4, C_BLACK);
+    tater_cover_page = tater_visible;
+    tater_after_draw();
+    lcd_sync();
+    assert(card_bands == 3 && !memcmp(display, welcome, sizeof display));
+    tater_cover_page = 0;
     lcd_fill(15, 119, 20, 2, C_BLACK);
+    tater_cover_page = tater_visible;
     tater_after_draw();
-    assert(band_blits == 5 && !memcmp(display, welcome, sizeof display));
+    lcd_sync();
+    assert(card_bands == 5 && !memcmp(display, welcome, sizeof display));
     tater_after_draw();
-    assert(band_blits == 5); /* No stock damage since the last repaint. */
+    lcd_sync();
+    assert(card_bands == 5); /* No stock damage since the last repaint. */
 
     assert(!tater_take_button(left, 1)); /* Forward a pre-card down's release. */
     assert(tater_take_button(right, 0) && tater_answer == right);
     tater_before_draw();
     tater_after_draw();
+    lcd_sync();
     assert(tater_view == TATER_NO_COURSE && tater_armed == left);
     assert(display[188][218] == TATER_PAPER && display[188][24] == TATER_INK);
     assert(tater_take_button(right, 1));
     assert(tater_take_button(left, 0));
     tater_before_draw();
+    lcd_sync();
     assert(ui.force && tater_view == TATER_CLOSED);
     assert(tater_source_buttons(0) == left && tater_take_button(left, 1));
     assert(!tater_source_buttons(0) && !tater_take_button(left, 0));

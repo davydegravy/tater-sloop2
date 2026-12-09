@@ -133,7 +133,7 @@ static int tc4_moves_ok(const uint8_t *p,unsigned n)
 
 static int tc4_step_ok(const uint8_t *r,unsigned size,unsigned count,tc4_supports_fn supports)
 {
-    if (size<4 || r[2]>CK_ECHO || r[3]>3) return 0;
+    if (size<4 || r[2]>CK_ECHO || r[3]>7) return 0;
     unsigned seen=0, main_tag=CT_TEXT;
     int needs_notes=0, notes_page=0;
     const uint8_t *field=r+4, *end=r+size;

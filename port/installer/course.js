@@ -16,12 +16,12 @@ export function editorPack(bytes) {
 }
 
 export function courseHeader(bytes) {
-  if (bytes.length < 44 || ascii(bytes.subarray(0, 4)) !== "T2PK" || !(bytes[4] === 1 || bytes[4] === 2) ||
+  if (bytes.length < 44 || ascii(bytes.subarray(0, 4)) !== "T2PK" || ![1, 2, 3].includes(bytes[4]) ||
       ascii(bytes.subarray(5, 16)) !== FIT) throw new Error("This is not a course for SLOOP 2.8.5.");
   const h = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const size = h.getUint32(16, true), progress = h.getUint32(24, true);
   const format = ascii(bytes.subarray(32, 36));
-  if (!/^T2C[1-4]$/.test(format) || (bytes[4] === 2 && format !== "T2C4") || size !== bytes.length - 32 || size > 81408 ||
+  if (!/^T2C[1-4]$/.test(format) || (bytes[4] > 1 && format !== "T2C4") || size !== bytes.length - 32 || size > 81408 ||
       progress < 10 || h.getUint32(28, true) !== 1024 || progress + 1024 !== size ||
       bytes.subarray(32 + progress).some(v => v !== 255)) throw new Error("This lesson file cannot be opened. Reload the page and try again.");
   let crc = 0xffffffff;
@@ -62,7 +62,8 @@ export async function inspectCourse(request, format, version = 1) {
     const capabilities = await request(14);
     if (!capabilities.includes(format))
       throw new Error("The FM-1 cannot read this pack. Install TATER for SLOOP 2.8.5 from this page, then send the lessons again.");
-    if (version === 2 && !capabilities.includes(0x40))
+    const feature = {2: 0x40, 3: 0x41}[version];
+    if (feature && !capabilities.includes(feature))
       throw new Error("Install the latest TATER firmware in step 1, then send these lessons again.");
   }
   const slots = await readCourseSlots(request);

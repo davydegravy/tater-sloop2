@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 
 from course_walk import scratch_flash
-from hello_song_emulator import disk_song, project
+from hello_song_emulator import OBJECTS, SETTINGS, current_object, project
 from usb_emulator import run_shot, sysex
 
 
@@ -22,7 +22,7 @@ def completed(walk, lesson):
 
 
 def entries(flash):
-    _, order = disk_song(flash)
+    order = current_object(flash.read_bytes(), SETTINGS)[48:84]
     return [('ABCD'[order[4+2*i]], order[5+2*i]) for i in range(order[0])]
 
 
@@ -44,8 +44,8 @@ def check(args):
             assert order == [('A',4), ('B',4), ('C',8), ('D',4)], order
         else:
             assert [s for s, _ in order] == list('ABC'), order
-            projects, _ = disk_song(run / 'flash.bin')
-            slots = [project(projects[slot]) for slot in (2,3,4)]
+            image = (run / 'flash.bin').read_bytes()
+            slots = [project(current_object(image, OBJECTS[slot])) for slot in (2,3,4)]
             assert all(all(t['events'] for t in p['tracks']) for p in slots)
             patterns = [p['tracks'][3]['events'] for p in slots]
             assert all(patterns[i] != patterns[j] for i in range(3) for j in range(i))

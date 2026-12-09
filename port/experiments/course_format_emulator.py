@@ -28,7 +28,7 @@ def main():
     args.output.mkdir(parents=True)
     flash = prepare_neighbor_kit(args.emulator, args.earlier_firmware, args.output / "kit")
     header, payload = read_pack(args.installed_course)
-    assert header[4] == 1 and payload[:4] in (b"T2C1", b"T2C2", b"T2C4")
+    assert (header[4] == 1 and payload[:4] in (b"T2C1", b"T2C2", b"T2C4")) or (header[4] == 2 and payload[:4] == b"T2C4")
     prior = int(chr(payload[3]))
     run_install(args.emulator, args.earlier_firmware, args.output / "install-prior", flash,
                 header, payload, BEFORE, True)
@@ -39,7 +39,7 @@ def main():
 
     image = args.new_course.read_bytes()
     extension = prior == 4
-    assert image[4] == (2 if extension else 1)
+    assert image[4] == (header[4] + 1 if extension else 1)
     assert image[32:36] == (b"T2C4" if extension else f"T2C{prior + 1}".encode())
     requests = []
 
@@ -62,7 +62,8 @@ def main():
         elif prior == 1:
             assert replies[0][1] != 0, replies
         elif extension:
-            assert replies[0] == bytes((14, 0, 1, 2, 3, 4)), replies
+            expected = bytes((14, 0, 1, 2, 3, 4)) + (bytes((0x40,)) if header[4] == 2 else b"")
+            assert replies[0] == expected, replies
         else:
             assert replies[0] == bytes((14, 0, 1, 2)), replies
         return replies[0]

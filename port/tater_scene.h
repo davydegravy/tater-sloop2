@@ -39,6 +39,9 @@ static void tater_frame(unsigned x, unsigned y, unsigned w, unsigned h, int fill
 static unsigned tater_panel_button(unsigned id);
 static int tater_scene_dial_fill(unsigned encoder);
 
+/* Only highlighted controls painted by this scene can change during input. */
+static uint32_t tater_scene_buttons, tater_scene_keys;
+
 static void tater_scene_frame(unsigned tag, unsigned x, unsigned y, unsigned w, unsigned h)
 {
     int fill = 0;
@@ -47,10 +50,15 @@ static void tater_scene_frame(unsigned tag, unsigned x, unsigned y, unsigned w, 
     } else if (tag >= TC_CONTROL_FRAME) {
         unsigned held;
         unsigned id = tag - TC_CONTROL_FRAME;
-        if (id < 14)
-            held = (fm1_in.buttons | tater_owned) >> tater_panel_button(id) & 1;
-        else
-            held = (fm1_in.notes | tater_owned_keys) >> (id - 14) & 1;
+        if (id < 14) {
+            unsigned bit = 1u << tater_panel_button(id);
+            tater_scene_buttons |= bit;
+            held = (fm1_in.buttons | tater_owned) & bit;
+        } else {
+            unsigned bit = 1u << (id - 14);
+            tater_scene_keys |= bit;
+            held = (fm1_in.notes | tater_owned_keys) & bit;
+        }
         fill = held ? 255 : 0;
     }
     tater_frame(x, y, w, h, fill);
@@ -59,6 +67,7 @@ static void tater_scene_frame(unsigned tag, unsigned x, unsigned y, unsigned w, 
 static void tater_scene_draw(const uint8_t *p, unsigned size)
 {
     const uint8_t *end = p + size;
+    tater_scene_buttons = tater_scene_keys = 0;
     if (!size) return;
     p += tc_scene_header_size(p); /* Canvas is clipped to the overlay bounds. */
     while (p != end) {

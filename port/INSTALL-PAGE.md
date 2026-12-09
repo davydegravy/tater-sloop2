@@ -2,7 +2,7 @@
 
 The generated site includes the TATER installer, the SLOOP editor, the fitted firmware, its matching lesson file, licences and credits. Both binaries have SHA-256 fingerprints. The page keeps each file with its own fingerprinted name, including in the offline cache. CI links the page to the source commit that built it.
 
-The installer introduces TATER as a framework for taking and creating lessons on an FM-1. The catalog shows each lesson or course with its optional author credit and links to the matching transfer. Authors can follow the [SLOOP lesson guide](CREATE-A-LESSON.md) and share their work through the public GitHub issue link on the page. The TATER kit link is for people making builds for other firmware. [Public installer](https://davydegravy.github.io/tater-sloop2/webapp/installer/) · [Published checksums](https://davydegravy.github.io/tater-sloop2/firmware/SHA256SUMS)
+The installer introduces TATER as a framework for taking and creating lessons on an FM-1. The catalog shows each lesson or course with its optional author credit and links to the matching transfer. Authors can follow the [SLOOP lesson guide](CREATE-A-LESSON.md) and share their work through the GitHub issue link when they have repository access. The TATER kit link is for people making builds for other firmware. During private testing, use the local installer. The matching checksums are included in the private build artifacts.
 
 ## List a contributed lesson or course
 
@@ -14,7 +14,7 @@ The installer has two steps. For the first, connect the FM-1 by USB, start m-boo
 
 After the firmware transfer, keep USB connected and wait for the TATER title. The second step, **Send lessons to my FM-1**, works with TATER running normally. It remains available to people who already have this version. The installer checks the selected pack, available space and any existing lessons before it asks to send or replace them. Selecting another course replaces the previous lessons and resets their saved position. It never selects a slot that contains a personal sound or kit. Setup finishes when the instrument confirms the lesson transfer.
 
-If a lesson uses the new echo throw instruction and your FM-1 runs older TATER, the installer asks you to update the firmware in step 1. The compatibility check runs before an existing lesson or its saved position can be erased. Packs that use only the earlier instructions can still be sent to the older firmware.
+If a lesson needs a feature missing from the installed firmware, the installer directs you to step 1. This includes recognizing an echo throw, starting with genuinely empty sections, and confirming section loads during free composition. The compatibility check runs before an existing lesson or its saved position can be erased. Packs that use only the earlier instructions can still be sent to the older firmware.
 
 ## Rebuild and test
 

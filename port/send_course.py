@@ -12,7 +12,7 @@ def send_course(image,exchange):
     if len(image)<32: raise ValueError('course header is incomplete')
     magic,version,fit,size,checksum,at,reserve=struct.unpack_from('<4sB11sIIII',image)
     data=image[32:]
-    if (magic,fit)!=(b'T2PK',FIT) or version not in (1,2) or (version==2 and data[:4]!=b'T2C4') or data[:4] not in (b'T2C1',b'T2C2',b'T2C3',b'T2C4') or size!=len(data) or size>81408 or reserve!=1024 or at+reserve!=size or data[at:]!=b'\xff'*reserve or zlib.crc32(data)!=checksum:
+    if (magic,fit)!=(b'T2PK',FIT) or version not in (1,2,3) or (version>1 and data[:4]!=b'T2C4') or data[:4] not in (b'T2C1',b'T2C2',b'T2C3',b'T2C4') or size!=len(data) or size>81408 or reserve!=1024 or at+reserve!=size or data[at:]!=b'\xff'*reserve or zlib.crc32(data)!=checksum:
         raise ValueError('course identity, layout or checksum is invalid')
     if data[:4] != b'T2C1':
         if data[:4] == b'T2C4':
@@ -39,7 +39,8 @@ def send_course(image,exchange):
         formats = bytes(exchange(bytes([14])))
         if formats[:2] != bytes([14, 0]) or data[3]-ord("0") not in formats[2:]:
             raise ValueError('The connected firmware cannot read this course format.')
-        if version == 2 and 0x40 not in formats[2:]:
+        feature = {2: 0x40, 3: 0x41}.get(version)
+        if feature is not None and feature not in formats[2:]:
             raise ValueError('Install the latest TATER firmware in step 1, then send these lessons again.')
     slots=request(2)
     if len(slots)!=4: raise ValueError('invalid slot inventory')

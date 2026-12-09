@@ -79,38 +79,48 @@ index 9b0d354..dc6e853 100644
 +#include "tater_sloop.h"     /* TATER: the fit and shared card */
  #include "main.c"
 diff --git a/firmware/src/lcd.c b/firmware/src/lcd.c
-index a337a3c..1f8eef1 100644
 --- a/firmware/src/lcd.c
 +++ b/firmware/src/lcd.c
-@@ -45,9 +45,12 @@ static void lcd_data(const void *p, uint32_t n)
+@@ -45,9 +45,12 @@
      lcd_busy = 1;                  /* completed by lcd_sync */
  }
 
-+#include "tater_display.h" /* TATER: remember writes under the card */
++#include "tater_display.h" /* TATER: track writes under the overlay */
 +
  static void lcd_window(uint32_t x0, uint32_t y0, uint32_t x1, uint32_t y1)
  {
      lcd_sync();
-+    tater_lcd_rows(y0, y1); /* TATER */
++    tater_lcd_rows(x0, y0, y1); /* TATER */
      lcd_small[0] = (uint8_t)(x0 >> 8);
      lcd_small[1] = (uint8_t)x0;
      lcd_small[2] = (uint8_t)(x1 >> 8);
-@@ -68,6 +71,7 @@ static uint16_t lcd_fillbuf[240];
- static void lcd_fill(uint32_t x, uint32_t y, uint32_t w, uint32_t h, uint16_t c)
+@@ -65,7 +68,8 @@
+
+ static uint16_t lcd_fillbuf[240];
+
+-static void lcd_fill(uint32_t x, uint32_t y, uint32_t w, uint32_t h, uint16_t c)
++/* TATER: these stock primitives receive the visible part of each draw. */
++static void tater_stock_fill(uint32_t x, uint32_t y, uint32_t w, uint32_t h, uint16_t c)
  {
      uint32_t i, n, k, sw = (uint16_t)((c >> 8) | (c << 8));
-+    tater_clip_rows(&y,&h); /* TATER: keep covered rows on screen */
      if (!w || !h || x >= 240u || y >= 240u)
-         return;
-     if (x + w > 240u)
-@@ -88,6 +92,7 @@ static void lcd_fill(uint32_t x, uint32_t y, uint32_t w, uint32_t h, uint16_t c)
+@@ -86,13 +90,15 @@
+     }
+ }
 
- static void lcd_blit(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint16_t *px)
+-static void lcd_blit(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint16_t *px)
++static void tater_stock_blit(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint16_t *px)
  {
-+    px += w*tater_clip_rows(&y,&h); /* TATER: skip covered rows in both source and LCD */
      if (!w || !h)
          return;
      lcd_window(x, y, x + w - 1u, y + h - 1u);
+     lcd_data(px, w * h * 2u);
+ }
++
++#include "tater_lcd_clip.h" /* TATER: clip stock draws before they reach the panel */
+
+ /* ST7789V init: reset, then 16-bit colour, scan direction and IPS inversion;
+  * voltage and gamma stay at the defaults. Format: cmd, n, n data bytes;
 diff --git a/firmware/src/main.c b/firmware/src/main.c
 index be0702d..3f92dee 100644
 --- a/firmware/src/main.c
@@ -131,7 +141,34 @@ index be0702d..3f92dee 100644
      healthy_since = fm1_ms;
      for (;;) {
          uint32_t m = fm1_ms;
-@@ -351,7 +353,9 @@ UI_SMALL static void fm1_main(void)
+@@ -305,6 +307,7 @@ UI_SMALL static void fm1_main(void)
+ #if FELUCCA_ARRANGER
+                 persist_flush_now();                    /* (live sections, song, project: RAM-only so far) */
+ #endif
++                tater_cover_page = 0; /* TATER: the bootloader takes over the screen. */
+                 lcd_fill(0, 0, 240, 240, C_BLACK);
+                 draw_text_box(0, 110, 240, &FONT_S, "UBOOT", RGB(80, 120, 255), 1);
+                 usb_detach();
+@@ -322,8 +325,10 @@ UI_SMALL static void fm1_main(void)
+ #if FELUCCA_ARRANGER
+             persist_flush_now();                        /* an update ends in a reset: RAM-only work first */
+ #endif
++            tater_cover_page = 0; /* TATER: show the native updater during the transfer. */
+             if (flash_ok)
+                 ota_session();                          /* returns only if nothing was committed */
++            tater_cover_page = tater_visible; /* TATER: resume a lesson if the updater returned. */
+             lcd_fill(0, 0, 240, 240, C_BLACK);
+             ui.force = 1;
+         }
+@@ -333,6 +338,7 @@ UI_SMALL static void fm1_main(void)
+ #if FELUCCA_ARRANGER
+             persist_flush_now();                    /* (live sections, song, project: RAM-only so far) */
+ #endif
++            tater_cover_page = 0; /* TATER: the USB bootloader takes over the screen. */
+             lcd_fill(0, 0, 240, 240, C_BLACK);
+             draw_text_box(0, 110, 240, &FONT_S, "UBOOT (USB)", C_WHITE, 1);
+             fm1_delay_ms(20);
+@@ -351,7 +357,9 @@ UI_SMALL static void fm1_main(void)
          ui_input();
          felucca_dbg.stage = 2;
          ui_leds();
@@ -245,3 +282,78 @@ index b25fbbf..ebebce1 100644
              fm1_irq_off();
              remote_lbl &= ~lb;
              remote_up &= ~lb;
+diff --git a/firmware/src/ui_menu.c b/firmware/src/ui_menu.c
+--- a/firmware/src/ui_menu.c
++++ b/firmware/src/ui_menu.c
+@@ -315,7 +315,9 @@
+         break;
+     case MI_PANEL:                                     /* actions: OCT+ only */
+         if (!s) {
++            tater_cover_page = 0; /* TATER: calibration needs its own full-screen instructions. */
+             panel_setup();
++            tater_cover_page = tater_visible; /* TATER: resume normal clipping. */
+             ui.force = 1;
+         }
+         break;
+diff --git a/firmware/src/ui_layers.c b/firmware/src/ui_layers.c
+--- a/firmware/src/ui_layers.c
++++ b/firmware/src/ui_layers.c
+@@ -326,6 +326,20 @@
+     }
+ }
+
++/* TATER: tags 1..4 confirm stores, 5..8 confirm lesson-protected recalls. */
++static int tater4_confirm_loads(void);
++static int tater_section_confirm(unsigned tag, const char *action, const char *name)
++{
++    if (sec_armed == tag && fm1_ms - sec_armed_ms < 3000u) {
++        sec_armed = 0;
++        return 1;
++    }
++    sec_armed = (uint8_t)tag;
++    sec_armed_ms = fm1_ms;
++    ui_say(action, name);
++    return 0;
++}
++
+ /* a key of the layers the UI runs (seq.c lk_q): SEQ steps, SEL key, GLO mix */
+ UI_SMALL static void layer_key(uint32_t layer, uint32_t k, uint32_t down)
+ {
+@@ -371,11 +385,15 @@
+         if (w < 0)
+             return;
+         b[0] = (char)('A' + (w & 3));
++        if (sec_armed > 4u && sec_armed != (unsigned)w + 5u) sec_armed = 0; /* TATER: another key cancels recall. */
+         if (w < 4) {
+             if (arrangement_clock.running) {
+                 ui_message("SONG PLAYS");
+             } else if (!((arrangement_ready() >> w) & 1u)) {
+                 ui_say("EMPTY ", b);
++            } else if (!chain_taps && tater4_confirm_loads() &&
++                       !tater_section_confirm((unsigned)w + 5u, "AGAIN TO LOAD ", b)) {
++                return;                                 /* TATER: protect the working loop; a deliberate chain stays native. */
+             } else if (song.playing) {
+                 if (!chain_taps) {                          /* the first tap: as ever, and any chain stops */
+                     fm1_irq_off();
+@@ -394,11 +412,7 @@
+             }
+         } else if (w < 8) {
+             uint32_t s = (uint32_t)w - 4u;
+-            if (((arrangement_ready() >> s) & 1u) && !(sec_armed == s + 1u && fm1_ms - sec_armed_ms < 3000u)) {
+-                sec_armed = (uint8_t)(s + 1u);
+-                sec_armed_ms = fm1_ms;
+-                ui_say("AGAIN: ", b);
+-            } else {
++            if (!((arrangement_ready() >> s) & 1u) || tater_section_confirm(s + 1u, "AGAIN: ", b)) { /* TATER: stock store confirmation */
+                 sec_armed = 0;
+                 section_store(s);
+                 ui_say("SAVED ", b);
+@@ -1012,7 +1026,7 @@
+             int used = (ready >> i) & 1u, playing = live_sec == (int8_t)i && !arrangement_clock.running;
+             int next = live_req == (int8_t)i ||
+                        (chain_n && live_req < 0 && (chain_sec[((chain_i + 1u) % chain_n) % CHAIN_MAX] & 3u) == i);
+-            str_cpy(tl[i].lab, SL[i], 8);
++            str_cpy(tl[i].lab, sec_armed == i + 5u && fm1_ms - sec_armed_ms < 3000u ? "again" : SL[i], 8); /* TATER: visible below the reminder. */
+             tl[i].bg = used ? (playing ? TE_COL[i] : TE_DIM[i]) : TE_G1;
+             tl[i].fg = used ? C_BLACK : TE_G3;
+             tl[i].top = next ? C_WHITE : 0;

@@ -21,7 +21,7 @@ static void tater_guide(unsigned op,const uint8_t *args,unsigned size);
 static int tater_header_ok(const uint8_t *h)
 {
     unsigned n=tc_u32(h+16), at=tc_u32(h+24);
-    return !memcmp(h,"T2PK",4) && (h[4]==1 || h[4]==2) && !memcmp(h+5,tater_fit,11) &&
+    return !memcmp(h,"T2PK",4) && (h[4]>=1 && h[4]<=3) && !memcmp(h+5,tater_fit,11) &&
         n<=SMP_USER_SIZE-SMP_USER_DATA && at>=10 && at<=n && n-at==1024 && tc_u32(h+28)==1024;
 }
 static int tater_blank(const uint8_t *p, unsigned len)
@@ -41,7 +41,7 @@ static int tater_valid_image(const uint8_t *h,const uint8_t *p,int installing)
 {
     if (!tater_header_ok(h)) return 0;
     unsigned at=tc_u32(h+24);
-    if (h[4]==2 && p[3]!='4') return 0;
+    if (h[4]>=2 && p[3]!='4') return 0;
     if (p[3]!='1') {
         if (p[3]=='4') { if (!tc4_course_ok(p,at,0)) return 0; }
         else if (!tc2_course_ok(p,at,tater_supports_behavior)) return 0;
@@ -158,7 +158,7 @@ static void tater_command(const uint8_t *a,unsigned n)
     unsigned op=*a++; n--;
     ed_b(op);
     if (op==0 && !n) { ed_b(0); ed_b(1); ed_str(tater_fit,11); }
-    else if (op==14 && !n) { ed_b(0); ed_b(1); ed_b(2); ed_b(3); ed_b(4); ed_b(0x40); } /* Content formats 1-4, plus support for the v2 transfer header. */
+    else if (op==14 && !n) { ed_b(0); ed_b(1); ed_b(2); ed_b(3); ed_b(4); ed_b(0x40); ed_b(0x41); } /* Formats 1–4; v2 and v3 transfer headers. */
     else if (op==2 && !n) {
         ed_b(flash_ok?0:4);
         if (flash_ok) for (unsigned k=0;k<SMP_USER_SLOTS;k++) ed_b(tater_slot_kind(k));

@@ -15,12 +15,12 @@ enum { CM_ABOVE = 0, CM_BELOW = 1, CM_IS = 2, CM_IS_NOT = 3, CM_AT_LEAST = 4, CM
 /* Host moves carry three bytes just like the panel moves. A pause is in
  * centiseconds, low then high. ANSWER uses 0 = left, 1 = right. */
 enum { CT_ROBOT = 17, CD_PAUSE = 9, CD_IDLE = 10, CD_ANSWER = 11 };
-enum { CF_BEGINNERS_ONLY = 1, CF_CONNECTED_ONLY = 2 };
+enum { CF_BEGINNERS_ONLY = 1, CF_CONNECTED_ONLY = 2, CF_CONFIRM_LOADS = 4 };
 enum { CP_SCALE = 10, CP_CHORD = 11, CP_ARP_MODE = 12, CP_ARP_RATE = 13, CP_ARP_OCTAVE = 14 };
 enum { CC_DIAL = 33, CC_LAYER = 34, CC_LIVE_SECTION = 35, CC_CHAIN = 36,
        CC_ENTRY = 37, CC_SONGMODE = 38, CC_DRUMLEVEL = 39 };
-enum { CN_RECORDED = 18, CS_SONGLEN = 26, CS_ENTRY = 27 };
+enum { CN_RECORDED = 18, CS_SONGLEN = 26, CS_ENTRY = 27, CS_FRESH_SONG = 28 };
 enum { CT_DIAL = 18, CW_SONG_END = 4, CC_FAVORITE = 40, CC_SECTION_SAVED = 41, CC_PUNCH_FX = 42, CC_ECHO_THROW = 43 };
-#define TC4_SET_ARGS "","","c","sc","t","tn","tqvbM","t","H","v","P","","","m","m","","tS","tv","d","pj","","L","b","u","tjv","","i","l"
+#define TC4_SET_ARGS "","","c","sc","t","tn","tqvbM","t","H","v","P","","","m","m","","tS","tv","d","pj","","L","b","u","tjv","","i","l",""
 #define TC4_CON_ARGS "","","","","","","","","","","","","t","P","tb","tb","tqM","tqM","t","N","t","tbS","tab","ts","tsb","S","S","k","k","e","ls","ln","d","En","kb","s","C","l","b","dsM","j","","F",""
 #endif

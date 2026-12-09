@@ -14,13 +14,13 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'port'))
 import sloop_course_words as source
 
-SET = dict(source.SET, SONGLEN=26, ENTRY=27)
+SET = dict(source.SET, SONGLEN=26, ENTRY=27, FRESH_SONG=28)
 CON = dict(source.CON, DIAL=33, LAYER=34, LIVE_SECTION=35, CHAIN=36, ENTRY=37, SONGMODE=38, DRUMLEVEL=39, FAVORITE=40, SECTION_SAVED=41, PUNCH_FX=42, ECHO_THROW=43)
 PROP = dict(source.PROP, scale=10, chord=11, **{'arp mode':12, 'arp rate':13, 'arp octave':14})
 PAGE = dict(source.PAGES)
 PAGE.update({'DRUMS GRID':1, 'GRID':1, 'PRESETS':32, 'SECTION':44, 'FX':7, 'SEL':12, 'DLY':18,
              'LFO DEST':14, 'SAVE LAYER':45})
-FLAGS = {'beginners only':1, 'connected only':2}
+FLAGS = {'beginners only':1, 'connected only':2, 'confirm section loads':4}
 DISPLAYS = {'TEXT','HINT','RIGHTTXT','WRONGTXT'}
 
 
@@ -53,7 +53,9 @@ class Compiler(source.Pack):
             words = clause.lower().split()
             if not words:
                 continue
-            if words[0] == 'page':
+            if words == ['start', 'empty', 'song']:
+                data = rec(SET['FRESH_SONG'])
+            elif words[0] == 'page':
                 data = rec(SET['PAGE'], PAGE[' '.join(words[1:]).upper()])
             elif words[0] == 'sections':
                 data = b''.join(rec(SET['PATTERN'], part(s), part(s)) for s in words[1:])
@@ -217,9 +219,21 @@ def compile_step(compiler, lesson, step, render):
 
 def transfer_version(lessons):
     # Older firmware checks the outer version before it erases a mounted course.
-    # Only actual UNTIL words require the newer player; text and other fields do not.
-    return 2 if any(op[0] == CON['ECHO_THROW'] for steps in lessons for step in steps
-                    for until in step.all('UNTIL') for op in opgrams(until)) else 1
+    version = 1
+    for steps in lessons:
+        for step in steps:
+            if step.flags & FLAGS['confirm section loads']:
+                return 3
+            setups = list(step.all('SETUP'))
+            for answer in (*step.all('LEFT'), *step.all('RIGHT')):
+                for effect in opgrams(answer.split(b'\0', 1)[1]):
+                    if effect[0] == source.EFF['SETUP']:
+                        setups.append(effect[1:])
+            if any(op[0] == SET['FRESH_SONG'] for setup in setups for op in opgrams(setup)):
+                return 3
+            if any(op[0] == CON['ECHO_THROW'] for until in step.all('UNTIL') for op in opgrams(until)):
+                version = 2
+    return version
 
 
 def course_image(paths, song, fit='sloop-2.8.5'):
@@ -245,7 +259,7 @@ def course_image(paths, song, fit='sloop-2.8.5'):
 def parse_course(image):
     if len(image)>HEADER.size+81408:
         raise ValueError('course exceeds fit slot capacity')
-    lessons, song = read_transfer(image,validate_step,header_versions=(1,2))
+    lessons, song = read_transfer(image,validate_step,header_versions=(1,2,3))
     if image[4] != transfer_version(lessons):
         raise ValueError('course header version does not match the lesson instructions')
     return lessons, song
@@ -338,7 +352,7 @@ def validate_op(tag, record, supports):
 
 
 def validate_step(step, count, supports=None):
-    require(0<=step.kind<=9 and not step.flags & ~3,'invalid step kind or flags')
+    require(0<=step.kind<=9 and not step.flags & ~7,'invalid step kind or flags')
     seen=Counter()
     notes_page=False
     dial_gate=False

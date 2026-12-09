@@ -39,17 +39,24 @@ static int tater4_dial_fill(unsigned encoder)
 {
     return tater4.step ? tater4.fill[encoder] : 0;
 }
-static void tater4_geometry(void)
+/* Erase only newly exposed stock pixels. The shared clipper keeps an
+ * overlapping strip intact until the fully composed replacement is ready. */
+static void tater_reveal(unsigned top,unsigned end,unsigned width)
 {
-    tater_cover_page=0;
-    if (tater_visible) {
-        lcd_fill(0,tater_overlay_top,tater_overlay_width,tater_overlay_end-tater_overlay_top,C_BLACK);
+    if (top>=end) return;
+    if (!tater_visible || top<tater_overlay_top || end>tater_overlay_end || width>tater_overlay_width) {
+        lcd_fill(0,top,width,end-top,C_BLACK);
         ui.force=1;
     }
+}
+static void tater4_geometry(void)
+{
+    unsigned top=tater_overlay_top,end=tater_overlay_end,width=tater_overlay_width;
     tater_overlay_top=tc_scene_top(tater_scene);
     tater_overlay_end=tc_scene_end(tater_scene);
     tater_overlay_width=tc_scene_width(tater_scene);
     if (tater4.notice==C4_WRONG_LANE) { tater_overlay_top=0; tater_overlay_end=58; }
+    if (tater_visible) tater_reveal(top,end,width);
     tater_dirty_bands=3;
 }
 
@@ -115,26 +122,9 @@ static void tater_install_record(enum tater_start_view view,const uint8_t *recor
     tater_overlay_end=tc_scene_end(tater_scene);
     tater_overlay_width=tc_scene_width(tater_scene);
     tater_view=view;
-    tater_visible=tater_arm_after_paint=(view!=TATER_CLOSED);
+    tater_cover_page=tater_visible=tater_arm_after_paint=(view!=TATER_CLOSED);
     tater_dirty_bands=tater_visible?3:0;
-    unsigned new_top=tater_visible?tater_overlay_top:240u;
-    unsigned new_end=tater_visible?tater_overlay_end:240u;
-    if (old_top<new_top || old_end>new_end || old_width>tater_overlay_width) {
-        if (old_width>tater_overlay_width) {
-            tater_cover_page=0;
-            lcd_fill(0,old_top,old_width,old_end-old_top,C_BLACK);
-        }
-        tater_cover_page=0;
-        if (old_top<new_top && old_top<old_end) {
-            unsigned end=old_end<new_top?old_end:new_top;
-            lcd_fill(0,old_top,240,end-old_top,C_BLACK);
-        }
-        if (old_end>new_end) {
-            unsigned start=old_top>new_end?old_top:new_end;
-            if (start<old_end) lcd_fill(0,start,240,old_end-start,C_BLACK);
-        }
-        ui.force=1;
-    }
+    tater_reveal(old_top,old_end,old_width);
 }
 static void tater_install(enum tater_start_view view,const uint8_t *record,const uint8_t *rich)
 {
@@ -206,7 +196,8 @@ static void tater_tick_lesson(void)
     if (!tater_listening || (tater_mode!=1 && !tater_behavior && !tater4.step)) return;
     if ((tater_behavior || tater4.step) && tater_scene) {
         unsigned buttons=fm1_in.buttons|tater_owned, keys=fm1_in.notes|tater_owned_keys;
-        if (buttons!=tater_prev_buttons || keys!=tater_prev_keys) tater_dirty_bands=3;
+        if (((buttons^tater_prev_buttons)&tater_scene_buttons) ||
+            ((keys^tater_prev_keys)&tater_scene_keys)) tater_dirty_bands=3;
         tater_prev_buttons=buttons;
         tater_prev_keys=keys;
     }

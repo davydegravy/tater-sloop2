@@ -58,8 +58,8 @@ def py_ok(operation,*args):
 
 
 def check_sender_features(directory,song):
-    # Both packs use T2C4. An older device can still read the first one.
-    # The '+' in each title is byte 43, but only the condition opcode needs the new firmware.
+    # All three packs use T2C4. Detect actual opcodes, including nested answer
+    # effects. The '+' in each title has the same byte value as ECHO_THROW.
     def pack(condition):
         lesson=directory/'01-feature.md'
         lesson.write_text('# Lesson 1: Practice + listen\n\n## Steps\n\n'
@@ -67,13 +67,28 @@ def check_sender_features(directory,song):
         return course_image([lesson],song)
     legacy,extended=pack('playing'),pack('playing and echo throw')
     assert legacy[4]==1 and extended[4]==2 and legacy[32:36]==extended[32:36]==b'T2C4'
+    lesson=directory/'01-feature.md'
+    lesson.write_text('# Lesson 1: Practice + listen\n\n## Steps\n\n'
+                      '1. **Card:** Replace the current song?\n'
+                      '   - **OCT-:** Keep song\n   - **OCT+:** Start empty → start empty song\n')
+    fresh=course_image([lesson],song)
+    assert fresh[4]==3
+    lesson.write_text('# Lesson 1: Fresh\n\n## Steps\n\n1. **Setup:** start empty song\n')
+    assert course_image([lesson],song)[4]==3
+    lesson.write_text('# Lesson 1: Compose\n\n## Steps\n\n1. **Strip:** Make a beat. *(confirm section loads)*\n'
+                      '   - **OCT+:** Done\n')
+    assert course_image([lesson],song)[4]==3
+    fake_v2=fresh[:4]+b'\2'+fresh[5:]
+    assert not py_ok(parse_course,fake_v2)
     fake_legacy=extended[:4]+b'\1'+extended[5:]
     assert not py_ok(parse_course,fake_legacy)
     def unexpected(packet):
         raise AssertionError(f'An incorrectly labelled pack reached device request {packet[0]}')
     assert not py_ok(send_course,fake_legacy,unexpected)
+    assert not py_ok(send_course,fake_v2,unexpected)
     for image,formats,allowed in ((extended,[1,2,3,4],False),(extended,[1,2,3,4,0x40],True),
-                                  (legacy,[1,2,3,4],True)):
+                                  (legacy,[1,2,3,4],True),(extended,[1,2,3,4,0x40,0x41],True),
+                                  (fresh,[1,2,3,4,0x40],False),(fresh,[1,2,3,4,0x40,0x41],True)):
         calls=[]
         def exchange(packet):
             op=packet[0]
@@ -91,7 +106,7 @@ def check_sender_features(directory,song):
             except ValueError as e:
                 assert 'firmware' in str(e).lower() or 'step 1' in str(e).lower(),e
             else:
-                raise AssertionError('An earlier format-4 device accepted an echo throw condition.')
+                raise AssertionError('An incompatible device accepted an unsupported course operation.')
             assert calls==[0,14],calls
 
 
@@ -158,7 +173,8 @@ def verify(directory,paths):
         test(tag,value)
     test('UNTIL',rec(1)*8,True)
     test('RIGHT',b'Go\0\x02\x01\x07',True)
-    check(replace(empty,flags=4),False)
+    check(replace(empty,flags=4),True)
+    check(replace(empty,flags=8),False)
     check(replace(empty,fields=empty.fields*2),False)
     print(f'{len(lessons)} lessons and {total} steps passed both readers. '
           f'{raw_fields["Hint"]} hints, {raw_fields["Robot"]} robot sequences, '

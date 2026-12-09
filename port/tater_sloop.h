@@ -66,7 +66,7 @@ UI_SMALL static void tater_open(void)
     tater_capture = mask;
     tater_point_buttons = mask;
     tater_view = TATER_WELCOME;
-    tater_visible = tater_arm_after_paint = 1;
+    tater_cover_page = tater_visible = tater_arm_after_paint = 1;
     tater_dirty_bands = 3;
 #endif
 }
@@ -74,7 +74,6 @@ UI_SMALL static void tater_open(void)
 UI_SMALL static void tater_before_draw(void)
 {
     uint32_t answer = tater_answer;
-    tater_cover_page = tater_visible; /* While ui_draw runs, the full card covers all page writes. */
 #ifdef TATER_COURSE_H
     if (tater_view==TATER_LAST_LESSON) {
         if (!tater_arm_after_paint && fm1_ms-tater4.since>=2500u) tater_detached();
@@ -93,7 +92,6 @@ UI_SMALL static void tater_before_draw(void)
             } else tater4.oct_since=0;
         }
         tater_tick_lesson();
-        tater_cover_page=tater_visible;
         return;
     }
 #endif
@@ -253,9 +251,9 @@ static void tater_draw_lesson(void)
 UI_SMALL static void tater_after_draw(void)
 {
     uint8_t bands = tater_dirty_bands;
-    tater_cover_page = 0; /* Other consumers, including the card itself, may use the LCD. */
     if (!tater_visible || !bands)
         return;
+    tater_cover_page = 0; /* Only the overlay's own draw may cover it. */
     for (int band = 0; band < 2; band++) {
         if (!(bands & (1u << band)))
             continue;
@@ -279,6 +277,7 @@ UI_SMALL static void tater_after_draw(void)
         cv_oy = 0;
         cv_blit(0,top);
     }
+    tater_cover_page = 1; /* Protect it between frames, including stock input handling. */
     tater_dirty_bands = 0; /* Our own LCD windows have just repainted these rows. */
     if (tater_arm_after_paint) {
         lcd_sync();

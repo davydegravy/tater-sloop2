@@ -63,7 +63,7 @@ class Shot:
 
 
 def run_shot(emulator, firmware, output, *, duration, usb=(), flash=None, keys=None,
-             cable=True, flash_cut=None, timed_lcd=False, record_usb_audio=False):
+             cable=True, flash_cut=None, timed_lcd=False, record_usb_audio=False, trace_lcd=False):
     """Start a new virtual FM-1. `usb` contains (emulated ms, whole MIDI message) pairs.
 
     Use the same scratch `flash` path across shots to reboot and keep flash. Leave it
@@ -96,6 +96,8 @@ def run_shot(emulator, firmware, output, *, duration, usb=(), flash=None, keys=N
         if not cable:
             raise ValueError("recording USB audio requires a virtual USB cable")
         env["FM1_USB_WAV"] = str(output / "usb-audio.s16le")
+    if trace_lcd:
+        env["FM1_LCD_TRACE"] = "1"
     if timed_lcd:
         env["FM1_LCD_TIMED"] = "1"
 

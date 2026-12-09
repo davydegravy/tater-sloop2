@@ -65,9 +65,11 @@ applies the [marked calls](sloop-2.8.5.patch), and copies the [shared card](../p
 [SLOOP implementation](tater_sloop.h) into that build tree. The submodule remains the stock comparison.
 GitHub Actions uses the same command and stock toolchain to create the fitted package.
 
-The input hook keeps the two octave buttons through release. The LCD hook marks each affected half of the
-screen, and the outer UI loop repaints those halves after SLOOP finishes. On dismissal the fit clears to
-the current theme color and requests a stock page redraw. On the empty-pack start card, [OCT+] reports
+The input hook keeps the two octave buttons through release. The [LCD clipper](tater_lcd_clip.h) keeps
+stock pixel transfers outside the active card, strip or corner reminder. When a bitmap crosses the
+corner, the visible rows retain their original source stride. The player draws its text and control
+outlines together in SLOOP's canvas. It requests a stock redraw when previously covered pixels become
+visible again. The [LCD bus check](experiments/lcd_overlay_host.c) verifies every transmitted pixel. On the empty-pack start card, [OCT+] reports
 that no lessons are loaded. [OCT-] returns to the instrument from either view.
 
 The [host check](experiments/start_card_host.c) uses the fitted drawing and input functions with SLOOP's
