@@ -24,7 +24,7 @@
   const u32 = v => [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, v >>> 24];
   const delay = ms => new Promise(r => setTimeout(r, ms));
   let preset, requests, slot, written, chip, key, prompts, approve, upgrades, repoBytes, courseBytes, replyError, changes;
-  let range, logical, replies, capacity;
+  let range, logical, replies, capacity, refuseFirmware;
   const input = {id:"test-in", type:"input", name:"FM-1", state:"connected", open:async()=>{}, onmidimessage:null};
   const reply = bytes => queueMicrotask(() => input.onmidimessage?.({data:Uint8Array.from(bytes)}));
   const nextRead = () => {
@@ -52,6 +52,7 @@
     if (b[1] === 34) {
       upgrades++;
       assert(preset === "boot", "firmware write requires MIDI MODE");
+      if (refuseFirmware) { reply(frame(0, [23])); return; }
       range = [[0,512],[512,512],[logical.length-128,256],[0xf0000000,8]];
       nextRead(); return;
     }
@@ -155,7 +156,7 @@
     const reset = (kind = "course") => {
       preset = kind; requests = []; slot = [3,0,3,3]; written = []; prompts = []; approve = true;
       replyError = false; changes = false; corrupt = false; upgrades = 0; replies = 0;
-      key = 0x980f; chip = 0x856014; capacity = 1048576;
+      key = 0x980f; chip = 0x856014; capacity = 1048576; refuseFirmware = false;
     };
     const until = async (check, what) => {
       for (let i = 0; i < 3000; i++) { if (check()) return; await delay(10); }
@@ -188,7 +189,7 @@
       const msg = el(id === "tater-boot" ? "boot-status" : "tater-status").textContent;
       assert(msg.includes(expected), id + " expected " + expected + "; got " + msg);
       collectMessages();
-      const technical = /\b(?:JEDEC|Puya|P25Q80|UC25HQ80|0x[0-9a-f]+|chip key|flash chip|FM-1_900|status \d+)\b|https?:\/\//i;
+      const technical = /\b(?:JEDEC|Puya|P25Q80|UC25HQ80|0x[0-9a-f]+|chip key|flash chip|FM-1_900|status \d+)\b|https?:\/\/|davydegravy\.github\.io/i;
       assert(!visibleMessages.some(s => technical.test(s)), "friendly installer wording: " + visibleMessages.find(s => technical.test(s)));
     };
     const connection = state => {
@@ -264,6 +265,16 @@
                   "lesson status after restart");
       assert(!requests.some(op => op >= 3 && op <= 5) && stage() === "lessons" && el("learn-next").hidden,
              "verified lesson status without writing a course");
+      if (!existing) {
+        reset("wrong");
+        await press("tater-send", "No matching");
+        assert(!requests.includes(2) && !emptyLessons() && el("learn-next").hidden,
+               "discard old empty status when a different FM-1 is checked");
+      } else {
+        connection("disconnected");
+        assert(/disconnect/i.test(setup()) && !/already installed/i.test(setup()), "clear inventory when the FM-1 disconnects");
+        connection("connected");
+      }
     }
     for (const change of [() => chip = 0xffffff, () => key = 1, () => capacity = 0x80000]) {
       reset("boot"); change(); await press("tater-boot", "not compatible");
@@ -271,6 +282,10 @@
     }
     reset("boot"); approve = false; await press("tater-boot", "cancelled");
     assert(!upgrades && prompts.length === 1, "cancelled firmware");
+    reset("boot"); refuseFirmware = true; await press("tater-boot", "refused");
+    assert(upgrades === 1 && !replies && stage() === "firmware", "refused firmware stays on the firmware step");
+    refuseFirmware = false; await press("tater-boot", "Firmware sent");
+    assert(upgrades === 2 && replies === 3 && stage() === "lessons", "firmware retry");
   }
   window.addEventListener("load", () => check().then(()=>{
     document.documentElement.dataset.testResult="PASS";

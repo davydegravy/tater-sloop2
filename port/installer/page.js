@@ -110,41 +110,54 @@ export function attachTater(api, spec) {
 
   let stopWatching = () => {};
   let checkingRestart = null;
-  function watchRestart(access) {
+  function watchRestart(access, knownLink) {
     stopWatching();
-    let active = true, timer;
+    let active = true, timer, attempts = 0;
+    const keyOf = port => port.type + ":" + port.id;
+    const portsOf = link => [link.input, link.output].map(keyOf);
+    let verified = knownLink ? portsOf(knownLink) : null;
     const states = new Map();
     for (const port of [...access.inputs.values(), ...access.outputs.values()])
-      states.set(port.type + ":" + port.id, port.state);
+      states.set(keyOf(port), port.state);
     async function inspect() {
-      if (!active || api.busy() || checkingRestart) return;
+      if (!active || api.busy() || verified) return;
       const unit = await findTater(access);
       if (!unit) return;
       try {
         const slots = await readCourseSlots(op => exchange(unit.link, op, [], 800));
-        if (active && !api.busy()) {
+        if (active && !api.busy() && !unit.link.lost) {
           describeLessons([1, 2, 0].find(kind => slots.includes(kind)) ?? 3);
-          stopWatching();
+          verified = portsOf(unit.link);
         }
       } finally { unit.link.close(); }
     }
-    function schedule() {
+    function schedule(delay = 300) {
       clearTimeout(timer);
       timer = setTimeout(() => {
-        if (active && !api.busy()) {
+        if (active && !api.busy() && !verified) {
           if (checkingRestart) { schedule(); return; }
-          // Reconnecting can briefly expose only one port. A new connection
-          // triggers a fresh check; the Send button always checks again.
-          checkingRestart = inspect().catch(() => {}).finally(() => { checkingRestart = null; });
+          // Either USB port can appear before TATER is ready to answer.
+          checkingRestart = inspect().catch(() => {}).finally(() => {
+            checkingRestart = null;
+            if (active && !verified && !api.busy() && ++attempts < 4) schedule(700 * attempts);
+          });
         }
-      }, 300);
+      }, delay);
     }
     function changed(event) {
       const port = event.port;
-      const key = port.type + ":" + port.id;
+      const key = keyOf(port);
       if (states.get(key) === port.state) return; // An open port also receives statechange.
       states.set(key, port.state);
-      if (port.state === "connected") schedule();
+      if (port.state === "disconnected" && verified?.includes(key)) {
+        verified = null;
+        stage("firmware", "FM-1 disconnected. Reconnect it and wait for TATER to check your lessons.");
+        el("boot-status").textContent = "";
+        el("boot-bar").value = 0;
+        el("tater-status").textContent = "";
+        el("tater-bar").value = 0;
+      }
+      if (!verified && port.state === "connected") { attempts = 0; schedule(); }
     }
     access.addEventListener?.("statechange", changed);
     stopWatching = () => {
@@ -152,19 +165,21 @@ export function attachTater(api, spec) {
       clearTimeout(timer);
       access.removeEventListener?.("statechange", changed);
     };
-    schedule();
+    if (!verified) schedule();
   }
   async function operate(prefix, handle) {
     if (api.busy()) return;
     const message = value => { el(prefix + "-status").textContent = value; };
     const progress = percent => { el(prefix + "-bar").value = percent; };
     let nextFocus = prefix === "boot" ? boot : send;
-    api.lock(true); boot.disabled = send.disabled = true; progress(0);
-    if (setup.dataset.stage === "complete") {
-      stage(prefix === "boot" ? "firmware" : "lessons", "Checking the connected FM-1…");
-      el("tater-status").textContent = "";
-      el("tater-bar").value = 0;
+    stopWatching();
+    api.lock(true); boot.disabled = send.disabled = true;
+    for (const part of ["boot", "tater"]) {
+      el(part + "-status").textContent = "";
+      el(part + "-bar").value = 0;
     }
+    const checkingMessage = "Checking the connected FM-1…";
+    stage("firmware", checkingMessage);
     if (choice) choice.disabled = true;
     try {
       if (!navigator.requestMIDIAccess || !window.isSecureContext)
@@ -173,6 +188,8 @@ export function attachTater(api, spec) {
       if (checkingRestart) await checkingRestart; // One reader per MIDI input.
       nextFocus = (await handle(access, message, progress)) ?? nextFocus;
     } catch (e) {
+      if (el("setup-status").textContent === checkingMessage)
+        stage("firmware", "Couldn’t confirm the connected FM-1. See the message in the step you just tried.");
       if (e.name === "NotAllowedError" || e.name === "SecurityError")
         message("Allow this page to use your MIDI device, then try again.");
       else if (["TypeError", "InvalidStateError", "NetworkError"].includes(e.name))
@@ -240,6 +257,7 @@ export function attachTater(api, spec) {
         }, progress);
       if (slot === null) {
         message("Lesson installation cancelled.");
+        watchRestart(access, unit.link);
       } else {
         stage("complete", "Setup complete. Your FM-1 is ready to play.");
         message(`Your lessons are ready. ${course.title} is installed on your FM-1.`);
