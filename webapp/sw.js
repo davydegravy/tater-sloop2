@@ -4,9 +4,9 @@
 // https, so Web MIDI asks as usual (a downloaded file on Android opens as content://, where Chrome refuses MIDI).
 // Online the network always wins (the page as published, never an old one); the copy is only the fallback.
 // A new site (any file changed) is a new sw.js: the new copy replaces the old one.
-const STAMP = "86b7ca99a03959051f59";                          // version + a hash of the files
+const STAMP = "0111948ec9a464e58b5f";                          // version + a hash of the files
 const CACHE = "tater-sloop2-site-" + STAMP;
-const FILES = ["editor/", "editor/FUKIAI-LICENSE.txt", "editor/fukiai.ttf", "editor/preview-worklet.js", "editor/preview.js", "editor/sloop-preview.wasm", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "installer/", "sloop.webmanifest", "../firmware/tater-09bbb85bd38c.fwsc", "../firmware/lessons-0ee60d4538dc.tater", "../firmware/SHA256SUMS", "editor/sloop-editor.html", "installer/boot.js", "installer/course.js", "installer/page.js", "installer/runtime.js", "installer/installer.css", "installer/tater.png", "installer/tater-icon.png", "installer/lesson-sans.woff", "installer/screens/melody.png", "installer/screens/drums.png", "installer/screens/notes.png", "installer/screens/effects.png"];                          // relative to this file
+const FILES = ["editor/", "editor/FUKIAI-LICENSE.txt", "editor/fukiai.ttf", "editor/preview-worklet.js", "editor/preview.js", "editor/sloop-preview.wasm", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "installer/", "sloop.webmanifest", "../firmware/tater-755aafc37594.fwsc", "../firmware/lessons-0ee60d4538dc.tater", "../firmware/SHA256SUMS", "editor/sloop-editor.html", "installer/boot.js", "installer/course.js", "installer/page.js", "installer/runtime.js", "installer/installer.css", "installer/tater.png", "installer/tater-icon.png", "installer/lesson-sans.woff", "installer/screens/melody.png", "installer/screens/drums.png", "installer/screens/notes.png", "installer/screens/effects.png"];                          // relative to this file
 const KEEP = new Set(FILES.map((f) => new URL(f, self.location).href));
 
 const key = (url) => {                              // the copy's name of a request: no query, index.html = the folder

@@ -121,14 +121,14 @@
     <p>Hold <kbd>OCT−</kbd> alone while powering on for USB rescue. For device recovery, see <a href="https://github.com/kurogedelic/FM-1-transporter">FM-1-transporter</a>. To return to the original firmware, get the M-UPGRADE updater and official FM-1 firmware from <a href="https://www.m-vave.com/download">M-VAVE Downloads</a>.</p>
   </details>
   <p>Built on <a href="https://github.com/isod89/sloop-fm1/tree/v2.8.5">SLOOP 2.8.5 by isod89</a> and <a href="https://github.com/hugelton/Felucca">Felucca</a> by Leo Kuroshita, Hügelton Instruments.</p>
-  <p>Fonts include Google Sans and Terminus. Sounds include the Versilian Studios collections and the Hügelton Sample Pack. TATER is an independent project. <a href="../../licenses/LICENSING.md">Licences and credits</a> · <a href="https://github.com/davydegravy/tater-sloop2#source-and-credit">Lesson credits</a> · <a href="https://github.com/davydegravy/tater-sloop2/tree/af210f6ea27f282cd1db214f8700fdf1a9106707">TATER source and build instructions</a> · <a href="https://github.com/jvitkauskas/m-bootloader">m-bootloader</a></p>
+  <p>Fonts include Google Sans and Terminus. Sounds include the Versilian Studios collections and the Hügelton Sample Pack. TATER is an independent project. <a href="../../licenses/LICENSING.md">Licences and credits</a> · <a href="https://github.com/davydegravy/tater-sloop2#source-and-credit">Lesson credits</a> · <a href="https://github.com/davydegravy/tater-sloop2/tree/c10be6f4f7af41d09b647f8a1b43957cf11c1c72">TATER source and build instructions</a> · <a href="https://github.com/jvitkauskas/m-bootloader">m-bootloader</a></p>
 </footer>
 
 </main>
 <script type="module">
 import * as api from "./runtime.js";
 import {attachTater} from "./page.js";
-const spec = {"firmware": "../../firmware/tater-09bbb85bd38c.fwsc", "firmwareSHA": "09bbb85bd38c75929425115e9a12a28806b6471da076730bb15522e6f416f7dc", "course": "../../firmware/lessons-0ee60d4538dc.tater", "courseSHA": "0ee60d4538dc6492ef8359620a1e4c1e674d7019d60d849530e9326c985d1b3f", "flashBytes": 602112, "key": 38927, "courses": [{"id": "make-a-song", "title": "Learn How to Make a Song", "author": "", "count": 30, "course": "../../firmware/lessons-0ee60d4538dc.tater", "courseSHA": "0ee60d4538dc6492ef8359620a1e4c1e674d7019d60d849530e9326c985d1b3f"}]};
+const spec = {"firmware": "../../firmware/tater-755aafc37594.fwsc", "firmwareSHA": "755aafc375948e963296cde44f05366ff58b74ae7b265c1a4eea123d4fd8b636", "course": "../../firmware/lessons-0ee60d4538dc.tater", "courseSHA": "0ee60d4538dc6492ef8359620a1e4c1e674d7019d60d849530e9326c985d1b3f", "flashBytes": 602112, "key": 38927, "courses": [{"id": "make-a-song", "title": "Learn How to Make a Song", "author": "", "count": 30, "course": "../../firmware/lessons-0ee60d4538dc.tater", "courseSHA": "0ee60d4538dc6492ef8359620a1e4c1e674d7019d60d849530e9326c985d1b3f"}]};
 attachTater(api, spec);
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("../sw.js").catch(() => {});
 </script>
