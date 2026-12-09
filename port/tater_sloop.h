@@ -45,7 +45,19 @@ UI_SMALL static void tater_brand(void)
         p += pairs;
     }
     tater_center_line(4, 1, "Tater");
-    tater_center_line(155, 0, "for Sloop 2.8.5");
+#ifdef TATER_COURSE_H
+    if (tater_data) { tater_center_line(155,0,TATER_CAPTION_TEXT); return; }
+#endif
+    /* The stock font folds lower case to capitals. Keep the course lettering
+     * on the boot and empty-pack screens without storing the whole lesson font. */
+    if (cv_oy<0) {
+        for (int y=0; y<TATER_CAPTION_H; ++y) {
+            const uint8_t *row=tater_caption_bits + y*((TATER_CAPTION_W+7)/8);
+            for (int x=0; x<TATER_CAPTION_W; ++x)
+                if (row[x/8] & (128u >> (x%8)))
+                    cv_pset(120-TATER_CAPTION_W/2+x,155+TATER_CAPTION_TOP+y,TATER_INK);
+        }
+    }
 }
 
 /* The optional stock splash remains in the pinned firmware. */

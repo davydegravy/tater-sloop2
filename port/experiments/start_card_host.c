@@ -69,7 +69,6 @@ int main(int argc, char **argv)
     sloop_splash();
     lcd_sync();
     check_text(4,&FONT_L,"Tater");
-    check_text(155,&FONT_S,"for Sloop 2.8.5");
     check_text(208,&FONT_S,"based on Felucca");
     if (argc==3) capture(argv[1]);
     memcpy(welcome,display,sizeof display);

@@ -7,7 +7,7 @@ import sys
 
 PORT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PORT))
-from tater_splash import photo
+from tater_splash import caption, photo
 
 
 def verify(filename):
@@ -23,8 +23,15 @@ def verify(filename):
             i = pixels[(y//2)*w+src_x] if 0 <= src_x < w else 0
             assert actual[(40+y)*240+x] == expected[i], (filename,x,40+y)
 
+    line = caption("for Sloop 2.8.5")
+    for y in range(line.height):
+        for x in range(240):
+            u = x - (120-line.width//2)
+            ink = 0 <= u < line.width and line.getpixel((u,y))
+            assert actual[(155+y)*240+x] == (0x9000 if ink else expected[0]), (filename,x,155+y)
+
 
 if __name__ == "__main__":
     for f in sys.argv[1:]:
         verify(f)
-    print("Boot and welcome render the installer photograph across both LCD bands.")
+    print("Boot and welcome render the installer photograph and exact mixed-case caption across both LCD bands.")
