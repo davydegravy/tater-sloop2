@@ -25,7 +25,7 @@
    - **Do:** press SEQ
    - **Until:** page is DRUMS grid
    - **Hint:** Tap [SEQ] again: / its pages take turns.
-7. **Strip:** Extra kicks: [8] and [16].
+7. **Strip top:** Extra kicks: [8] and [16].
    - **Do:** tap box 8 16
    - **Until:** drums has KICK on boxes 8 16
    - **Hint:** Tap the blinking keys.
@@ -52,9 +52,9 @@
 14. **Strip:** Press [PLAY] to stop.
     - **Do:** press PLAY
     - **Until:** stopped
-15. **Card:** _Sections / Hold [SAVE]. / [1] to [4]: play A to D. / [5] to [8]: save A to D. // Save your changes before / you switch sections.
+15. **Card:** _Cheat sheet / Hold [SAVE]. / [1] to [4]: play A to D. / [5] to [8]: save A to D. // Save your changes / before switching.
     - **OCT+:** Done
 
 ## Notes for the AI assistant
 
-The working loop and A start with the same first bar of C. B is a separate save destination. The learner must create a new save event even if B already exists. During playback a single section recall takes effect at the next bar boundary. [Original lesson and tester notes](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/16-eight-patterns.md) · [SLOOP 2.8.5 guide](../firmware/GUIDE.md)
+The working loop and A start with the same first bar of C. B is a separate save destination. The learner must create a new save event even if B already exists. During playback a single section recall takes effect at the next bar boundary. [Original lesson](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/16-eight-patterns.md) · [SLOOP 2.8.5 guide](../firmware/GUIDE.md)

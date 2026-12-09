@@ -12,9 +12,9 @@
 ## Steps
 
 1. **Setup:** song HOUSE ONE section C, 1 bar; drums empty; mute bass lead chords; track bass; page TRACKS
-2. **Card:** In lesson 1 the FM-1 / played a sequence / too fast for hands. / A sequencer played it. // Let's learn how / to use a sequencer. *(beginners only)*
+2. **Card:** In lesson 1 the FM-1 / played a sequence / too fast for hands. / A sequencer played it. // Let's learn how / to use a sequencer.
    - **OCT+:** Go
-3. **Card:** A sequencer is / a row of boxes. / A light walks along them. / When it steps on a box / with a sound in it, / the sound plays. *(beginners only)*
+3. **Card:** A sequencer is / a row of boxes. / A light walks along them. / When it steps on a box / with a sound in it, / the sound plays.
    - **OCT+:** Next
 4. **Strip:** Turn [ALGORITHM] / right to track 4 (drums).
    - **Do:** turn ALGORITHM right 3
@@ -33,7 +33,7 @@
    - **Until:** drums has KICK on box 1
    - **Hint:** Tap the blinking key.
    - **Page:** DRUMS grid
-9. **Strip:** Press [PLAY]. / Watch the light walk.
+9. **Strip top:** Press [PLAY]. / Watch the light walk.
    - **Do:** press PLAY
    - **Until:** playing
    - **Wait:** 2 bars
@@ -54,6 +54,8 @@
     - **Do:** press PLAY
     - **Until:** stopped
 17. **Card:** That's a sequencer: / boxes, and a light / that walks along them. // You just programmed / your first beat.
+    - **OCT+:** Next
+18. **Card:** _Cheat sheet / Track 4 is drums. / Tap [SEQ] for the grid. / Tap a white key to add / or remove a kick. / [PLAY] starts the beat.
     - **OCT+:** Done
 
 ## Notes for the tutor

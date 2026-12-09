@@ -10,7 +10,7 @@
 ## Steps
 
 1. **Setup:** song HOUSE ONE section C; track drums; page TRACKS
-2. **Card:** A section holds a loop: / all four tracks together. // Save this loop in A. / Then try changing it.
+2. **Card:** The FM-1 holds one song. / Each section is a loop / with all four tracks. // Let's save a copy in A / before changing it.
    - **OCT+:** Go
 3. **Card:** Hold [SAVE] to see / four sections. // [1] to [4]: load A to D. / [5] to [8]: save A to D.
    - **OCT+:** Next
@@ -24,7 +24,7 @@
 6. **Strip:** Press [PLAY].
    - **Do:** press PLAY
    - **Until:** playing
-7. **Card:** Listen for the drums. / Now clear them from / the loop you are hearing. / Section A keeps a copy.
+7. **Card:** Section A now holds / a copy of all four tracks. // Clear the working drums. / Loading A will bring / the saved drums back.
    - **OCT+:** Next → page TRACKS
 8. **Strip:** Hold [REC] for 2 seconds.
    - **Do:** hold REC, wait 2.5
@@ -47,11 +47,11 @@
 14. **Strip:** Press [PLAY] to stop.
    - **Do:** press PLAY
    - **Until:** stopped
-15. **Card:** For the whole song, / open SLOOP's editor. / In Song & sections, / choose Export this song.
+15. **Card:** SLOOP saves your loop / when stopped and idle. // To keep several songs, / export each one in / SLOOP's web editor.
    - **OCT+:** Next
-16. **Card:** The song file keeps / the loop, A to D, and / their playing order. // To share the sound, / record the FM-1 over USB.
+16. **Card:** The song file keeps / the loop, A to D, and / their playing order. // To share the sound, / record over USB.
    - **OCT+:** Next
-17. **Card:** _Keep your music / Hold [SAVE]. / Tap [5] to save A. / Tap [1] to load A. // Whole song with all parts: / Export this song.
+17. **Card:** _Cheat sheet / Hold [SAVE]. / Tap [5] to save A. / Tap [1] to load A. // In the editor, choose / Export this song.
    - **OCT+:** Done
 
 ## Notes for the tutor

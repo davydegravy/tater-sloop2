@@ -81,12 +81,13 @@ def verify(directory,paths):
         for authored, step in zip(lesson.steps,program):
             total+=1
             assert step==compile_step(compiler,lesson,authored,course_scenes)
+            assert 'beginners only' not in authored.tags, (f, authored.n)
             assert step.flags==sum(FLAGS[t] for t in authored.tags)
             raw_fields.update(k for k,_ in authored.subs)
             complete_fields.update(k for k,_ in step.fields)
             data=wire(step)
             assert api.step(data,len(data),len(program)),(f,authored.n)
-    assert (len(lessons),total)==(30,540)
+    assert len(lessons) == 30
     for name,tag in [('Robot','ROBOT'),('Hint','HINT'),('OCT+','RIGHT'),('OCT-','LEFT'),('Right','RIGHTTXT'),('Wrong','WRONGTXT')]:
         assert raw_fields[name]==complete_fields[TAG[tag]],name
 

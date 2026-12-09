@@ -23,17 +23,17 @@
    - **Until:** drums picked CLAP
    - **Hint:** Tap [BLACK 4] until / SOUND says CLAP.
    - **Page:** DRUMS grid
-5. **Strip:** Claps on [5] and [13]: / with the snares.
+5. **Strip top:** Claps on [5] and [13]: / with the snares.
    - **Do:** tap box 5 13
    - **Until:** drums has CLAP on boxes 5 13
    - **Hint:** Tap each blinking key.
 6. **Reply:** Good.
-7. **Strip top:** Pick the low tom: tap [BLACK 7].
+7. **Strip top:** Pick the low tom. / Tap [BLACK 7].
    - **Do:** tap black 7
    - **Until:** drums picked TOM L
    - **Hint:** Tap [BLACK 7] until / SOUND says TOM L.
    - **Page:** DRUMS grid
-8. **Strip:** A low tom on [15].
+8. **Strip top:** A low tom on [15].
    - **Do:** tap box 15
    - **Until:** drums has TOM L on box 15
    - **Hint:** Tap the blinking key.
@@ -42,12 +42,12 @@
    - **Until:** drums picked TOM H
    - **Hint:** Tap [BLACK 7] until / SOUND says TOM H.
    - **Page:** DRUMS grid
-10. **Strip:** A high tom on [16].
+10. **Strip top:** A high tom on [16].
     - **Do:** tap box 16
     - **Until:** drums has TOM H on box 16
     - **Hint:** Tap the blinking key.
 11. **Reply:** Nice.
-12. **Card:** [KNOB1] goes through / all 16 drums. // Turn it. The SOUND dial / shows the name.
+12. **Card:** [KNOB1] goes through / all 16 drums. // Turn it and watch / the name under SOUND.
     - **OCT+:** Next
 13. **Strip top:** Try more drums: turn / [KNOB1], tap a box. / [OCT+] when done.
     - **OCT+:** Done
@@ -65,10 +65,10 @@
 17. **Setup:** unmute; play
 18. **Strip:** The whole band, / with your drum kit.
     - **Wait:** 4 bars
-19. **Strip top:** Press [PLAY] to stop.
+19. **Strip:** Press [PLAY] to stop.
     - **Do:** press PLAY
     - **Until:** stopped
-20. **Card:** _The drum kit / 16 sounds in a kit. / Pick one: a black key. / Its other drum: tap again. / All 16: [KNOB1]. / A new kit: [PRESETS].
+20. **Card:** _Cheat sheet / 16 sounds in a drum kit. / Pick one: a black key. / Tap again for its partner. / All 16: [KNOB1]. / New kit: [PRESETS].
     - **OCT+:** Done
 
 ## Notes for the tutor

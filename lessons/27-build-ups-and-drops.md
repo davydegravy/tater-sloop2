@@ -27,9 +27,9 @@
 6. **Strip:** The chords: / [GLO] and [3].
    - **Do:** hold GLO, tap box 3
    - **Until:** chords is not muted
-7. **Strip:** Announce it with a fill: [GLO] and [10].
+7. **Strip:** Announce it with a fill: / [GLO] and [10].
    - **Do:** hold GLO, tap box 10
-8. **Strip:** The drop: [GLO] and [2]. The tune arrives.
+8. **Strip:** The drop: [GLO] and [2]. / The tune arrives.
    - **Do:** hold GLO, tap box 2
    - **Until:** lead is not muted
 9. **Reply:** That is / a drop.
@@ -46,7 +46,7 @@
 14. **Strip:** Press [PLAY] to stop.
     - **Do:** press PLAY
     - **Until:** stopped
-15. **Card:** _Build-ups and drops / Build: a little at a time. / Drop: all at once. // Mute a track, / then bring it back / with a bang.
+15. **Card:** _Cheat sheet / Build a little at a time. / Drop all at once. // To mute or bring back / a track, hold [GLO] / and tap [1] to [4].
     - **OCT+:** Done
 
 ## Notes for the AI assistant
@@ -55,4 +55,4 @@ With four tracks, the build starts with drums alone. Add bass first, then the pi
 
 The exercise preserves the snare fill on boxes 13–16 and the learner's timing. Encourage one change every four or eight bars and listen for the return of the kick on a strong beat. [Mix and fill controls](../firmware/GUIDE.md#7-the-layers)
 
-[Original lesson and tester notes](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/27-build-ups-and-drops.md)
+[Original lesson](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/27-build-ups-and-drops.md)

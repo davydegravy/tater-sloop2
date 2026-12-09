@@ -15,6 +15,7 @@ from tempfile import TemporaryDirectory
 from PIL import Image
 
 from five_step_emulator import DONE, HOST, LOCAL, STEP, WELCOME, save_screen
+from course_scene_check import bounds
 from course_walk import scratch_flash
 from hello_host_emulator import GUIDE, STATE, Request, run
 from hello_scene_check import host_renderer, rgb565
@@ -51,7 +52,7 @@ def next_card():
 
 
 def lesson2(step):
-    if step in (2,3,7,12,13,17):
+    if step in (2,3,7,12,13,17,18):
         return next_card()
     if step in (1,14):
         return [],[Check(2200,READY)]
@@ -135,11 +136,11 @@ def backup_requests(objects):
                                     for r in requests_for_reads(obj,objects[obj][0]))]
 
 
-def verify(emulator, firmware, pack, seed, output, number, experienced):
+def verify(emulator, firmware, pack, seed, output, number):
     output.mkdir(parents=True)
     image=pack.read_bytes()
     all_lessons,_=parse_course(image)
-    expected=[i for i,step in enumerate(all_lessons[number-1],1) if not (experienced and step.flags & 1)]
+    expected=range(1,len(all_lessons[number-1])+1)
     flash=output/'probe.bin'
     shutil.copyfile(seed,flash)
     session=Session(emulator,firmware,flash,output)
@@ -198,7 +199,7 @@ def verify(emulator, firmware, pack, seed, output, number, experienced):
         wanted,body,reply,ms=next(transcript)
         assert (cmd,data)==(wanted,body),(number,ms,data,body)
         return reply
-    client=begin_hello(lambda d:exchange(GUIDE,d),exchange,image,output/'backups',number,experienced=experienced)
+    client=begin_hello(lambda d:exchange(GUIDE,d),exchange,image,output/'backups',number)
     original,order=disk_song(seed)
     saved=json.loads(client.backup.read_text())
     assert original=={o['id']:base64.b64decode(o['data']) for o in saved['objects']}
@@ -240,7 +241,7 @@ def local_punch_demo(emulator,firmware,pack,seed,output):
     output.mkdir(parents=True)
     flash=output/'flash.bin'
     scratch_flash(seed,pack,18,flash)
-    panels=(tap('OCTUP',2400)+tap('OCTUP',3350)+tap('OCTUP',5600)+tap('PLAY',6900)
+    panels=(tap('OCTUP',2100)+tap('OCTUP',2600)+tap('OCTUP',3350)+tap('OCTUP',5600)+tap('PLAY',6900)
             +tap('OCTUP',80000)+tap('OCTUP',81800)+tap('OCTUP',131000))
     observations=[(5400,2,0),(6700,3,0),(7400,4,0),(79000,4,0),
                   (80400,4,7),(81200,5,0),(130000,6,0),(131250,6,3)]
@@ -254,11 +255,12 @@ def local_punch_demo(emulator,firmware,pack,seed,output):
     save_screen(hint_shot,screen)
     lessons,_=parse_course(pack.read_bytes())
     scene,=lessons[17][3].all('HINT')
-    top=scene[0]
-    assert 0<top<240
+    region=bounds(scene)
+    assert region[3]-region[1]<240
     with TemporaryDirectory() as tmp, Image.open(screen) as image:
-        reference=host_renderer(Path(tmp))(scene)
-        assert rgb565(image.crop((0,top,240,240)))==reference[top*480:],screen
+        raw=host_renderer(Path(tmp))(scene,encoder=0)
+        reference=Image.frombytes('RGB',(240,240),raw,'raw','BGR;16')
+        assert rgb565(image.crop(region))==rgb565(reference.crop(region)),screen
     usb=[(at,sysex(GUIDE,STATE)) for at,_,_ in observations]
     usb.extend((at+40,sysex(77,(0,))) for at,_,_ in observations)
     # Taking over from a different guide mode tears down the local player
@@ -318,12 +320,11 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     for name in ('emulator','firmware','pack','seed','output'): parser.add_argument(name,type=Path)
     parser.add_argument('--lessons',nargs='+',type=int,choices=(2,18,28),default=(2,18,28))
-    parser.add_argument('--experienced',action='store_true')
     parser.add_argument('--local-punch',action='store_true',help='also check local timed Show me and progression')
     parser.add_argument('--help-fallback',action='store_true',help='exercise Move on and native Show me with live transport')
     a=parser.parse_args()
     with ThreadPoolExecutor(max_workers=3) as pool:
-        jobs=[pool.submit(verify,a.emulator,a.firmware,a.pack,a.seed,a.output/str(n),n,a.experienced) for n in a.lessons]
+        jobs=[pool.submit(verify,a.emulator,a.firmware,a.pack,a.seed,a.output/str(n),n) for n in a.lessons]
         if a.local_punch: jobs.append(pool.submit(local_punch_demo,a.emulator,a.firmware,a.pack,a.seed,a.output/'local-18'))
         if a.help_fallback: jobs.append(pool.submit(host_help_fallback,a.emulator,a.firmware,a.seed,a.output/'help-fallback'))
         for job in jobs: job.result()

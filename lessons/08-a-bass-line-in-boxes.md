@@ -14,10 +14,10 @@
 1. **Setup:** song HOUSE ONE section C, 1 bar; bass empty; mute lead chords; track bass; page TRACKS
 2. **Card:** In the sequencer, / drums have boxes. / So do the other tracks. / But their boxes / hold notes.
    - **OCT+:** Go
-3. **Strip:** Track 1 is the bass. Play a few keys.
+3. **Strip:** Track 1 is the bass. / Play a few keys.
    - **Do:** tap A3 C4 E4
    - **Until:** played 3 keys
-4. **Strip:** Play the blinking key. It is an A.
+4. **Strip:** Play the blinking key. / It is an A.
    - **Do:** tap A3
    - **Page:** TRACKS
 5. **Strip:** Press [SEQ]: / the piano roll.
@@ -30,35 +30,35 @@
    - **Do:** turn KNOB 1
    - **Until:** KNOB 1 says 2
    - **Page:** NOTES
-8. **Strip top:** Back to NOTE 1. Tap [3].
+8. **Strip:** Back to NOTE 1. Tap [3].
    - **Do:** tap A3
    - **Page:** NOTES
    - **Dial:** KNOB 1 says 1
    - **Until:** bass has notes on box 1
    - **Hint:** Use [KNOB1] to reach 1. / Then tap white key [3].
-9. **Strip top:** Press [PLAY].
+9. **Strip:** Press [PLAY].
    - **Do:** press PLAY
    - **Until:** playing
    - **Keys:** silent
-10. **Strip:** [KNOB1] to 4, then tap [3].
+10. **Strip:** [KNOB1] to 4. Tap [3].
    - **Do:** tap A3
    - **Page:** NOTES
    - **Dial:** KNOB 1 says 4
    - **Until:** bass has notes on boxes 1 4
    - **Hint:** Turn until NOTE says 4. / Then tap white key [3].
-11. **Strip:** [KNOB1] to 7, then tap [3].
+11. **Strip:** [KNOB1] to 7. Tap [3].
    - **Do:** tap A3
    - **Page:** NOTES
    - **Dial:** KNOB 1 says 7
    - **Until:** bass has notes on boxes 1 4 7
    - **Hint:** Turn until NOTE says 7. / Then tap white key [3].
-12. **Strip:** [KNOB1] to 11, then tap [3].
+12. **Strip:** [KNOB1] to 11. Tap [3].
    - **Do:** tap A3
    - **Page:** NOTES
    - **Dial:** KNOB 1 says 11
    - **Until:** bass has notes on boxes 1 4 7 11
    - **Hint:** Turn until NOTE says 11. / Then tap white key [3].
-13. **Strip:** [KNOB1] to 14, then tap [3].
+13. **Strip:** [KNOB1] to 14. Tap [3].
    - **Do:** tap A3
    - **Page:** NOTES
    - **Dial:** KNOB 1 says 14
@@ -68,7 +68,7 @@
 15. **Card:** One note on five steps is / already a bass line. // Now a second note: / a higher A, on [KEY 10].
     - **OCT+:** Next
     - **Keys:** silent
-16. **Strip:** [KNOB1] to 16, then tap [10].
+16. **Strip:** [KNOB1] to 16. Tap [10].
    - **Do:** tap A4
    - **Page:** NOTES
    - **Dial:** KNOB 1 says 16
@@ -80,17 +80,17 @@
 18. **Card:** Make it your own. / [KNOB1]: go to a step. / Play a key: its note / is written there. / [EDIT]: the note there / is deleted.
     - **OCT+:** Start
     - **Keys:** silent
-19. **Strip top:** [OCT+] when done.
+19. **Strip:** [OCT+] when done.
     - **OCT+:** Done
     - **Page:** NOTES
     - **Robot:** turn KNOB 1 right 8, tap C4
 20. **Setup:** page TRACKS; unmute; play
-21. **Strip:** Your bass line, in the song.
+21. **Strip:** Your bass line, / with the band.
     - **Wait:** 4 bars
 22. **Strip:** Press [PLAY] to stop.
     - **Do:** press PLAY
     - **Until:** stopped
-23. **Card:** _The piano roll / Open it: [SEQ]. / Go to a step: [KNOB1]. / Write a note: play a key. / Delete a note: [EDIT].
+23. **Card:** _Cheat sheet / Piano roll: tap [SEQ]. / Pick a step: [KNOB1]. / Write a note: play a key. / Delete a note: [EDIT].
     - **OCT+:** Done
 
 ## Notes for the tutor

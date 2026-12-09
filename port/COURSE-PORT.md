@@ -1,18 +1,18 @@
 # The 30 lessons on SLOOP 2.8.5
 
-The FM-1 runs all 30 lessons and their four-track HOUSE ONE song from one sample slot. The course contains 540 numbered steps, including musical setups, listening time, and both sides of choices. The early hardware trial’s second entry was a short NOTE-dial test. The full course restores **Sixteen boxes** in lesson 2, and the NOTE exercise is in lesson 8.
+The FM-1 runs all 30 lessons and their four-track HOUSE ONE song from one sample slot. The course contains 550 numbered steps, including musical setups, listening time, and both sides of choices. Every lesson ends with a cheat sheet. Lesson 2 teaches the drum grid. Lesson 8 introduces the piano roll.
 
-The original lesson and the fitted teaching file are linked below. The playback report records the covered route, observed steps and actual panel inputs for each lesson. Physical observations of the first trial are recorded separately. [Full-course verification](COURSE-RESULTS.md) · [First hardware trial](NOTE-DIAL-RESULTS.md) · [Authoring vocabulary](WORDS.md)
+The original lesson and the fitted teaching file are linked below. The playback report records the covered route, observed steps and actual panel inputs for each lesson. [Full-course verification](COURSE-RESULTS.md) · [First hardware trial](NOTE-DIAL-RESULTS.md) · [Authoring vocabulary](WORDS.md)
 
 | No. | Fitted lesson | Steps | Teachie Beachie original |
 | ---: | --- | ---: | --- |
-| 1 | [Hello](../lessons/01-hello.md) | 23 | [Hello](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/01-hello.md) |
-| 2 | [Sixteen boxes](../lessons/02-sixteen-boxes.md) | 17 | [Sixteen boxes](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/02-sixteen-boxes.md) |
-| 3 | [Kick, snare, hat](../lessons/03-kick-snare-hat.md) | 21 | [Kick, snare, hat](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/03-kick-snare-hat.md) |
+| 1 | [Hello](../lessons/01-hello.md) | 25 | [Hello](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/01-hello.md) |
+| 2 | [Sixteen boxes](../lessons/02-sixteen-boxes.md) | 18 | [Sixteen boxes](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/02-sixteen-boxes.md) |
+| 3 | [Kick, snare, hat](../lessons/03-kick-snare-hat.md) | 22 | [Kick, snare, hat](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/03-kick-snare-hat.md) |
 | 4 | [The drum kit](../lessons/04-the-drum-kit.md) | 20 | [The drum kit](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/04-the-drum-kit.md) |
-| 5 | [Meet the tracks](../lessons/05-meet-the-tracks.md) | 18 | [Meet the tracks](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/05-meet-the-tracks.md) |
+| 5 | [Meet the tracks](../lessons/05-meet-the-tracks.md) | 19 | [Meet the tracks](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/05-meet-the-tracks.md) |
 | 6 | [Faster, slower, oops](../lessons/06-faster-slower-oops.md) | 23 | [Faster, slower, oops](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/06-faster-slower-oops.md) |
-| 7 | [Your own beat](../lessons/07-your-own-beat.md) | 11 | [Your own beat](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/07-your-own-beat.md) |
+| 7 | [Your own beat](../lessons/07-your-own-beat.md) | 12 | [Your own beat](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/07-your-own-beat.md) |
 | 8 | [A bass line in boxes](../lessons/08-a-bass-line-in-boxes.md) | 23 | [A bass line in boxes](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/08-a-bass-line-in-boxes.md) |
 | 9 | [Pick your sound](../lessons/09-pick-your-sound.md) | 17 | [Pick your sound](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/09-pick-your-sound.md) |
 | 10 | [Record it live](../lessons/10-record-it-live.md) | 20 | [Record it live](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/10-record-it-live.md) |
@@ -20,7 +20,7 @@ The original lesson and the fitted teaching file are linked below. The playback 
 | 12 | [One-finger chords](../lessons/12-one-finger-chords.md) | 16 | [One-finger chords](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/12-one-finger-chords.md) |
 | 13 | [The piano roll](../lessons/13-the-piano-roll.md) | 19 | [The piano roll](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/13-the-piano-roll.md) |
 | 14 | [Mix the tracks](../lessons/14-mix-the-tracks.md) | 11 | [Mix the tracks](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/14-mix-the-tracks.md) |
-| 15 | [Your own loop](../lessons/15-your-own-loop.md) | 15 | [Your own loop](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/15-your-own-loop.md) |
+| 15 | [Your own loop](../lessons/15-your-own-loop.md) | 16 | [Your own loop](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/15-your-own-loop.md) |
 | 16 | [Four sections](../lessons/16-four-sections.md) | 15 | [Eight patterns](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/16-eight-patterns.md) |
 | 17 | [Fills and rolls](../lessons/17-fills-and-rolls.md) | 13 | [Fills and rolls](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/17-fills-and-rolls.md) |
 | 18 | [Play the effects](../lessons/18-play-the-effects.md) | 16 | [Play the effects](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/18-play-the-effects.md) |
@@ -28,14 +28,14 @@ The original lesson and the fitted teaching file are linked below. The playback 
 | 20 | [Color a track](../lessons/20-color-a-track.md) | 19 | [Color a track](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/20-color-a-track.md) |
 | 21 | [Shape a sound](../lessons/21-shape-a-sound.md) | 19 | [Shape a sound](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/21-shape-a-sound.md) |
 | 22 | [Wobble and arps](../lessons/22-wobble-and-arps.md) | 26 | [Wobble and arps](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/22-wobble-and-arps.md) |
-| 23 | [Your own piece, live](../lessons/23-your-own-piece-live.md) | 13 | [Your own piece, live](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/23-your-own-piece-live.md) |
-| 24 | [Songs have parts](../lessons/24-songs-have-parts.md) | 23 | [Songs have parts](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/24-songs-have-parts.md) |
+| 23 | [Your own piece, live](../lessons/23-your-own-piece-live.md) | 14 | [Your own piece, live](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/23-your-own-piece-live.md) |
+| 24 | [Songs have parts](../lessons/24-songs-have-parts.md) | 24 | [Songs have parts](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/24-songs-have-parts.md) |
 | 25 | [Chain the sections](../lessons/25-chain-the-patterns.md) | 18 | [Chain the patterns](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/25-chain-the-patterns.md) |
 | 26 | [Write it line by line](../lessons/26-write-it-line-by-line.md) | 18 | [Write it line by line](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/26-write-it-line-by-line.md) |
 | 27 | [Build-ups and drops](../lessons/27-build-ups-and-drops.md) | 15 | [Build-ups and drops](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/27-build-ups-and-drops.md) |
 | 28 | [Swing and feel](../lessons/28-swing-and-feel.md) | 20 | [Swing and feel](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/28-swing-and-feel.md) |
 | 29 | [Keep it and share it](../lessons/29-keep-it-and-share-it.md) | 17 | [Keep it and share it](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/29-keep-it-and-share-it.md) |
-| 30 | [The final test](../lessons/30-the-final-test.md) | 15 | [The final test](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/30-the-final-test.md) |
+| 30 | [The final test](../lessons/30-the-final-test.md) | 16 | [The final test](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/30-the-final-test.md) |
 
 ## Changes learners will encounter
 

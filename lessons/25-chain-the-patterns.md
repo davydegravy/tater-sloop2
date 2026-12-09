@@ -45,7 +45,7 @@
     - **Do:** hold SAVE, tap box 14, let go, press PLAY
     - **Until:** recorded song has 3 entries or more and stopped
     - **Hint:** Use [SAVE] + [14] / to record. Play three / parts for a bar each.
-14. **Strip:** [SAVE] + [13]: song mode. / Press [PLAY] to listen.
+14. **Strip top:** [SAVE] + [13]: song mode. / Press [PLAY] to listen.
     - **Do:** hold SAVE, tap box 13, let go, press PLAY
     - **Until:** song playing
 15. **Strip:** Your song plays. / [OCT+] when done.
@@ -56,7 +56,7 @@
 17. **Strip:** If still playing, / press [PLAY] to stop.
     - **Do:** press PLAY
     - **Until:** stopped
-18. **Card:** _Sections in a row / Chain: hold [SAVE], / tap them in order. / Record a song: / [SAVE] + [14]. / Song: [SAVE] + [13]. / Start it: [PLAY].
+18. **Card:** _Cheat sheet / Chain: hold [SAVE], / tap sections in order. / Record: [SAVE] + [14]. / Song: [SAVE] + [13]. / Start it: [PLAY].
     - **OCT+:** Done
 
 ## Notes for the AI assistant
@@ -65,4 +65,4 @@ The learner stays on TRACKS. Keys 1–4 under SAVE call sections A–D. While pl
 
 During SONG REC the instrument counts a section after it has played. Allow at least one bar each for A, B and C. Stopping a recording before a bar has begun can show NO SONG. Repeat the recording gesture and the three section changes if needed. SONG PARTS reports how many entries were captured. Stop the transport to let the FM-1 persist that order. Switching to SONG MODE selects the recorded order. Press PLAY from stopped to hear it. Playback normally stops at the end. [Native song layer and transport](../firmware/GUIDE.md#14-song-mode-sections-chains-songs)
 
-[Original lesson and tester notes](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/25-chain-the-patterns.md)
+[Original lesson](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/25-chain-the-patterns.md)

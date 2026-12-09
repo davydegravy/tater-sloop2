@@ -19,33 +19,33 @@
    - **Until:** playing
 4. **Card:** Each black key is / a different drum. / Tap one to pick it. / The selected drum / can then be put / into the boxes.
    - **OCT+:** Next
-5. **Card:** The SOUND dial names / the selected drum. / Now it says KICK. // Some black keys hold / two drums. Tap again / for the other one.
+5. **Card:** Look at SOUND to see / which drum is selected. / Now it says KICK. // Some black keys hold / two drums. Tap again / for the other one.
    - **OCT+:** Next
 6. **Strip top:** Pick the snare: tap [BLACK 2].
    - **Do:** tap black 2
    - **Until:** drums picked SNARE
    - **Hint:** Tap [BLACK 2] until / SOUND says SNARE.
    - **Page:** DRUMS grid
-7. **Strip:** Now tap [5] and [13].
+7. **Strip top:** Now tap [5] and [13].
    - **Do:** tap box 5 13
    - **Until:** drums has SNARE on boxes 5 13
    - **Hint:** Tap each blinking key.
 8. **Reply:** Good.
-9. **Card:** Every 4 boxes is a beat. / The beats start on / boxes 1, 5, 9 and 13. / Kick on every beat. *(beginners only)*
+9. **Card:** Every 4 boxes is a beat. / The beats start on / boxes 1, 5, 9 and 13. / Kick on every beat.
    - **OCT+:** Next
-10. **Card:** Your snare is on / boxes 5 and 13. / Those are beats 2 and 4: / the backbeat. // Most songs you know / have a backbeat. *(beginners only)*
+10. **Card:** Your snare is on / boxes 5 and 13. / Those are beats 2 and 4: / the backbeat. // Most songs you know / have a backbeat.
     - **OCT+:** Next
 11. **Strip top:** Pick the hat: tap [BLACK 5].
     - **Do:** tap black 5
     - **Until:** drums picked HAT
     - **Hint:** Tap [BLACK 5] until / SOUND says HAT.
     - **Page:** DRUMS grid
-12. **Strip:** Hats on [3], [7], [11], [15]: / between the kicks.
+12. **Strip top:** Hats on [3], [7], [11], [15]: / between the kicks.
     - **Do:** tap box 3 7 11 15
     - **Until:** drums has HAT on boxes 3 7 11 15
     - **Hint:** Tap each blinking key.
 13. **Reply:** Nice.
-14. **Card:** The grid has a row / for each drum. // The keys for the selected / drum will light up. // [KNOB1] picks one too.
+14. **Card:** The grid has a row / for each drum. // The white keys light up / where that drum plays. // [KNOB1] picks a drum.
     - **OCT+:** Next
 15. **Card:** More hats? / One in every odd box / makes it rush along. // Write them, or / have them written.
     - **OCT-:** I will
@@ -58,12 +58,14 @@
 17. **Setup:** unmute; play
 18. **Strip:** Kick, snare, hat. / And the band.
     - **Wait:** 4 bars
-19. **Strip:** Wrong box? Tap it again. / [OCT+] when done.
+19. **Strip top:** Wrong box? Tap it again. / [OCT+] when done.
     - **OCT+:** Done
 20. **Strip:** Press [PLAY] to stop.
     - **Do:** press PLAY
     - **Until:** stopped
 21. **Card:** Kick, snare, hat. / Three layers, / one drum beat. // And you made it.
+    - **OCT+:** Next
+22. **Card:** _Cheat sheet / Black keys pick a drum. / White keys add its hits. // Kick on [1], [5], [9], [13]. / Snare on [5] and [13]. / Hats in the odd boxes.
     - **OCT+:** Done
 
 ## Notes for the tutor

@@ -91,8 +91,8 @@ jobs:
       - name: Pack the 30 lessons and compatibility fixtures
         run: |
           python3 tools/tater_pack.py --fit sloop-2.8.5 artifact/control-check.tater port/fixtures/01-control-check.md
-          python3 port/pack_lesson.py artifact/hello.tater lessons/01-hello.md
-          python3 port/pack_lesson.py artifact/hello-and-note-dial.tater lessons/01-hello.md port/fixtures/02-note-dial.md
+          python3 port/pack_lesson.py artifact/hello.tater port/fixtures/01-hello.md
+          python3 port/pack_lesson.py artifact/hello-and-note-dial.tater port/fixtures/01-hello.md port/fixtures/02-note-dial.md
           python3 -B port/pack_course.py artifact/tater-sloop-2.8.5.tater
           cp tools/assets/fonts/OFL.txt artifact/LICENSES/GoogleSans-OFL.txt
           cp tools/assets/fonts/TRADEMARKS.md artifact/LICENSES/GoogleSans-TRADEMARKS.md

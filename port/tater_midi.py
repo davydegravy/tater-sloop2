@@ -25,7 +25,6 @@ def main():
     parser.add_argument("--lesson", type=int, default=1, help="lesson in the mounted scene course")
     parser.add_argument("--backup-dir", type=Path, default=FIT_ROOT / "backups",
                         help="where to save the current song before a computer-led scene lesson")
-    parser.add_argument("--experienced", action="store_true", help="skip beginner-only cards in full courses")
     args = parser.parse_args()
     import mido
 
@@ -59,7 +58,6 @@ def main():
         else:
             if args.file.suffix.lower() == ".tater":
                 lesson = begin_hello(guide, editor, args.file.read_bytes(), args.backup_dir, args.lesson,
-                                     experienced=args.experienced,
                                      on_backup=lambda path: print(f"Previous song saved to {path}", flush=True))
                 close = lesson.close
             else:

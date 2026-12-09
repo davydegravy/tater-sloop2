@@ -13,7 +13,7 @@
 1. **Setup:** song HOUSE ONE section C; track lead; page TRACKS
 2. **Card:** Echo repeats a sound, / like a shout in a canyon. // Reverb puts it in a room, / like singing in a church. // You decide how much / each track sends.
    - **OCT+:** Go
-3. **Strip:** Press [PLAY]. Track 2, the tune, is chosen.
+3. **Strip:** Press [PLAY]. / Track 2 plays the tune.
    - **Do:** press PLAY
    - **Until:** playing
 4. **Strip top:** Tap [FX] until the bottom / corner says FX 1/7.
@@ -34,7 +34,7 @@
    - **Robot:** turn KNOB 4 right 41
 8. **Card:** Too much of both / turns to mud. // Pull the reverb back / until the tune is clear.
    - **OCT+:** Next
-9. **Strip:** [KNOB4] down past 30.
+9. **Strip:** Turn [KNOB4] down. / Go below 30.
    - **Do:** turn KNOB 4 left 5
    - **Until:** lead reverb below 30
    - **Page:** SENDS
@@ -63,9 +63,9 @@
 18. **Strip:** Press [PLAY] to stop.
     - **Do:** press PLAY
     - **Until:** stopped
-19. **Card:** FX page: [FX]. / Echo: DLY, [KNOB3]. / Reverb: REV, [KNOB4]. // A little goes a long way.
+19. **Card:** _Cheat sheet / Tap [FX] for FX 1/7. / Echo: DLY, [KNOB3]. / Reverb: REV, [KNOB4]. // A little goes a long way.
     - **OCT+:** Done
 
 ## Notes for the AI assistant
 
-The synth FX family has seven numbered pages. The first contains the DLY and REV sends, and DLY is the sixth. The send percentages in this exercise refer to the selected lead. [Original lesson and tester notes](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/19-echo-and-space.md) · [SLOOP 2.8.5 guide](../firmware/GUIDE.md)
+The synth FX family has seven numbered pages. The first contains the DLY and REV sends, and DLY is the sixth. The send percentages in this exercise refer to the selected lead. [Original lesson](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/19-echo-and-space.md) · [SLOOP 2.8.5 guide](../firmware/GUIDE.md)

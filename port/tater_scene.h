@@ -2,6 +2,7 @@
  * Draw a validated scene into the current full-width band of SLOOP's canvas. */
 static void tater_frame(unsigned x, unsigned y, unsigned w, unsigned h, int fill)
 {
+    if (x>=cv_w || w>cv_w-x || w<2 || h<2) return;
     unsigned amount = fill < 0 ? -fill : fill;
     unsigned columns = w > 2 ? amount * (w-2) / 255 : 0;
     unsigned start = fill < 0 ? w-1-columns : 1;

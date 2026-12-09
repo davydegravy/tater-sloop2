@@ -1,8 +1,52 @@
-<section id="tater-firmware" lang="en">
-  <h2>Install TATER for SLOOP 2.8.5</h2>
-  <p>Play __COUNT__ lessons on the FM-1. TATER keeps SLOOP’s stock instruments, drum kits, effects and startup picture.</p>
-  <p>A lesson can replace your working loop and sections A–D. Save your music first in the <a href="../editor/">SLOOP editor</a> under Song &amp; sections → Export this song. If another firmware is running, use its own backup tools.</p>
-  <p>With SLOOP or the original FM-1 firmware running, use <b>Install</b> below. If the screen already says <b>m-bootloader · MIDI MODE</b>, use its button here. To enter an installed m-bootloader, hold PLAY while switching on and select MIDI MODE.</p>
-  <button class="ed" id="tater-boot" type="button">Check m-bootloader and install</button>
-  <p class="small">The same SLOOP build supports Puya P25Q80 and UC25HQ80 flash. The m-bootloader check reads the chip, capacity and key from your unit before offering the write. The 30-lesson build has been tested in the emulator. A physical playthrough is pending.</p>
+<header class="hero">
+  <img class="wordmark" src="tater.webp" alt="TATER" width="510" height="340">
+  <div>
+    <h1>TATER for SLOOP 2.8.5</h1>
+    <p class="lead">Learn to make music on your FM-1. Build a drum beat, write a bass line and put a song together in __COUNT__ hands-on lessons.</p>
+    <nav aria-label="Installation shortcuts">
+      <a class="action primary" href="#install">Install TATER</a>
+      <a class="action" href="#tater-course">Send lessons</a>
+    </nav>
+  </div>
+</header>
+
+<section class="gallery" aria-label="Inside the lessons">
+  <figure><img src="screens/melody.png" alt="A lesson card asks you to listen, then play the melody back." width="240" height="240"><figcaption>Play a melody</figcaption></figure>
+  <figure><img src="screens/drums.png" alt="Four kick drum hits spaced evenly across the drum grid." width="240" height="240"><figcaption>Build a beat</figcaption></figure>
+  <figure><img src="screens/notes.png" alt="Notes arranged in time on the piano roll." width="240" height="240"><figcaption>Write a bass line</figcaption></figure>
+  <figure><img src="screens/effects.png" alt="A lesson strip over the four tracks guides you through a punch-in effect." width="240" height="240"><figcaption>Try an effect</figcaption></figure>
+</section>
+
+<section class="about" aria-labelledby="about-title">
+  <h2 id="about-title">What is TATER?</h2>
+  <p>TATER puts a lesson player inside FM-1 firmware. It lights the next key, shows a prompt over the instrument’s own screen and follows along as you play. Once the course is on your FM-1, you can unplug it and keep learning.</p>
+  <p>This edition teaches SLOOP 2.8.5. For the original course on SLOOP 3.4.2, visit <a href="https://davydegravy.github.io/teachie-beachie-fm1/">Teachie Beachie</a>. To write lessons or bring the player to another firmware, explore the <a href="https://github.com/davydegravy/tater-fm1">TATER toolkit</a>.</p>
+</section>
+
+<section class="step" id="install" aria-labelledby="connect-title">
+  <h2 id="connect-title">1. Connect your FM-1</h2>
+  <p>Open this page in Chrome or Edge. Connect your FM-1 to the computer with a USB data cable and keep it plugged in until the lessons finish sending.</p>
+  <p>Save any music you want to keep. Starting a lesson can replace your working loop and sections A–D. In the <a href="../editor/">SLOOP 2.8.5 editor</a>, choose <strong>Song &amp; sections → Export this song</strong>. For other firmware, use its own backup tool.</p>
+</section>
+
+<section class="step" id="tater-firmware" aria-labelledby="firmware-title">
+  <h2 id="firmware-title">2. Install the firmware</h2>
+  <p>Choose the option that matches your FM-1’s screen. If this version of TATER is already installed, go straight to <a href="#tater-course">Send the lessons</a>.</p>
+  <div class="routes">
+    <section aria-labelledby="normal-title">
+      <h3 id="normal-title">SLOOP or the original firmware is running</h3>
+      <p>Leave the FM-1 switched on. Allow MIDI access when the browser asks.</p>
+      <button type="button" id="go" disabled>Install TATER from running firmware</button>
+      <progress id="bar" max="100" value="0" aria-label="Firmware transfer from running firmware"></progress>
+      <p id="status" class="status" role="status"></p>
+      <details><summary>Transfer log</summary><pre id="log"></pre></details>
+    </section>
+    <section aria-labelledby="loader-title">
+      <h3 id="loader-title">m-bootloader shows MIDI MODE</h3>
+      <p>To reach this screen on an FM-1 with m-bootloader, hold <kbd>PLAY</kbd> while powering on and select <strong>MIDI MODE</strong>.</p>
+      <button type="button" id="tater-boot">Check m-bootloader and install</button>
+      <progress id="boot-bar" max="100" value="0" aria-label="Firmware transfer from m-bootloader"></progress>
+      <p id="boot-status" class="status" role="status"></p>
+    </section>
+  </div>
 </section>

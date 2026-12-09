@@ -16,7 +16,7 @@
 3. **Strip:** Press [PLAY].
    - **Do:** press PLAY
    - **Until:** playing
-4. **Strip:** Hold [GLO]. The keys are now tracks. / Tap [KEY 1].
+4. **Strip:** Hold [GLO] to see / the tracks. Tap [1].
    - **Do:** hold GLO, tap box 1
    - **Until:** bass is muted
    - **Hint:** Keep holding [GLO]. / Tap the blinking key.
@@ -49,7 +49,7 @@
     - **OCT+:** Done
     - **Until:** nothing muted and nothing solo
     - **Hint:** Not yet. Bring every track back first.
-15. **Strip:** Turn [ALGORITHM] to track 2, the lead.
+15. **Strip:** Turn [ALGORITHM]. / Pick track 2, the lead.
     - **Do:** turn ALGORITHM right 1
     - **Until:** track is lead
 16. **Strip:** Your keys play the lead. / Play [5], [6] and [7].
@@ -58,8 +58,10 @@
 17. **Strip:** Press [PLAY] to stop.
     - **Do:** press PLAY
     - **Until:** stopped
-18. **Card:** A groovebox: four tracks, each with its own instrument, and a sequencer that remembers what each one plays.
-   - **OCT+:** Done
+18. **Card:** Each track has its / own instrument. / The sequencer keeps / what each track plays. // Together they make / a groovebox.
+   - **OCT+:** Next
+19. **Card:** _Cheat sheet / Track: [ALGORITHM]. / Hold [GLO] and tap: / [1] to [4] to mute, / [5] to [8] to solo. / Tap again to undo it.
+    - **OCT+:** Done
 
 ## Notes for the tutor
 

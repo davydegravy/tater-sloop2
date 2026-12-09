@@ -19,20 +19,20 @@
    - **Do:** press FX
    - **Until:** page is INSERT
    - **Robot:** press FX, press FX, press FX, press FX
-5. **Strip top:** [KNOB1], INSRT: / turn it to FUZZ.
+5. **Strip:** [KNOB1], INSRT: / turn it to FUZZ.
    - **Do:** turn KNOB 1 right 4
    - **Until:** bass insert is FUZZ
    - **Page:** INSERT
 6. **Reply:** Dirty.
-7. **Strip top:** [KNOB2], DRIVE: / all the way up.
+7. **Strip:** [KNOB2], DRIVE: / all the way up.
    - **Do:** turn KNOB 2 right 60
    - **Until:** bass IA above 120
    - **Page:** INSERT
-8. **Strip top:** [KNOB1], one more click: CRUSH.
+8. **Strip:** Turn [KNOB1] once more. / Hear CRUSH.
    - **Do:** turn KNOB 1 right 1
    - **Until:** bass insert is CRUSH
    - **Page:** INSERT
-9. **Strip top:** Pick an INSRT: [KNOB1]. / OFF is fine. / [OCT+] when done.
+9. **Strip:** [KNOB1]: pick an insert. / OFF is fine. / [OCT+] when done.
    - **OCT+:** Done
    - **Page:** INSERT
 10. **Card:** A filter is a DJ's / favorite trick. // Close it: the song sinks / underwater. Open it: / it bursts back to life.
@@ -64,9 +64,9 @@
 18. **Strip:** Press [PLAY] to stop.
     - **Do:** press PLAY
     - **Until:** stopped
-19. **Card:** Insert page: [FX]. / It colors one track. // Filter: [FX] + [KNOB1]. / It colors the whole song.
+19. **Card:** _Cheat sheet / Insert page: [FX]. / It colors one track. // Filter: [FX] + [KNOB1]. / It colors the whole song.
     - **OCT+:** Done
 
 ## Notes for the AI assistant
 
-INSRT is the first dial on the INSERT page. The four-track preset starts at OFF. FX held with KNOB1 changes the master filter in either direction from OFF. [Original lesson and tester notes](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/20-color-a-track.md) · [SLOOP 2.8.5 guide](../firmware/GUIDE.md)
+INSRT is the first dial on the INSERT page. The four-track preset starts at OFF. FX held with KNOB1 changes the master filter in either direction from OFF. [Original lesson](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/20-color-a-track.md) · [SLOOP 2.8.5 guide](../firmware/GUIDE.md)

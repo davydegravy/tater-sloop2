@@ -39,12 +39,12 @@
     - **Do:** press EDIT
     - **Until:** page is FILTER
     - **Robot:** press EDIT, press EDIT
-12. **Strip top:** [KNOB1], CUT: low. / Keep playing keys.
+12. **Strip:** [KNOB1], CUT: low. / Keep playing keys.
     - **Do:** turn KNOB 1 left 55
     - **Until:** lead E4 below 20
     - **Page:** FILTER
 13. **Reply:** Darker.
-14. **Strip top:** [KNOB1], CUT: up high. / Keep playing keys.
+14. **Strip:** [KNOB1], CUT: up high. / Keep playing keys.
     - **Do:** turn KNOB 1 right 110
     - **Until:** lead E4 above 115
     - **Page:** FILTER
@@ -58,9 +58,9 @@
 18. **Strip:** Press [PLAY] to stop.
     - **Do:** press PLAY
     - **Until:** stopped
-19. **Card:** Start: [ENV], [KNOB1]. / End: [ENV], [KNOB4]. // Brightness: / tap [EDIT] until FLT, / then turn [KNOB1].
+19. **Card:** _Cheat sheet / Start: [ENV], [KNOB1]. / End: [ENV], [KNOB4]. // Brightness: / tap [EDIT] until FLT, / then turn [KNOB1].
     - **OCT+:** Done
 
 ## Notes for the AI assistant
 
-FAT LEAD uses the ANALOG engine. Its second EDIT page is named FLT and CUT is KNOB1 there. The adjacent ANALOG FILTER page also edits CUT, with KNOB2. The lesson uses FLT so the original move still works. [Original lesson and tester notes](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/21-shape-a-sound.md) · [SLOOP 2.8.5 guide](../firmware/GUIDE.md)
+FAT LEAD uses the ANALOG engine. Its second EDIT page is named FLT and CUT is KNOB1 there. The adjacent ANALOG FILTER page also edits CUT, with KNOB2. The lesson uses FLT so the original move still works. [Original lesson](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/21-shape-a-sound.md) · [SLOOP 2.8.5 guide](../firmware/GUIDE.md)

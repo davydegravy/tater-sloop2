@@ -118,14 +118,22 @@ def build(firmware, course, sums, output):
     html = replace_one(html, meta[0], "const meta = " + json.dumps(manifest) + ";")
     html = replace_one(html, "<title>SLOOP installer</title>", "<title>Install TATER for SLOOP 2.8.5</title>")
     panel = (assets / "panel.html").read_text().replace("__COUNT__", str(count))
-    html = replace_one(html, '  <p data-t="intro">', panel + '\n  <p data-t="intro">')
     lesson_panel = (assets / "lessons.html").read_text()
     commit = os.environ.get("GITHUB_SHA", "")
     if re.fullmatch("[0-9a-f]{40}", commit):
         lesson_panel = replace_one(lesson_panel, 'tater-sloop2">TATER source',
                                    f'tater-sloop2/tree/{commit}">TATER source')
-    html = replace_one(html, '  <a class="ed" href="../editor/"', lesson_panel +
-                       '\n  <a class="ed" href="../editor/"')
+    # Keep the original updater and service worker. Supply TATER's own interface for them.
+    for tag, replacement in (
+        ("style", '<link rel="stylesheet" href="installer.css">'),
+        ("main", "<main>\n" + panel + lesson_panel + "</main>"),
+    ):
+        sections = re.findall(fr"<{tag}>.*?</{tag}>", html, re.DOTALL)
+        if len(sections) != 1:
+            raise ValueError(f"expected exactly one upstream {tag} element")
+        html = replace_one(html, sections[0], replacement)
+    html = replace_one(html, 'name="theme-color" content="#000000"', 'name="theme-color" content="#ffcba4"')
+    html = replace_one(html, 'document.documentElement.lang = lang;', '$("status").lang = lang;')
     spec = dict(firmware=manifest["pkg"], firmwareSHA=digest(pkg), course="../../firmware/" + course_name,
                 courseSHA=digest(image), flashBytes=FLASH_SIZE, key=KEY)
     bridge = ('\nimport {attachTater} from "./page.js";\n'
@@ -136,8 +144,20 @@ def build(firmware, course, sums, output):
         if credit not in html:
             raise ValueError(f"required upstream credit missing: {credit}")
     page.write_text(html)
-    for script in ("boot.js", "course.js", "page.js"):
-        shutil.copy(assets / script, app / "installer" / script)
+    installer_files = ["boot.js", "course.js", "page.js", "installer.css", "tater.webp", "lesson-sans.woff"]
+    for name in installer_files:
+        shutil.copy(assets / name, app / "installer" / name)
+    (app / "installer/screens").mkdir()
+    screenshots = {
+        "melody": "hello/host-step-14.png",
+        "drums": "sixteen-boxes/four-kicks.png",
+        "notes": "note-dial/stock-after.png",
+        "effects": "computer-course/hint.png",
+    }
+    for name, capture in screenshots.items():
+        image_path = f"screens/{name}.png"
+        shutil.copyfile(PORT / "evidence" / capture, app / "installer" / image_path)
+        installer_files.append(image_path)
     root = (stock_docs / "index.html").read_text().replace("SLOOP", "TATER for SLOOP 2.8.5")
     (output / "index.html").write_text(root)
     # Preserve the stock offline editor and its network-first service worker. Its cache
@@ -148,8 +168,8 @@ def build(firmware, course, sums, output):
     if not files_line:
         raise ValueError("upstream offline file list changed")
     offline = [f for f in json.loads(files_line[1]) if not f.endswith(".fwsc")]
-    offline += ["../firmware/" + fw_name, "../firmware/" + course_name,
-                "installer/page.js", "installer/boot.js", "installer/course.js"]
+    offline += ["../firmware/" + fw_name, "../firmware/" + course_name]
+    offline += ["installer/" + name for name in installer_files]
     stamp = hashlib.sha256()
     for url in sorted(offline):
         p = app / url

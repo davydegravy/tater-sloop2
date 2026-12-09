@@ -68,7 +68,7 @@
 19. **Strip:** Press [PLAY] to stop.
     - **Do:** press PLAY
     - **Until:** stopped
-20. **Card:** _Swing and groove / Swing: [KNOB1] on / the TRACKS page. / Pick a box: [KNOB2]. / Its LEVEL: [KNOB4]. / Ghost hit: hold [OCT-]. / Hard hit: hold [OCT+].
+20. **Card:** _Cheat sheet / Swing: [KNOB1] on / the TRACKS page. / Pick a box: [KNOB2]. / Its LEVEL: [KNOB4]. / Ghost hit: hold [OCT-]. / Hard hit: hold [OCT+].
     - **OCT+:** Done
 
 ## Notes for the AI assistant
@@ -79,4 +79,4 @@ On DRUMS → GRID, the four bottom labels are SOUND, STEP, HIT and LEVEL. Nothin
 
 On TRACKS the lowest dynamic played while holding OCT− is GHOST. The user can hear that light stroke and then a HARD stroke of the same snare with OCT+. The grid's separate SOFT setting remains available between GHOST and NORM. [Drum controls and dynamics](../firmware/GUIDE.md#the-drums-screen)
 
-[Original lesson and tester notes](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/28-swing-and-feel.md)
+[Original lesson](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/28-swing-and-feel.md)

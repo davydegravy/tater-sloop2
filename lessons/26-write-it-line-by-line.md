@@ -17,13 +17,13 @@
    - **Do:** press SAVE
    - **Until:** page is SONG
    - **Hint:** From TRACKS, tap [SAVE]. / The title says SONG.
-4. **Card:** _Four knobs / ENTRY: which line. / SECTION: A to D. / BARS: how long. / LENGTH: how many.
+4. **Card:** _Four knobs / ENTRY picks the line. / SECTION picks its loop. / BARS sets its length. / LENGTH adds lines. / Start with four A's. / Make the last a break.
    - **OCT+:** Next
-5. **Strip top:** [KNOB4]: make 4 entries.
+5. **Strip top:** [KNOB4]: 4 entries.
    - **Do:** turn KNOB 4 right 3
    - **Until:** song has 4 entries
    - **Page:** SONG
-6. **Strip top:** [KNOB1]: go to entry 4.
+6. **Strip top:** [KNOB1]: entry 4.
    - **Do:** turn KNOB 1 right 3
    - **Until:** song entry is 4
    - **Page:** SONG
@@ -32,20 +32,20 @@
    - **Until:** song entry 4 is section D
    - **Page:** SONG
    - **Hint:** Look for the outline / around row 4.
-8. **Strip top:** [KNOB1]: back to entry 3.
+8. **Strip top:** [KNOB1]: entry 3.
    - **Do:** turn KNOB 1 left 1
    - **Until:** song entry is 3
     - **Page:** SONG
-9. **Strip top:** [KNOB2]: C, the chorus.
+9. **Strip top:** [KNOB2]: section C.
    - **Do:** turn KNOB 2 right 2
    - **Until:** song entry 3 is section C
    - **Page:** SONG
    - **Hint:** Look for the outline / around row 3.
-10. **Strip top:** [KNOB3]: give C 8 bars.
+10. **Strip top:** [KNOB3]: 8 bars.
     - **Do:** turn KNOB 3 right 4
     - **Until:** song entry 3 has 8 bars
     - **Page:** SONG
-11. **Strip top:** [KNOB1]: back to entry 2.
+11. **Strip top:** [KNOB1]: entry 2.
     - **Do:** turn KNOB 1 left 1
     - **Until:** song entry is 2
     - **Page:** SONG
@@ -56,7 +56,7 @@
     - **Hint:** Look for the outline / around row 2.
 13. **Card:** Your song, written out: // intro, verse, / a long chorus, break.
     - **OCT+:** Next
-14. **Strip top:** [KNOB1]: back to entry 1.
+14. **Strip top:** [KNOB1]: entry 1.
     - **Do:** turn KNOB 1 left 1
     - **Until:** song entry is 1
     - **Page:** SONG
@@ -66,7 +66,7 @@
 16. **Strip:** Your song. / [OCT+] when it's done.
     - **OCT+:** Done
 17. **Setup:** stop; song mode off; page TRACKS
-18. **Card:** SONG page: [SAVE]. / Each line is a part: / a section and its bars. // Here, [OCT-]: song mode. / [PLAY] starts the song.
+18. **Card:** _Cheat sheet / From TRACKS, tap [SAVE]. / Each SONG entry holds / a section and its bars. / [OCT-] sets song mode. / [PLAY] starts the song.
     - **OCT+:** Done
 
 ## Notes for the AI assistant
@@ -75,4 +75,4 @@ On TRACKS, tap SAVE once to open SONG. The footer labels are ENTRY, SECTION, BAR
 
 The finished order reads A 4, B 4, C 8, D 4. Start in loop mode. On SONG, SAVE keeps the edited order in settings. A tap of OCT− while stopped selects song mode, then PLAY starts the arrangement from its first row. A song recorded using the SAVE layer in lesson 25 can be edited on this screen. [Native screen, song cursor and four knobs](../firmware/firmware/src/ui_song.c)
 
-[Original lesson and tester notes](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/26-write-it-line-by-line.md)
+[Original lesson](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/26-write-it-line-by-line.md)

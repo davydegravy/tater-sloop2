@@ -89,11 +89,14 @@
     courseBytes = new Uint8Array(await (await nativeFetch(spec.course)).arrayBuffer());
     logical = repoBytes.filter((_,i) => i >= 960 || (i % 48) !== 47);
     const el=id=>document.getElementById(id);
+    assert(document.querySelector('a[href="https://davydegravy.github.io/teachie-beachie-fm1/"]') &&
+           document.querySelector('a[href="https://github.com/davydegravy/tater-fm1"]'), "related course and toolkit");
+    assert(el("install") && el("tater-course") && document.querySelectorAll(".gallery img").length === 4, "installer navigation and lesson screens");
     const until = async (cb) => { for(let i=0; i<3000; i++) { if(cb()) return; await delay(10); } throw new Error("UI timed out: "+el("tater-status").textContent); };
     const reset=(kind="course")=>{preset=kind; requests=[];slot=[3,0,3,3];written=[];prompts=[];approve=true;replyError=false;changes=false;corrupt=false;upgrades=0;replies=0;key=0x980f;chip=0x856014;model="FM-1_900";};
     const press=async(id,expected)=>{
       el(id).click(); await until(()=> !el(id).disabled);
-      const msg=el(id==="go" ? "status":"tater-status").textContent;
+      const msg=el(id==="go" ? "status" : id==="tater-boot" ? "boot-status" : "tater-status").textContent;
       assert(msg.includes(expected),id+" expected "+expected+"; got "+msg);
     };
     await until(()=>!el("go").disabled);

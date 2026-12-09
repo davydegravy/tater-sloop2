@@ -11,21 +11,21 @@
 ## Steps
 
 1. **Setup:** song HOUSE ONE section C; track lead; page TRACKS
-2. **Card:** The three synth tracks / can each use a different / sound. There are 153 / factory sounds to try.
+2. **Card:** All three synth tracks / can use any of the / 153 factory sounds. // The same tune can sound / like a bass or a bell.
    - **OCT+:** Go
-3. **Strip:** Press [PLAY]. Track 2 plays the tune.
+3. **Strip:** Press [PLAY]. / Track 2 plays the tune.
    - **Do:** press PLAY
    - **Until:** playing
-4. **Strip:** Turn [PRESETS] one click. A new sound.
+4. **Strip:** Turn [PRESETS] / one click. A new sound.
    - **Do:** turn PRESETS right 1
    - **Until:** lead sound changed
 5. **Strip:** Try more clicks. / [OCT+] when done.
    - **OCT+:** Done
    - **Robot:** turn PRESETS right 2
-6. **Card:** Hear how the tune / changes with the sound? // On PRESETS you can / pick one by number or / try a different engine.
+6. **Card:** Sounds come in families: / basses, keys, pads, leads. // On the PRESETS page / you can pick a sound / or try another engine.
    - **OCT+:** Next
 7. **Setup:** page TRACKS
-8. **Strip:** Tap [ENV], then [SAVE]. / Tap [SAVE] until the / page says PRESETS.
+8. **Strip top:** Tap [ENV], then [SAVE]. / Tap [SAVE] until the / page says PRESETS.
    - **Do:** press ENV, press SAVE
    - **Until:** page is PRESETS
    - **Hint:** If USER or TOOLS shows, / turn [SELECT] left until / PRESETS appears.
@@ -33,14 +33,14 @@
    - **Do:** turn KNOB 1 right 1
    - **Until:** lead sound changed
    - **Page:** PRESETS
-10. **Strip:** Turn [KNOB2] to change / the sound engine.
+10. **Strip:** Turn [KNOB2] to pick / a new sound engine.
    - **Do:** turn KNOB 2 right 1
    - **Page:** PRESETS
 11. **Strip:** Use [KNOB1] to find / a sound you like. / [OCT+] when ready.
     - **OCT+:** This one
     - **Page:** PRESETS
     - **Robot:** turn KNOB 1 right 1
-12. **Strip top:** Turn [KNOB4] right. / Look for FAV: ON.
+12. **Strip:** Turn [KNOB4] right. / Look for FAV: ON.
     - **Do:** turn KNOB 4 right 1
     - **Until:** lead is favorite
     - **Page:** PRESETS
@@ -55,7 +55,7 @@
 16. **Strip:** Press [PLAY] to stop.
     - **Do:** press PLAY
     - **Until:** stopped
-17. **Card:** _The PRESETS page / [KNOB1]: sound. / [KNOB2]: engine. / [KNOB4]: favorite.
+17. **Card:** _Cheat sheet / On the PRESETS page: / [KNOB1]: sound. / [KNOB2]: engine. / Save a favorite: / turn [KNOB4] right.
    - **OCT+:** Done
 
 ## Notes for the tutor

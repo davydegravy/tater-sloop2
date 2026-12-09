@@ -45,7 +45,9 @@
 13. **Strip:** Your song. / [OCT+] when it's done.
     - **OCT+:** Done
 14. **Setup:** stop
-15. **Card:** The course is done. // Keep the whole song: / in the editor, choose / Export this song. // The FM-1 is yours now.
+15. **Card:** The course is done. // Now you can make / a song from scratch / on your own. // The FM-1 is yours now.
+    - **OCT+:** Next
+16. **Card:** _Cheat sheet / Hold [SAVE] and tap / [5] to [8] to save A to D. / To keep the whole song, / open the SLOOP editor. / Under Song & sections, / choose Export this song.
     - **OCT+:** Done
 
 ## Notes for the AI assistant
@@ -54,4 +56,4 @@ The free step starts with an empty working loop. Saving A, B, C or D during comp
 
 On SONG, tapping SAVE while stopped persists the playing order. Each section still has its own store key under SAVE. Step 10 waits for a fresh SAVED A, B, C or D. Choose the slot for the current working loop so the intro or another part stays intact. Occupied slots ask for confirmation within three seconds. The learner judges the result and can return to the goal card for another pass. To keep a separate file including all four sections and the order, use Song & sections → Export this song in the editor.
 
-[Native song controls](../firmware/GUIDE.md#14-song-mode-sections-chains-songs) · [Original lesson and tester notes](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/30-the-final-test.md)
+[Native song controls](../firmware/GUIDE.md#14-song-mode-sections-chains-songs) · [Original lesson](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/30-the-final-test.md)

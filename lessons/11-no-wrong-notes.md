@@ -21,7 +21,7 @@
    - **Until:** played 4 keys
    - **Robot:** tap F#3 G#3 A#3 C#4
 5. **Reply:** Sour.
-6. **Strip:** Now only white keys. Any of them.
+6. **Strip:** Try the white keys. / Any of them.
    - **Until:** played 4 keys
    - **Robot:** tap A4 C5 D5 E5
 7. **Card:** They all fit. // This song is in the key / of A minor, and A minor / is exactly the white keys.
@@ -35,12 +35,12 @@
     - **Do:** press SEL
     - **Until:** page is KEY
     - **Hint:** Press [SEL] until the / bottom corner says / SEL 1/2.
-11. **Strip top:** [KNOB2] until / SCL says MIN.
+11. **Strip:** [KNOB2] until / SCL says MIN.
     - **Do:** turn KNOB 2 right 2
     - **Page:** KEY
     - **Hint:** Two clicks. / SCL is [KNOB2]'s name.
     - **Until:** lead scale is 2
-12. **Strip top:** [KNOB3]: one click. / QNT says SNAP.
+12. **Strip:** [KNOB3]: one click. / QNT says SNAP.
     - **Do:** turn KNOB 3 right 1
     - **Page:** KEY
     - **Until:** lead quant is 1
@@ -49,8 +49,8 @@
 14. **Strip:** Play the black / keys again.
     - **Until:** played 4 keys
     - **Robot:** tap F#3 G#3 A#3 C#4
-15. **Reply:** No sour notes.
-16. **Strip:** Follow the lights: a tune in A minor.
+15. **Reply:** No sour / notes.
+16. **Strip:** Follow the lights: / a tune in A minor.
     - **Echo:** A4 C5 D5 E5 E5 D5 C5 A4
 17. **Strip:** Now make up your own. / [OCT+] when done.
     - **OCT+:** Done
@@ -60,9 +60,9 @@
 19. **Strip:** Press [PLAY] to stop.
     - **Do:** press PLAY
     - **Until:** stopped
-20. **Card:** A song's key is the family / of notes that fit it. / Hold [SEL] and tap a note / to set the key. / With SNAP on, every / note you play fits.
+20. **Card:** _Cheat sheet / A key is a family of notes. / Hold [SEL] and tap a note / to set the root. / On the key page, pick / MIN with [KNOB2] and / SNAP with [KNOB3].
     - **OCT+:** Done
 
 ## Notes for the AI assistant
 
-SEL tapped opens the selected track’s scale page. Hold SEL and tap the tenth white key to set root A across the synths. The empty lead pattern leaves the keyboard audible. [Original lesson and tester notes](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/11-no-wrong-notes.md) · [SLOOP 2.8.5 guide](../firmware/GUIDE.md)
+SEL tapped opens the selected track’s scale page. Hold SEL and tap the tenth white key to set root A across the synths. The empty lead pattern leaves the keyboard audible. [Original lesson](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/11-no-wrong-notes.md) · [SLOOP 2.8.5 guide](../firmware/GUIDE.md)

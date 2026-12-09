@@ -81,7 +81,7 @@ def main():
         return (r >> 3) << 11 | (g >> 2) << 5 | b >> 3
 
     paper, ink = 0xfe54, 0x9000
-    for ms, right in ((2000, True), (2630, False)):
+    for ms, sides in ((2000, {"left", "right"}), (2630, {"left"})):
         screen = empty[ms]
         assert rgb565(screen, (0, 0)) == paper
         edges = []
@@ -92,8 +92,8 @@ def main():
                 if color == ink and len(span) >= 25:
                     edges.append((span[0], span[-1], y))
         assert edges and max(y for _, _, y in edges) - min(y for _, _, y in edges) >= 12, (ms, edges)
-        assert all(25 <= x1 - x0 + 1 <= 72 and (x0 >= 120 if right else x1 < 120)
-                   for x0, x1, _ in edges), (ms, edges)
+        assert all(25 <= x1 - x0 + 1 <= 72 for x0, x1, _ in edges), (ms, edges)
+        assert {"left" if x1 < 120 else "right" for x0, x1, _ in edges} == sides, (ms, edges)
     assert ImageChops.difference(stock[3290], stock[4050]).getbbox(), "Stock [PLAY] did not change the screen"
     assert ImageChops.difference(stock[2000], empty[2000]).getbbox(), "Missing startup card"
     assert ImageChops.difference(empty[2000], empty[2630]).getbbox(), "Missing empty-course reply"

@@ -18,7 +18,7 @@
    - **Wait:** 2 bars
 4. **Card:** The chords play behind / the tune. Let the tune / stand out. // [KNOB2] sets the level.
    - **OCT+:** Next
-5. **Strip:** [ALGORITHM] to track 3: the chords.
+5. **Strip:** Turn [ALGORITHM]. / Pick track 3, the chords.
    - **Do:** turn ALGORITHM right 2
    - **Until:** track is chords
 6. **Strip top:** [KNOB2] down to 40.
@@ -26,7 +26,7 @@
    - **Until:** chords level below 46
    - **Page:** TRACKS
    - **Robot:** turn KNOB 2 left 76
-7. **Strip:** [ALGORITHM] to track 2: the lead.
+7. **Strip:** Turn [ALGORITHM]. / Pick track 2, the lead.
    - **Do:** turn ALGORITHM left 1
    - **Until:** track is lead
 8. **Strip top:** [KNOB2] down to 70.
@@ -40,9 +40,9 @@
 10. **Strip:** Press [PLAY] to stop.
     - **Do:** press PLAY
     - **Until:** stopped
-11. **Card:** _A good mix / Loud drums and bass, / a tune that stands out, / the chords behind it. / Track: [ALGORITHM]. / Level: [KNOB2].
+11. **Card:** _Cheat sheet / Strong drums and bass, / a clear tune and / quieter chords. // Track: [ALGORITHM]. / Level: [KNOB2].
     - **OCT+:** Done
 
 ## Notes for the AI assistant
 
-Use the accompaniment chords for the quiet track and the lead for the middle level. The TRACKS footer scales the native 0–127 level to 0–100. [Original lesson and tester notes](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/14-mix-the-tracks.md) · [SLOOP 2.8.5 guide](../firmware/GUIDE.md)
+Use the accompaniment chords for the quiet track and the lead for the middle level. The TRACKS footer scales the native 0–127 level to 0–100. [Original lesson](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/14-mix-the-tracks.md) · [SLOOP 2.8.5 guide](../firmware/GUIDE.md)

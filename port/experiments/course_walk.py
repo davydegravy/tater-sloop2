@@ -39,7 +39,7 @@ def lesson_source(path):
     lesson = Lesson(path, keys_of)
     steps = []
     for step in lesson.steps:
-        fields = {step.kind:step.text, '_beginner':'beginners only' in step.tags}
+        fields = {step.kind:step.text}
         for name,value in step.subs:
             fields.setdefault(name,value)
         steps.append(fields)
@@ -111,7 +111,7 @@ def delay(text, tempo, anchor, now):
     return round(float(m[1])*{'second':1000,'bar':bar,'beat':bar/4}[m[2]])
 
 
-def route(lesson, steps, advanced, overrides):
+def route(lesson, steps, overrides):
     # Visit the manual hat entry and the capstone reference cards on the ordinary
     # run. Other choices can be exercised once and then return to the main path.
     choices = {(3,15): 'left', (30,3): 'left', **(overrides or {})}
@@ -121,9 +121,6 @@ def route(lesson, steps, advanced, overrides):
         if visits > len(steps)*3:
             raise ValueError(f'Non-terminating choice route in lesson {lesson}')
         s = steps[index-1]
-        if advanced and s['_beginner']:
-            index += 1
-            continue
         side = None
         if 'OCT+' in s or 'OCT-' in s:
             choice = choices.pop((lesson,index), None)
@@ -137,22 +134,22 @@ def route(lesson, steps, advanced, overrides):
         index = int(target[1]) if target else index+1
 
 
-def plan(lesson, phrases, steps, chooser, corrections, advanced=False, overrides=None):
+def plan(lesson, phrases, steps, chooser, corrections, overrides=None):
     panel = Panel(2400)
     panel.tap('OCTUP')
     if chooser:
         panel.time += 400
-        if advanced:
-            panel.play('turn KNOB 1 right 1',phrases)
-        panel.tap('OCTUP')
+        panel.tap('OCTUP')  # Course overview to the remembered lesson's opening card.
+        panel.time += 400
+        panel.tap('OCTUP')  # Begin the lesson.
     tempo, song_start, cursor = 122, panel.time, 1
     checks = []
     revisions = {}
-    revision = 2 if chooser else 1
+    revision = 3 if chooser else 1
     panel.time += 850
     seen = set()
     prefilled_hats = False
-    for i,s,side in route(lesson,steps,advanced,overrides):
+    for i,s,side in route(lesson,steps,overrides):
         revision += 1
         panel.time += corrections.get(i, 0)
         panel.time += 275
@@ -272,7 +269,7 @@ def walk(args,n,chooser):
     phrases,steps=lesson_source(matches[0])
     fixes={}
     for attempt in range(1,args.passes+1):
-        schedule=plan(n,phrases,steps,chooser,fixes,args.advanced,args.overrides)
+        schedule=plan(n,phrases,steps,chooser,fixes,args.overrides)
         root=args.output/f'lesson-{n:02}'/f'run-{attempt}'
         samples,phases=run_pass(args,n,root,schedule)
         for t,step,kind,what in schedule.checks:
@@ -301,7 +298,7 @@ def walk(args,n,chooser):
             if final[:4]!=(LOCAL,n,0,DONE):
                 raise ValueError(f'{root}: final state {final[:4]}, expected local lesson {n} DONE')
             observed=list(dict.fromkeys(s[2] for s in samples.values() if s[:2]==(LOCAL,n) and s[3]==STEP))
-            if chooser and not args.advanced and not args.overrides:
+            if chooser and not args.overrides:
                 missing = [index for index, step in enumerate(steps, 1)
                            if index not in observed and 'Setup' not in step]
                 if missing:
@@ -323,7 +320,6 @@ def main():
     parser.add_argument('--lessons',type=int,nargs='+')
     parser.add_argument('--jobs',type=int,default=2)
     parser.add_argument('--passes',type=int,default=3)
-    parser.add_argument('--advanced',action='store_true')
     parser.add_argument('--answer', action='append', default=[], metavar='LESSON:STEP:left|right',
                         help='choose this answer on the first visit to the step')
     args=parser.parse_args()

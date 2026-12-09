@@ -16,7 +16,7 @@
 3. **Strip:** Press [PLAY].
    - **Do:** press PLAY
    - **Until:** playing
-4. **Strip:** The big number is the tempo. Turn [SELECT] up past 135.
+4. **Strip:** The big number is BPM. / Turn [SELECT] past 135.
    - **Do:** turn SELECT right 3
    - **Until:** tempo above 135
    - **Robot:** turn SELECT right 14
@@ -38,7 +38,7 @@
    - **Do:** press SEQ
    - **Until:** page is DRUMS grid
    - **Hint:** Tap [SEQ] until the / rows of boxes appear.
-11. **Strip:** Add one extra kick. / Tap white key [2].
+11. **Strip top:** Add one extra kick. / Tap white key [2].
    - **Do:** tap box 2
    - **Until:** drums has KICK on box 2
    - **Page:** DRUMS grid
@@ -46,7 +46,7 @@
    - **Wait:** 2 bars
 13. **Card:** Undo takes back / your last move. // To undo, hold [EDIT] / and press [OCT-].
     - **OCT+:** Next
-14. **Strip:** Hold [EDIT] and press [OCT-].
+14. **Strip:** Hold [EDIT]. Tap [OCT-].
    - **Do:** hold EDIT, press OCT-
    - **Until:** drums has no KICK on box 2
 15. **Strip:** Redo brings it back. / Hold [EDIT], press [OCT+].
@@ -56,9 +56,9 @@
    - **Do:** hold EDIT, press OCT-
    - **Until:** drums has no KICK on box 2
    - **Hint:** Hold [EDIT], press [OCT-].
-17. **Card:** Undo remembers / your last edit. / Redo puts it back.
+17. **Card:** Undo remembers / your last edit. // To redo it, hold [EDIT] / and press [OCT+].
    - **OCT+:** Next
-18. **Card:** Save this loop / in section A. / You can bring it back / after another edit.
+18. **Card:** When the music stops, / SLOOP saves your loop / after you let it rest. // Save a copy in section A / before trying a change.
    - **OCT+:** Next
 19. **Strip:** Press [PLAY] to stop.
    - **Do:** press PLAY
@@ -68,8 +68,8 @@
    - **Until:** says only SAVED A
    - **Hint:** Keep holding [SAVE]. / Tap [5] again within / three seconds.
 21. **Setup:** page TRACKS
-22. **Reply:** Section A saved.
-23. **Card:** Tempo: [SELECT]. / Undo: [EDIT] + [OCT-]. / Redo: [EDIT] + [OCT+]. / Save A: hold [SAVE], / then tap [5].
+22. **Reply:** Section A / saved.
+23. **Card:** _Cheat sheet / Tempo: [SELECT]. / Undo: [EDIT] + [OCT-]. / Redo: [EDIT] + [OCT+]. / Save A: hold [SAVE], / then tap [5].
    - **OCT+:** Done
 
 ## Notes for the tutor

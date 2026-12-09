@@ -37,7 +37,7 @@ def dial_observation(reply, revision):
 class HelloLesson:
     """The computer decides when to present each card, using the emulator or device's observations."""
 
-    def __init__(self, exchange, image, number=1, *, before_setup, experienced=False):
+    def __init__(self, exchange, image, number=1, *, before_setup):
         from pack_lesson import validate_fit_behavior
         from tater_course2 import parse_course
         from tater_sequence import Behavior
@@ -47,7 +47,6 @@ class HelloLesson:
         self.step = 0
         self.claimed = False
         self.full_course = image[32:36] == b"T2C4"
-        self.experienced = experienced
         if self.full_course:
             from tater_course4 import parse_course as parse_full_course
             lessons, _song = parse_full_course(image)
@@ -90,9 +89,6 @@ class HelloLesson:
         mode, _, _, _, revision, cursor = self.read_state()
         if mode != 2 or revision != self.revision:
             raise RuntimeError("the instrument left the current computer prompt")
-        if self.full_course and self.experienced:
-            while next_step <= len(self.behaviors) and self.behaviors[next_step-1].flags & 1:
-                next_step += 1
         if next_step > len(self.behaviors):
             self.request(present(revision, self.number, 0))
             self.step = 0
@@ -162,11 +158,11 @@ class HelloLesson:
                 pass
 
 
-def begin_hello(guide_exchange, editor_exchange, image, backup_dir, number=1, *, on_backup=None, experienced=False):
+def begin_hello(guide_exchange, editor_exchange, image, backup_dir, number=1, *, on_backup=None):
     def before_setup():
         saved = save_before_lesson(editor_exchange, backup_dir)
         if on_backup:
             on_backup(saved)
         return saved
 
-    return HelloLesson(guide_exchange, image, number, before_setup=before_setup, experienced=experienced)
+    return HelloLesson(guide_exchange, image, number, before_setup=before_setup)

@@ -14,7 +14,7 @@
    - **OCT+:** Go
 3. **Card:** _Your show controls / Section: hold [SAVE], / tap a key. / Fill: hold [GLO], tap [10]. / Effects: hold [FX] + a key.
    - **OCT+:** Start
-4. **Strip:** Change the beat: add or / take away a few boxes. / [OCT+] when ready.
+4. **Strip top:** Change the beat: add or / take away a few boxes. / [OCT+] when ready.
    - **OCT+:** Ready
    - **Robot:** tap box 3
 5. **Strip:** Save the beat in B. / Hold [SAVE], tap [6]. / If asked, tap [6] again.
@@ -37,8 +37,10 @@
     - **Hint:** Keep [SAVE] down. / Tap [8] again in time.
 12. **Setup:** page TRACKS
 13. **Card:** Part 3 is done. // Now you can play / the FM-1 live. // Next: make a song.
+    - **OCT+:** Next
+14. **Card:** _Cheat sheet / Hold [SAVE] and tap / [1] or [2] to play A or B. / Fill: [GLO] + [10]. / Effect: hold [FX] + a key. / Save D: hold [SAVE] / and tap [8].
     - **OCT+:** Done
 
 ## Notes for the AI assistant
 
-The first bar of C is also stored in A for the original groove. B holds the learner’s changed beat. D holds the last working loop when the performance ends. The one-press fill stays in this lesson. The tester removed the separate exercise for marking a fill note. [Original lesson and tester notes](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/23-your-own-piece-live.md) · [SLOOP 2.8.5 guide](../firmware/GUIDE.md)
+The first bar of C is also stored in A for the original groove. B holds the learner’s changed beat. D holds the last working loop when the performance ends. The one-press fill stays in this lesson. The tester removed the separate exercise for marking a fill note. [Original lesson](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/23-your-own-piece-live.md) · [SLOOP 2.8.5 guide](../firmware/GUIDE.md)

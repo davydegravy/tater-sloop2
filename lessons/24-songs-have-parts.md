@@ -51,7 +51,7 @@
     - **Wrong:** No. The whole band and the tune: the chorus.
     - **Robot:** answer left
 18. **Wait:** until bar 18
-19. **Card:** Something went missing. Which part?
+19. **Card:** Something went missing. / Which part?
     - **OCT-:** Verse → wrong
     - **OCT+:** Break → right
     - **Right:** Yes.
@@ -65,6 +65,8 @@
     - **Robot:** answer left
 22. **Setup:** stop; song mode off
 23. **Card:** Intro, verse, chorus, / break, and chorus. // Each part changes / something, and that / keeps people listening.
+    - **OCT+:** Next
+24. **Card:** _Cheat sheet / Listen to HOUSE ONE: / Intro: beat and bass. / Verse: chords join in. / Chorus: the tune enters. / Break: bass drops out. / Chorus: the bass returns.
     - **OCT+:** Done
 
 ## Notes for the AI assistant
@@ -73,4 +75,4 @@ HOUSE ONE has three synth parts and drums. The verse adds the piano chords. The 
 
 The performer can answer late. The question refers to the part that prompted it. Give the right or wrong explanation and continue, without imposing a passing score. After the lesson, ask where the chorus comes in in a song the learner likes. [Score and section order](../songs/house-one.json)
 
-[Original lesson and tester notes](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/24-songs-have-parts.md)
+[Original lesson](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/24-songs-have-parts.md)

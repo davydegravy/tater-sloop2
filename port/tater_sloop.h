@@ -164,24 +164,26 @@ static void tater_draw_lesson(void)
     if (tater_view==TATER_OVERVIEW) {
         if (tater_data[6]==30) {
             tater_heading(18,"30 lessons in 4 parts");
-            tater_center_line(48,0,"1-7: Your first beat");
-            tater_center_line(71,0,"8-15: Notes and chords");
-            tater_center_line(94,0,"16-23: Effects and sound");
-            tater_center_line(117,0,"24-30: Make a song");
+            tater_center_line(41,0,"1-7: Your first beat");
+            tater_center_line(64,0,"8-15: Notes and chords");
+            tater_center_line(87,0,"16-23: Effects and sound");
+            tater_center_line(110,0,"24-30: Make a song");
+            tater_center_line(141,0,"Each lesson teaches");
+            tater_center_line(164,0,"one part of SLOOP.");
         } else tater_center_line(76,1,"Lessons");
         tater_choice(0,"Lessons"); tater_choice(1,"Begin");
         return;
     }
     if (tater_view==TATER_LESSON_SELECT || tater_view==TATER_LESSON_OPENING || tater_view==TATER_DONE) {
-        char label[16]="Lesson ";
+        char label[24]="Lesson ";
         fmt_int(label+7,tater_lesson_no);
-        if (tater_data && tater_data[3]=='4' && tater_mode==1) {
+        if (tater_full_course_menu()) {
+            if (tater_view==TATER_DONE) str_cpy(label+str_len(label)," complete",10);
             int list=tater_view==TATER_LESSON_SELECT;
             if (list) tater_select_hint(18);
             tater_heading(list?52:30,label);
             tater_lesson_title((const char *)tc2_lesson(tater_data,tater_lesson_no)+2,list?80:60);
             if (tater_view==TATER_DONE) {
-                tater_center_line(151,0,"Complete");
                 tater_choice(0,"Replay"); tater_choice(1,"Next");
             } else {
                 tater_choice(0,list?"Home":"Lessons"); tater_choice(1,"Begin");

@@ -10,7 +10,7 @@ from course_walk import FIT, Panel, lesson_source, plan
 from five_step_emulator import guide, state_at, save_screen
 from usb_emulator import run_shot, u21
 
-CLOSED, TITLE, STEP, DONE, CHOOSER = 0,1,3,4,6
+CLOSED, TITLE, STEP, DONE, CHOOSER, OVERVIEW, OPENING = 0,1,3,4,6,7,8
 
 
 class Walk:
@@ -37,6 +37,11 @@ class Walk:
         self.panel.tap('OCTUP')
         self.panel.time+=350
 
+    def open_list(self):
+        self.start()
+        self.panel.tap('OCTDN')
+        self.panel.time+=350
+
     def run(self,emulator,firmware,flash,out,name,rows,screen=False):
         panel=self.panel
         shot=run_shot(emulator,firmware,out/name,flash=flash,duration=panel.time+190,
@@ -52,7 +57,7 @@ class Walk:
         return shot
 
 
-def host_bounds(emulator,firmware,seed,out,rows):
+def host_bounds(emulator,firmware,seed,out,rows,last_step):
     # PRESENT_STORED indexes the installed directory; revision and both indices
     # must be accepted together before either the lesson or screen can change.
     connect=guide(8,b'\1sloop-2.8.5\0')
@@ -63,8 +68,8 @@ def host_bounds(emulator,firmware,seed,out,rows):
     rev=state.revision
     requests=[(2180,connect)]
     cases=[('zero lesson',0,1,rev),('past last lesson',31,1,rev),('largest wire lesson',127,1,rev),
-           ('zero step',30,0,rev),('past final step',30,16,rev),('largest wire step',1,127,rev),
-           ('stale revision',30,15,rev-1),('last valid card',30,15,rev)]
+           ('zero step',30,0,rev),('past final step',30,last_step+1,rev),('largest wire step',1,127,rev),
+           ('stale revision',30,last_step,rev-1),('last valid card',30,last_step,rev)]
     for i,(_,lesson,step,wanted_revision) in enumerate(cases):
         ms=2600+i*220
         requests.extend(((ms,guide(11,(*u21(wanted_revision),lesson,step))),(ms+80,guide(1))))
@@ -74,9 +79,29 @@ def host_bounds(emulator,firmware,seed,out,rows):
         valid=i==len(cases)-1
         run.expect_reply(78,(11,0 if valid else 1),ms,ms+60)
         got=state_at(run,ms+80)
-        assert (got.mode,got.lesson,got.step,got.view)==((2,30,15,STEP) if valid else (2,0,0,TITLE)),name
+        assert (got.mode,got.lesson,got.step,got.view)==((2,30,last_step,STEP) if valid else (2,0,0,TITLE)),name
         assert (got.revision!=rev)==valid,name
         rows.append(('host-bounds',name,ms,got.mode,got.lesson,got.step,got.view))
+
+
+def host_completion(emulator,firmware,seed,out,rows):
+    # The computer leads a stored lesson through its last card, posts DONE,
+    # then leaves the learner to replay or open the next lesson on the FM-1.
+    _,steps=lesson_source(next((FIT/'lessons').glob('02-*.md')))
+    connect=guide(8,b'\1sloop-2.8.5\0')
+    base=run_shot(emulator,firmware,out/'host-done-handshake',duration=2900,flash=seed,
+                  usb=[(2180,connect),(2600,guide(1))])
+    revision=state_at(base,2600).revision
+    for choice,after in [('OCTDN',(1,2,2,STEP)),('OCTUP',(1,3,0,OPENING))]:
+        run=run_shot(emulator,firmware,out/('host-done-'+choice),duration=7200,flash=seed,
+                     usb=[(2180,connect),(2700,guide(11,(*u21(revision),2,len(steps)))),
+                          (3300,guide(6,(*u21(revision+1),2,0))),
+                          (4000,guide(1)),(7000,guide(1))],keys='4600-4700:'+choice)
+        for ms,wanted in [(4000,(2,2,0,DONE)),(7000,after)]:
+            state=state_at(run,ms)
+            actual=state.mode,state.lesson,state.step,state.view
+            assert actual==wanted,(choice,ms,actual,wanted,run.log)
+            rows.append(('host-done',choice,ms,*actual))
 
 
 def verify(emulator,firmware,seed,out):
@@ -91,6 +116,11 @@ def verify(emulator,firmware,seed,out):
     w=Walk()
     w.check('power on',0,0,TITLE,0)
     w.start()
+    w.check('course overview',1,0,OVERVIEW)
+    w.run(emulator,firmware,flash('overview'),out,'overview',rows,True)
+    w.start()
+    w.check('lesson opening',1,0,OPENING)
+    w.panel.tap('OCTDN')
     w.turn(0,'-',1)
     w.check('SELECT left at first lesson',1,0,CHOOSER)
     w.start()
@@ -100,7 +130,7 @@ def verify(emulator,firmware,seed,out):
 
     middle=flash('middle')
     w=Walk()
-    w.start()
+    w.open_list()
     w.turn(0,'+',14)
     w.check('14 SELECT detents',15,0,CHOOSER)
     w.start()
@@ -109,43 +139,42 @@ def verify(emulator,firmware,seed,out):
     w.panel.tap('HOME')
     w.check('HOME keeps current lesson',15,2,STEP)
     w.both()
-    w.check('hold both octave buttons for chooser',15,0,CHOOSER)
+    w.check('hold both octave buttons for lesson opening',15,0,OPENING)
     w.run(emulator,firmware,middle,out,'middle-exit',rows,True)
 
     # Reuse only the flash the instrument wrote while opening lesson 15.
     w=Walk()
     w.check('power cycle',0,0,TITLE,0)
     w.start()
-    w.check('chooser restored lesson',15,0,CHOOSER)
+    w.check('overview restored lesson',15,0,OVERVIEW)
     w.panel.tap('OCTDN')
-    w.check('Just play from chooser',0,0,CLOSED,0)
+    w.check('remembered selection',15,0,CHOOSER)
+    w.panel.tap('OCTDN')
+    w.check('Home from list',0,0,TITLE,0)
+    w.panel.tap('OCTDN')
+    w.check('Just play from title',0,0,CLOSED,0)
     w.run(emulator,firmware,middle,out,'remembered',rows)
 
-    # Both switch directions; lesson 2's cards 2 and 3 are tagged beginners-only.
-    for mode in ('beginner','experienced'):
-        w=Walk()
-        w.start()
-        w.turn(0,'+',1)
-        w.turn(2,'+',1)
-        if mode=='beginner':
-            w.turn(2,'-',1)
-        w.check('choose lesson and experience',2,0,CHOOSER)
-        w.run(emulator,firmware,flash('screen-'+mode),out,'mode-'+mode,rows,True)
-        w.start()
-        w.panel.time+=1400
-        w.check('first visible step',2,2 if mode=='beginner' else 4,STEP)
-        if mode=='beginner':
-            w.panel.tap('OCTUP')
-            w.check('second beginner card',2,3,STEP)
-            w.panel.tap('OCTUP')
-            w.check('shared track instruction',2,4,STEP)
-        w.run(emulator,firmware,flash('path-'+mode),out,'path-'+mode,rows)
+    # Previously optional explanations are now visible to every learner.
+    w=Walk()
+    w.open_list()
+    w.turn(0,'+',1)
+    w.turn(2,'+',1)
+    w.check('selected lesson',2,0,CHOOSER)
+    w.start()
+    w.panel.time+=1400
+    w.check('first explanation',2,2,STEP)
+    w.panel.tap('OCTUP')
+    w.check('second explanation',2,3,STEP)
+    w.panel.tap('OCTUP')
+    w.check('track instruction',2,4,STEP)
+    w.run(emulator,firmware,flash('explanations'),out,'explanations',rows)
 
     # Select lesson 30 using 30 individual clockwise clicks (one against the
     # upper stop). Replay the real authored capstone; only read-only guide
     # queries report which screen the keyboard reached.
     w=Walk()
-    w.start()
+    w.open_list()
     w.turn(0,'+',30)
     w.check('SELECT right at last lesson',30,0,CHOOSER)
     w.run(emulator,firmware,flash('screen-last'),out,'last-selected',rows,True)
@@ -174,6 +203,9 @@ def verify(emulator,firmware,seed,out):
     w.panel.tap('OCTUP')
     w.panel.time+=750
     w.check('last course card',30,15,STEP)
+    for step in range(16,len(steps)+1):
+        w.panel.tap('OCTUP')
+        w.check('final recap',30,step,STEP)
     w.panel.tap('OCTUP')
     w.check('lesson 30 complete',30,0,DONE)
     w.run(emulator,firmware,flash('screen-last-complete'),out,'last-complete',rows,True)
@@ -182,16 +214,17 @@ def verify(emulator,firmware,seed,out):
     from copy import deepcopy
     leave=deepcopy(w)
     leave.panel.tap('OCTDN')
-    leave.check('Just play from final completion',0,0,CLOSED,0)
-    leave.run(emulator,firmware,flash('completed-to-stock'),out,'completed-to-stock',rows)
+    leave.panel.time+=1100
+    leave.check('Replay final lesson',30,2,STEP)
+    leave.run(emulator,firmware,flash('replay'),out,'replay',rows)
     w.panel.tap('OCTUP')
     w.check('Continue from final lesson',0,0,TITLE,0)
     w.start()
-    w.check('last lesson is still selected',30,0,CHOOSER)
+    w.check('overview remembers last lesson',30,0,OVERVIEW)
     last=flash('last')
     w.run(emulator,firmware,last,out,'last-continue',rows)
     w=Walk()
-    w.start()
+    w.open_list()
     w.check('last lesson after power cycle',30,0,CHOOSER)
     w.run(emulator,firmware,last,out,'last-reboot',rows)
 
@@ -199,7 +232,8 @@ def verify(emulator,firmware,seed,out):
     w.panel.tap('OCTDN')
     w.check('Just play from title',0,0,CLOSED,0)
     w.run(emulator,firmware,flash('title-exit'),out,'title-exit',rows)
-    host_bounds(emulator,firmware,flash('host-seed'),out,rows)
+    host_bounds(emulator,firmware,flash('host-seed'),out,rows,len(steps))
+    host_completion(emulator,firmware,flash('host-done-seed'),out,rows)
     with (out/'navigation.tsv').open('w') as fp:
         table=csv.writer(fp,delimiter='\t',lineterminator='\n')
         table.writerow(('run','check','ms','mode','lesson','step','view'))

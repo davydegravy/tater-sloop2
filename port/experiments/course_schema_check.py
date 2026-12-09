@@ -57,8 +57,8 @@ def no_usb(*_args):
 
 def verify(temp, target=None):
     native = native_validator(temp)
-    hello = ROOT / 'lessons/01-hello.md'
     fixtures = ROOT / 'port/fixtures'
+    hello = fixtures / '01-hello.md'
     images = [pack([fixtures / '01-control-check.md'], 'sloop-2.8.5'), pack_lesson([hello]),
               pack_lesson([hello, fixtures / '02-note-dial.md'])]
     old_hashes = ['89395e1c7389440ba88a3623653acfb9386a0fa1388fbb4643ea9bd72d465878',

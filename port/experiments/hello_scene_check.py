@@ -148,7 +148,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.strip_pair and not args.screens:
         parser.error("--strip-pair needs --screens")
-    steps = read_authored_lesson(FIT/"lessons/01-hello.md")[3]
+    steps = read_authored_lesson(FIT/"port/fixtures/01-hello.md")[3]
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
         draw = host_renderer(work) if args.capture_held or not args.screens else None

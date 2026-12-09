@@ -52,9 +52,9 @@
 15. **Strip:** Press [PLAY] to stop.
     - **Do:** press PLAY
     - **Until:** stopped
-16. **Card:** Effect: hold [FX] + a key. / Lock: [FX] + [HOME]. / Unlock: [FX] again.
+16. **Card:** _Cheat sheet / Effect: hold [FX] + a key. / Lock: [FX] + [HOME]. / Unlock: [FX] again.
     - **OCT+:** Done
 
 ## Notes for the AI assistant
 
-The FX layer displays the word LOCK while latched. Accept the actual lock and unlock state. Guard physical key releases on step changes, especially when an effect is held as its condition becomes true. [Original lesson and tester notes](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/18-play-the-effects.md) · [SLOOP 2.8.5 guide](../firmware/GUIDE.md)
+The FX layer displays the word LOCK while latched. Accept the actual lock and unlock state. Guard physical key releases on step changes, especially when an effect is held as its condition becomes true. [Original lesson](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/18-play-the-effects.md) · [SLOOP 2.8.5 guide](../firmware/GUIDE.md)

@@ -23,7 +23,9 @@ def course_scenes(kind, text, subs):
 
     def words(s):
         s = re.sub(r"\s*\*\([^)]*\)\*", "", s).strip()
-        return _knob_icons(s, fields).replace("[BLACK]", "[@]")
+        # MASTER is the analog volume knob. It has no encoder event for
+        # the player to follow, so its knob icon uses an ordinary outline.
+        return _knob_icons(s, fields).replace("[MASTER]", "[MASTER |]").replace("[BLACK]", "[@]")
 
     left = fields.get("OCT-", "") if kind in {"card", "big"} else ""
     right = fields.get("OCT+", "") if kind in {"card", "big"} else ""

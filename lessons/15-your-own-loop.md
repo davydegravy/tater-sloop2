@@ -15,14 +15,14 @@
    - **OCT+:** Go
 3. **Card:** Drums: black key picks, / white key fills a box. / Track: [ALGORITHM]. / Notes: [SEQ], [KNOB1] / and the keys. / Record live: [REC]. / Undo: [EDIT] + [OCT-].
    - **OCT+:** Start
-4. **Strip:** Drums first. / [OCT+] when ready.
+4. **Strip top:** Drums first. / [OCT+] when ready.
    - **OCT+:** Ready
    - **Until:** drums has 4 notes or more
    - **Hint:** Not yet. The beat needs 4 hits or more.
    - **Page:** DRUMS grid
    - **Robot:** tap box 1 5 9 13
 5. **Setup:** page TRACKS
-6. **Strip top:** Next track, then [OCT+].
+6. **Strip:** Next track, then [OCT+].
    - **OCT+:** Ready
    - **Until:** 2 tracks or more
    - **Hint:** Not yet. Write something on a second track first.
@@ -45,8 +45,10 @@
     - **Hint:** Keep [SAVE] down. / Tap [5] again in time.
 14. **Setup:** page TRACKS; stop
 15. **Card:** Part 2 is done. // Now you can build / a whole loop: / drums, bass, chords / and a tune. // Next: effects and sound.
+    - **OCT+:** Next
+16. **Card:** _Cheat sheet / Track: [ALGORITHM]. / Tap [SEQ] on drums / for hits, on synths / for notes. / Record live: [REC]. / Save A: [SAVE] + [5].
     - **OCT+:** Done
 
 ## Notes for the AI assistant
 
-The completed loop is saved to A using the white keys of the SAVE layer. An occupied section asks for the key again within three seconds. While transport runs, the saved section remains in RAM until the instrument can write it after stopping. [Original lesson and tester notes](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/15-your-own-loop.md) · [SLOOP 2.8.5 guide](../firmware/GUIDE.md)
+The completed loop is saved to A using the white keys of the SAVE layer. An occupied section asks for the key again within three seconds. While transport runs, the saved section remains in RAM until the instrument can write it after stopping. [Original lesson](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/15-your-own-loop.md) · [SLOOP 2.8.5 guide](../firmware/GUIDE.md)

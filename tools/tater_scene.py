@@ -25,6 +25,7 @@ TOP_STRIP = 240
 CORNER = 241
 ENCODERS = ("SELECT", "ALGORITHM", "KNOB1", "KNOB2", "KNOB3", "KNOB4", "PRESETS")
 KNOB_NAME = re.compile(r"\[(KNOB ?[1-4]|SELECT|ALGORITHM|PRESETS)\]")
+WRAP_WORD = re.compile(r"(?:\[[^\[\]]+\]|[^\s\[\]])+")
 
 
 def read_authored_lesson(path):
@@ -77,30 +78,53 @@ def width(text, large):
     return sum(advances[ord(c) - 32] for c in text)
 
 
-def wrap(text, big):
-    """Break at unframed spaces, using the same widths as the original lesson."""
+def line_width(text, large):
+    """Measure drawn ink advances, including the padding inside control frames."""
+    return sum(width(part[1:-1], large) + 8 if part.startswith("[") else width(part, large)
+               for part in re.findall(r"\[[^\[\]]+\]|[^\[\]]+", text))
+
+
+def wrap(text, big, limit=216):
+    """Keep each framed control and its punctuation together at a line break."""
     rows = []
     for paragraph in text.split("\n"):
         if not paragraph:
             rows.append("")
             continue
-        large = big and not paragraph.startswith(("_", "^"))
-        while paragraph:
-            framed = False
-            last_space = None
-            cut = len(paragraph)
-            for i, c in enumerate(paragraph):
-                if c == "[":
-                    framed = True
-                elif c == "]":
-                    framed = False
-                elif c == " " and not framed:
-                    last_space = i
-                if last_space and width(paragraph[:i + 1], large) > 212:
-                    cut = last_space
+        prefix = paragraph[0] if paragraph[0] in "_^~" else ""
+        large = big and prefix not in ("_", "^")
+        body = paragraph[len(prefix):]
+        # Adjacent unframed letters or punctuation belong to the same word.
+        tokens = WRAP_WORD.findall(body)
+        if " ".join(tokens) != " ".join(body.split()):
+            raise ValueError(f"unmatched brackets in {paragraph!r}")
+        lines = []
+        line = ""
+        for token in tokens:
+            if line_width(token, large) > limit:
+                raise ValueError(f"word or control does not fit on one line: {token!r}")
+            candidate = f"{line} {token}" if line else token
+            if line and line_width(candidate, large) > limit:
+                lines.append(line)
+                line = token
+            else:
+                line = candidate
+        lines.append(line)
+        # An automatic wrap should not strand a short word or a key on its own.
+        # Preserve all explicit breaks in the lesson source.
+        if len(lines) > 1 and line_width(lines[-1], large) < limit // 3:
+            previous = WRAP_WORD.findall(lines[-2])
+            while len(previous) > 1:
+                longer = previous[-1] + " " + lines[-1]
+                shorter = " ".join(previous[:-1])
+                old_gap = line_width(lines[-2], large) - line_width(lines[-1], large)
+                new_gap = abs(line_width(shorter, large) - line_width(longer, large))
+                if new_gap >= old_gap:
                     break
-            rows.append(paragraph[:cut])
-            paragraph = paragraph[cut + 1:]
+                lines[-2:] = [shorter, longer]
+                previous.pop()
+        continuation = "^" if prefix == "_" and big else prefix if prefix in ("^", "~") else ""
+        rows.extend((prefix if i == 0 else continuation) + line for i, line in enumerate(lines))
     return rows
 
 
@@ -125,15 +149,17 @@ def compile_scene(kind, words, left="", right=""):
     if kind not in ("card", "strip", "strip top", "strip corner", "reply", "big"):
         raise ValueError(f"unsupported scene {kind!r}")
     big = kind in ("big", "reply")
-    words = re.sub(r"\[BLACK (\d+)\]", r"[@\1]", words)
-    words = words.replace(" // ", "\n\n").replace(" / ", "\n")
-    if "\n\n" in words and sum(bool(row) for row in wrap(words, False)) <= 4:
-        words = words.replace("\n\n", "\n\n\n")
-    rows = wrap(words, big)
-    if len(rows) > 8:
-        raise ValueError(f"card has {len(rows)} rows; maximum is eight")
     corner = kind == "strip corner"
     strip = kind in ("strip", "strip top", "strip corner")
+    margin = 6 if corner else 10 if strip else 12
+    line_limit = 240 - 2 * margin
+    words = re.sub(r"\[BLACK (\d+)\]", r"[@\1]", words)
+    words = words.replace(" // ", "\n\n").replace(" / ", "\n")
+    if "\n\n" in words and sum(bool(row) for row in wrap(words, big, line_limit)) <= 4:
+        words = words.replace("\n\n", "\n\n\n")
+    rows = wrap(words, big, line_limit)
+    if len(rows) > 8:
+        raise ValueError(f"card has {len(rows)} rows; maximum is eight")
     height = (3 if corner else 12) + 23 * len(rows)
     top = 240 - height if kind == "strip" else 0
     bottom = height if kind == "strip top" or corner else 240
@@ -163,7 +189,7 @@ def compile_scene(kind, words, left="", right=""):
         parts = re.findall(r"\[[^\[\]]+\]|[^\[\]]+", text)
         if "".join(parts) != text:
             raise ValueError(f"unmatched brackets in {text!r}")
-        measured = sum(width(p[1:-1], large) + 8 if p.startswith("[") else width(p, large) for p in parts)
+        measured = line_width(text, large)
         if center:
             x -= measured // 2
         start = x
@@ -193,7 +219,7 @@ def compile_scene(kind, words, left="", right=""):
         small_heading = big and line.startswith(("_", "^"))
         if small_heading and i and not rows[i - 1].startswith(("_", "^")):
             y += 6
-        x = 120 if big else 6 if corner else 10 if strip else 12
+        x = 120 if big else margin
         right_edge = put_line(x, y, line, big and not small_heading, big)
         if corner:
             scene[1] = max(scene[1], right_edge + 6)

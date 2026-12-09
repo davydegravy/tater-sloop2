@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only
  * Shared gesture matcher with the SLOOP panel, committed course and editor. */
 #include "tater_gesture.h"
-static uint8_t tater_mode, tater_lesson_no, tater_step_no;
+static uint8_t tater_mode, tater_lesson_no, tater_step_no, tater_host_course_done;
 static uint8_t tater_host_step[221];
 static const uint8_t *tater_prompt;
 static uint32_t tater_read_seq;
@@ -244,10 +244,18 @@ static void tater_tick_lesson(void)
     else if (tater_behavior && tater_perform_tick() && tater_mode==1)
         tater_local_step(tater_lesson_no,tater_step_no+1u);
 }
+/* A computer can send its own arbitrary cards. Offer on-device Replay/Next
+ * only when it finished the same mounted course that provides those lessons. */
+static int tater_full_course_menu(void)
+{
+    return tater_data && tater_data[3]=='4' &&
+           (tater_mode!=2 || (tater_view==TATER_DONE && tater_host_course_done));
+}
+
 static void tater_view_answer(uint32_t answer)
 {
     int left=(answer&(1u<<panel.btn[B_OCTDN]))!=0;
-    if (tater_data && tater_data[3]=='4' && tater_mode!=2) {
+    if (tater_full_course_menu()) {
         switch (tater_view) {
         case TATER_WELCOME:
             if (!left) {
@@ -352,6 +360,7 @@ static void tater_guide(unsigned op,const uint8_t *a,unsigned n)
     } else if (op==6 && n>=5 && tater_mode==2 && tater_get21(a)==tater_revision && a[3]) {
         if (!a[4]) {
             if (n!=5) { ed_b(1); return; }
+            tater_host_course_done=tater4.step && a[3]==tater_lesson_no;
             tater_install_view(TATER_DONE,0);
         } else {
             unsigned size=ed_unpack7(a+5,n-5,ed_smp_buf,sizeof tater_host_step);

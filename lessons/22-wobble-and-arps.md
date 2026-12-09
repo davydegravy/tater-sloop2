@@ -14,7 +14,7 @@
 1. **Setup:** song HOUSE ONE section C; lead empty; track bass; page TRACKS
 2. **Card:** The FM-1 can move / a sound by itself. // An LFO turns a knob / up and down, forever. // It makes pads breathe / and basses wobble.
    - **OCT+:** Go
-3. **Strip:** Press [PLAY]. Track 1, the bass, is chosen.
+3. **Strip:** Press [PLAY]. / Track 1 is the bass.
    - **Do:** press PLAY
    - **Until:** playing
 4. **Setup:** solo bass
@@ -38,7 +38,7 @@
    - **Until:** bass LRATE changed
    - **Page:** LFO
 11. **Setup:** unmute
-12. **Reply:** The whole song again.
+12. **Reply:** The whole / song again.
 13. **Card:** Now the arpeggiator. // Hold a chord, and it plays / its notes one by one. // It's the sparkle in / video-game music.
    - **OCT+:** Next
 14. **Strip:** [ALGORITHM] to / track 2: the lead.
@@ -79,9 +79,9 @@
 25. **Strip:** Press [PLAY] to stop.
     - **Do:** press PLAY
     - **Until:** stopped
-26. **Card:** Wobble: [LFO]. / Arpeggio: [ARP]. // A sequencer never / gets tired.
+26. **Card:** _Cheat sheet / Wobble: [LFO]. / Arpeggio: [ARP]. / Hold a chord to hear / its notes one at a time. // A sequencer never tires.
     - **OCT+:** Done
 
 ## Notes for the AI assistant
 
-Track 1 uses the ANALOG factory MONO BASS. LFO DEST’s second dial controls its cutoff modulation. The default rate is unsynced, and the positive maximum is +98% (native 63). Solo lets the learner hear this part alone. Unmute clears the solo. The empty lead pattern leaves track 2 free for the learner’s held chord. [Original lesson and tester notes](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/22-wobble-and-arps.md) · [SLOOP 2.8.5 guide](../firmware/GUIDE.md)
+Track 1 uses the ANALOG factory MONO BASS. LFO DEST’s second dial controls its cutoff modulation. The default rate is unsynced, and the positive maximum is +98% (native 63). Solo lets the learner hear this part alone. Unmute clears the solo. The empty lead pattern leaves track 2 free for the learner’s held chord. [Original lesson](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/22-wobble-and-arps.md) · [SLOOP 2.8.5 guide](../firmware/GUIDE.md)

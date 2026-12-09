@@ -35,9 +35,9 @@
 12. **Strip:** Press [PLAY] to stop.
     - **Do:** press PLAY
     - **Until:** stopped
-13. **Card:** _Fills and rolls / Fill: hold [GLO], tap [10]. / Roll: hold [ARP] + a key. / Faster: hold [ARP], / turn [KNOB1].
+13. **Card:** _Cheat sheet / Fill: hold [GLO], tap [10]. / Roll: hold [ARP] + a key. / Faster: hold [ARP], / turn [KNOB1].
     - **OCT+:** Done
 
 ## Notes for the AI assistant
 
-GLO with white key 10 arms a fill for the whole next bar. White key 9 is the momentary fill. On SLOOP 2.8.5 a fill condition belongs to its entire step, so any other drum sharing a marked box shares the condition. [Original lesson and tester notes](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/17-fills-and-rolls.md) · [SLOOP 2.8.5 guide](../firmware/GUIDE.md)
+GLO with white key 10 arms a fill for the whole next bar. White key 9 is the momentary fill. On SLOOP 2.8.5 a fill condition belongs to its entire step, so any other drum sharing a marked box shares the condition. [Original lesson](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/17-fills-and-rolls.md) · [SLOOP 2.8.5 guide](../firmware/GUIDE.md)

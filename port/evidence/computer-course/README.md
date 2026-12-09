@@ -17,7 +17,7 @@ In a separate computer-led case, lesson 25 step 13 requires a recorded three-par
 
 ## Reproducing the runs
 
-Use the matched firmware, course and a disposable song flash created by the normal emulator install test. Each run needs a new output directory. The runner retains the actual stock backups, control schedules, USB traces, hint screenshot and phase results locally. [Computer-led runner](../../experiments/course_host_walk.py)
+To reproduce these historical results, check out source commit `95949e9` and use its matched firmware, course and a disposable song flash created by the normal emulator install test. Each run needs a new output directory. The runner retains the actual stock backups, control schedules, USB traces, hint screenshot and phase results locally. [Computer-led runner](../../experiments/course_host_walk.py)
 
 ```sh
 python3 -B port/experiments/course_host_walk.py "$FM1_LIVE" "$FIRMWARE" "$COURSE" "$SEED" \

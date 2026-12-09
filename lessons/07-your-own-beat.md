@@ -14,7 +14,7 @@
    - **OCT+:** Go
 3. **Card:** Pick a drum: a black key / or [KNOB1]. / A white key: a box fills. / Tap again: it empties. / [PLAY]: hear it. / [EDIT] + [OCT-]: undo.
    - **OCT+:** Start
-4. **Strip:** Make your beat. / [OCT+] when it is ready.
+4. **Strip top:** Make your beat. / [OCT+] when it is ready.
    - **OCT+:** Ready
    - **Until:** drums has 6 notes or more
    - **Hint:** Not yet. A beat needs 6 hits or more.
@@ -35,6 +35,8 @@
    - **Hint:** Keep holding [SAVE]. / Tap [5] again within / three seconds.
 10. **Setup:** page TRACKS; stop
 11. **Card:** Part 1 is done. // Now you can make / a beat on your own. // Next: the rest / of the band.
+    - **OCT+:** Next
+12. **Card:** _Cheat sheet / Pick a drum: [KNOB1]. / Tap a white key to add / or remove a hit. / Hear your beat: [PLAY]. / Save A: hold [SAVE] / and tap [5].
     - **OCT+:** Done
 
 ## Notes for the tutor
