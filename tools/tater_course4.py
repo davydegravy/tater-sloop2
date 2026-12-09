@@ -237,7 +237,9 @@ def transfer_version(lessons):
     return version
 
 
-def course_image(paths, song, fit='sloop-2.8.5'):
+def course_image(paths, song, fit='sloop-2.8.5', *, credits=()):
+    from tater_credit_cards import credit_steps
+    paths = list(paths)
     from tater_course_scenes import course_scenes
     compiler = Compiler()
     lessons=[]
@@ -251,6 +253,9 @@ def course_image(paths, song, fit='sloop-2.8.5'):
                 steps.append(step)
             except (ValueError, KeyError, IndexError, TypeError, AttributeError, struct.error, source.Cant, source.Bad) as error:
                 raise ValueError(f'{path}, step {s.n}: {error}') from error
+        steps.extend(credit_steps(credits, lesson.number, len(paths)))
+        if len(steps) > 127:
+            raise ValueError(f'{path}: lesson including credit pages exceeds 127 steps')
         lessons.append((lesson.number,lesson.title,steps))
     image=write_transfer(lessons,song,fit,header_version=transfer_version(steps for _,_,steps in lessons))
     parse_course(image)

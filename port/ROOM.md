@@ -128,7 +128,7 @@ The title-screen build kept the original course pack. The later bottom-strip cha
 
 ## First full course
 
-The final 30-lesson fit retains the factory drum kits, sounds, effects and original boot picture. The generated factory tables and artwork are stored losslessly. The existing boot decoder reconstructs the original bytes before playback. The course reserves 1,024 bytes for the remembered lesson.
+The first 30-lesson fit retained the factory drum kits, sounds, effects and original SLOOP boot picture. That build stored the generated factory tables and artwork losslessly. Later builds keep the kits, sounds and effects and show the TATER photograph at startup. The course reserves 1,024 bytes for the remembered lesson.
 
 | Area | Used | Capacity | Free |
 | --- | ---: | ---: | ---: |

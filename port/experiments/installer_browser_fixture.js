@@ -42,7 +42,10 @@
       if (op === 14) answer = preset === "old" ? [1] : preset === "previous" ? [1,2,3,4] :
         preset === "echo" ? [1,2,3,4,0x40] : [1,2,3,4,0x40,0x41];
       if (op === 2) answer = (changes && requests.filter(v => v === 2).length > 1) ? [3,3,3,3] : slot;
-      if (op === 3) { assert(args[0] === 1, "unexpected destination"); written = unpackEditor(args.slice(1)); slot[1] = 2; }
+      if (op === 3) {
+        assert(document.getElementById("course-title").textContent === "Sending your lessons", "lesson write shows progress");
+        assert(args[0] === 1, "unexpected destination"); written = unpackEditor(args.slice(1)); slot[1] = 2;
+      }
       if (op === 4) {
         if (replyError) { status = 4; replyError = false; }
         else { assert((args[1] | args[2] << 7 | args[3] << 14) === written.length-32, "page offset"); written.push(...unpackEditor(args.slice(4))); }
@@ -121,7 +124,7 @@
     assert(document.querySelector(".hero h1").innerText.trim() === "TATER for SLOOP 2.8.5", "firmware title");
     assert(document.querySelector('.hero a[href="#install"]').innerText.trim() === installLabel, "firmware install link");
     assert(el("tater-boot").innerText.trim() === installLabel && !el("go"), "one firmware install route");
-    assert(!/Teachie\s+Beachie/i.test(document.body.innerText), "installer names this TATER build");
+    assert(!/Teachie\s+Beachie/i.test(document.querySelector(".hero").innerText), "framework hero stays separate from the Teachie Beachie course");
     const authoring = el("create-lessons");
     const authoringHeading = document.querySelector('#create-lessons:is(h2,h3), #create-lessons :is(h2,h3)');
     const authoringLink = document.querySelector('a[href="#create-lessons"]');
@@ -138,18 +141,68 @@
     assert(el("course-picker").hidden === (courses.length === 1), "single vs multiple course choice");
     const courseLinks = [...catalog.querySelectorAll('a[data-course-id]')];
     assert(courseLinks.length === courses.length && choice.options.length === courses.length, "all published courses");
-    const label = course => course.author ? course.title + " by " + course.author : course.title;
     const countLabel = course => course.count + (course.count === 1 ? " lesson" : " lessons");
+    const starterTitle = "Learn How to Make a Song · 30 lessons (Teachie Beachie)";
+    const parts = ["your first beat", "notes and chords", "effects and sound", "make a song"];
+    const displayTitle = course => course.id === first.id ? starterTitle : course.title + " · " + countLabel(course);
+    const pickerTitle = course => displayTitle(course) + (course.author ? " by " + course.author : "");
+    const partList = container => [...container.querySelectorAll("ol.course-parts")].find(list => list.getClientRects().length);
+    function checkParts(list, where) {
+      assert(list && list.children.length === 4, "four course parts in " + where);
+      [...list.children].forEach((item,i) => {
+        const range = ["1–7", "8–15", "16–23", "24–30"][i];
+        assert(item.tagName === "LI" && item.querySelector("strong")?.textContent.toLowerCase() === parts[i] &&
+               item.textContent.includes("lessons " + range) && item.querySelector("span")?.textContent.trim().length > 15,
+               "named part, lesson range and short description in " + where + ": " + item.textContent);
+      });
+    }
+    const creditsFile = await nativeFetch("credits.html");
+    assert(creditsFile.ok, "credits page available from installer");
+    const credits = new DOMParser().parseFromString(await creditsFile.text(), "text/html");
+    assert(credits.querySelector('a[href="./#tater-course"]'), "credits page returns to step 2");
+    const offline = await (await nativeFetch("../sw.js")).text();
+    assert(JSON.parse(offline.match(/^const FILES = (\[[^\n]+?\]);/m)[1]).includes("installer/credits.html"),
+           "credits page is available offline");
+    const creditsHref = c => "credits.html#credits-" + c.id;
     for (const [i, course] of courses.entries()) {
       const link = courseLinks[i], article = link.closest("article"), option = choice.options[i];
-      const metadata = course.author ? "By " + course.author + " · " + countLabel(course) : countLabel(course);
+      const metadata = article.querySelector(".catalog-meta");
       assert(link.dataset.courseId === course.id && link.hash === "#tater-course" &&
-             article.querySelector("h3").innerText === course.title && article.querySelector(".catalog-meta").innerText === metadata,
+             article.querySelector("h3").innerText === displayTitle(course) &&
+             (!course.author || metadata?.innerText === "By " + course.author),
              "course listing and attribution: " + course.title);
-      assert(option.value === course.id && option.text === label(course),
+      assert(option.value === course.id && option.text === pickerTitle(course),
              "course picker label: " + course.title);
+      const section = credits.getElementById("credits-" + course.id);
+      assert(article.querySelector("a.course-credits")?.getAttribute("href") === creditsHref(course) &&
+             section?.querySelector("h2")?.textContent === displayTitle(course), "catalog credits for " + course.title);
+      if (course === first) {
+        checkParts(partList(article), "course catalogue");
+        assert(section.textContent.includes("Teachie Beachie"), "origin of the starter series");
+      }
+      if (course.id === "browser-fixture") {
+        assert(!partList(article) && !article.textContent.includes("Teachie Beachie"), "guest listing has its own identity");
+        const byName = name => [...section.querySelectorAll(".author-credit")].find(card => card.querySelector("h3")?.textContent === name);
+        const one = byName("Guest <em>One</em>"), two = byName("Guest Two");
+        assert(byName("Guest author"), "catalog byline is preserved in credits");
+        assert(one && one.textContent.includes("Loops & <b>fills</b>.") && !one.querySelector("em, b") &&
+               one.querySelector(".credit-scope")?.textContent === "Lesson 1", "escaped author name and lesson-specific bio");
+        assert(one.querySelector("a.author-video")?.textContent === "Watch <em>this</em>" &&
+               one.querySelector("a.author-video")?.getAttribute("href") === "https://youtu.be/abcdefghijk" &&
+               !one.querySelector(".author-channel"), "optional named YouTube video without a channel");
+        assert(two && two.querySelector(".credit-scope")?.textContent === "Whole course" &&
+               two.querySelector(".author-channel")?.getAttribute("href") === "https://www.youtube.com/@guest" &&
+               !two.querySelector(".author-video"), "course-wide author with a channel and no video");
+      }
     }
-    const selectionIs = course => choice.value === course.id && summary.innerText === label(course) + " · " + countLabel(course);
+    const selectionIs = course => {
+      const overview = partList(el("tater-course"));
+      if (course === first) checkParts(overview, "selected starter course");
+      else if (course.id === "browser-fixture" && overview) return false;
+      return choice.value === course.id && summary.innerText === pickerTitle(course) &&
+             el("selected-credits").getAttribute("href") === creditsHref(course);
+    };
+    assert(Number(getComputedStyle(summary).fontWeight) >= 600, "selected course label is bold");
     assert(selectionIs(first), "initial course selection");
     assert(el("install") && el("tater-course") && document.querySelectorAll(".gallery img").length === 4, "installer navigation and lesson screens");
     const stage = () => el("install").dataset.stage;
@@ -180,7 +233,8 @@
     }
     const press=async(id,expected)=>{
       visibleMessages.length = 0;
-      el(id).click();
+      // A real pointer or keyboard activation focuses its control before a modal opens.
+      el(id).focus(); el(id).click();
       await until(() => {
         if (dialog.open) {
           assert(dialog.matches(":modal") && el("dialog-title").innerText.trim(), "labeled modal shown");
@@ -201,6 +255,21 @@
         access.dispatchEvent(Object.assign(new Event("statechange"), {port}));
       }
     };
+    const nextTitle = el("course-title"), sendButton = el("tater-send");
+    const fontSize = node => parseFloat(getComputedStyle(node).fontSize);
+    const isNext = () => /next.*send your lessons/i.test(nextTitle.innerText);
+    const assertHandoff = () => {
+      assert(isNext() && nextTitle.getClientRects().length, "send lessons is the visible next action");
+      assert(fontSize(nextTitle) >= fontSize(document.querySelector(".hero h1")) &&
+             fontSize(nextTitle) >= fontSize(document.body) * 1.8, "post-install heading leads the page");
+      assert(!sendButton.disabled && sendButton.getClientRects().length, "send button remains available");
+      assert(document.activeElement === nextTitle, "firmware handoff focuses the next heading (focus was " + (document.activeElement?.id || document.activeElement?.tagName) + ")");
+      const titleBox = nextTitle.getBoundingClientRect(), buttonBox = sendButton.getBoundingClientRect();
+      assert(titleBox.top >= 0 && titleBox.bottom < innerHeight, "next action is scrolled into view");
+      if (innerHeight >= 700) assert(buttonBox.bottom <= innerHeight, "send button fits below the heading");
+      assert(document.documentElement.scrollWidth <= innerWidth + 1, "no horizontal overflow");
+    };
+    assert(!isNext(), "prominent next step only after a handoff");
     assert(stage() === "firmware" && !emptyLessons() && el("learn-next").hidden, "initial device state is unknown");
     assert(!el("tater-send").disabled && el("tater-send").innerText === "Send lessons to my FM-1",
            "returning FM-1 owners can send lessons directly");
@@ -208,6 +277,7 @@
     assert(requests.includes(5) && prompts.length === 1 && prompts[0].includes(first.title) &&
            !prompts[0].includes("USR") && stage() === "complete" && !el("learn-next").hidden,
            "complete only after saving the selected course");
+    assert(nextTitle.textContent === "Your lessons are ready", "completed transfer no longer asks for the next step");
     const guest = courses.find(c => c.id === "browser-fixture");
     if (guest) {
       courseLinks.find(link => link.dataset.courseId === guest.id).click();
@@ -239,6 +309,13 @@
       assert(requests.includes(5), "transferred the release course again");
       return;
     }
+    if (location.search === "?compact") {
+      assert(matchMedia("(max-width: 660px)").matches, "testing the narrow installer layout");
+      reset("boot"); await press("tater-boot", "Firmware sent"); assertHandoff();
+      reset(); await press("tater-send", "Your lessons are ready");
+      assert(stage() === "complete" && !isNext(), "narrow installer completes at the lesson step");
+      return;
+    }
     reset(); slot=[3,3,0,3];approve=false; await press("tater-send","cancelled"); assert(!requests.includes(3) && prompts[0].includes(first.title),"cancel before saving to alternate slot");
     reset(); slot[1]=1;approve=false; await press("tater-send","cancelled"); assert(!requests.includes(3) && prompts[0].includes("reset"),"existing progress");
     reset(); slot=[3,3,3,3];await press("tater-send","All four sound slots are in use"); assert(!requests.includes(3),"full slots");
@@ -258,6 +335,12 @@
       assert(upgrades === 1 && replies === 3 && prompts.length === 1, "supported firmware install");
       assert(stage() === "lessons" && !emptyLessons() && el("learn-next").hidden,
              "firmware installed, awaiting confirmation of lessons on restart");
+      assertHandoff();
+      // A learner can scroll to instructions while the FM-1 restarts. Inventory
+      // updates should not move focus away or scroll the lesson card back into view.
+      const reading = authoring.querySelector("a");
+      reading.focus(); reading.scrollIntoView();
+      const readingPosition = reading.getBoundingClientRect().top;
       connection("disconnected");
       if (existing) {
         reset("wrong");
@@ -274,6 +357,9 @@
                   "lesson status after restart");
       assert(!requests.some(op => op >= 3 && op <= 5) && stage() === "lessons" && el("learn-next").hidden,
              "verified lesson status without writing a course");
+      assert(isNext() && document.activeElement === reading &&
+             Math.abs(reading.getBoundingClientRect().top - readingPosition) < 8,
+             "background reconnection kept focus and reading position");
       if (!existing) {
         reset("wrong");
         await press("tater-send", "No matching");

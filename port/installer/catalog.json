@@ -3,6 +3,30 @@
     "id": "make-a-song",
     "title": "Learn How to Make a Song",
     "description": "Build a drum beat, write a bass line and arrange your first song.",
-    "pack": "release"
+    "pack": "release",
+    "series": "Teachie Beachie",
+    "origin": "These lessons began in Teachie Beachie for SLOOP 3 and were adapted for SLOOP 2.8.5.",
+    "parts": [
+      {
+        "title": "Your first beat",
+        "lessons": 7,
+        "description": "Build a beat on the 16-step drum grid with a kick, snare and hi-hat."
+      },
+      {
+        "title": "Notes and chords",
+        "lessons": 8,
+        "description": "Add a bass line, one-finger chords and a melody, then mix your loop."
+      },
+      {
+        "title": "Effects and sound",
+        "lessons": 8,
+        "description": "Switch sections live and shape the sound with fills, echo and filters."
+      },
+      {
+        "title": "Make a song",
+        "lessons": 7,
+        "description": "Arrange an intro, verse and chorus, then make and save a song of your own."
+      }
+    ]
   }
 ]

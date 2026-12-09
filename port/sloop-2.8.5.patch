@@ -72,10 +72,12 @@ diff --git a/firmware/src/felucca.c b/firmware/src/felucca.c
 index 9b0d354..dc6e853 100644
 --- a/firmware/src/felucca.c
 +++ b/firmware/src/felucca.c
-@@ -199,4 +199,5 @@ static void ota_commit(const uint8_t *parm)
+@@ -199,4 +199,7 @@ static void ota_commit(const uint8_t *parm)
  #include "recovery.c"        /* early, polled USB updater; no synth or settings */
  #endif
++#ifdef TATER_USE_STOCK_SPLASH /* TATER: optional upstream boot picture */
  #include "splash.c"          /* SLOOP boot logo (build/gen/sloop_logo.h) */
++#endif
 +#include "tater_sloop.h"     /* TATER: the fit and shared card */
  #include "main.c"
 diff --git a/firmware/src/lcd.c b/firmware/src/lcd.c

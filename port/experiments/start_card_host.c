@@ -46,16 +46,42 @@ static void check_edge_strips(void)
     }
 }
 
-int main(void)
+/* Independent text reference and raw RGB565 capture for the source-photo check. */
+static void check_text(int y, const felucca_font_t *font, const char *expected)
+{
+    cv_begin(240,font->h,TATER_PAPER);
+    cv_text((240-text_w(font,expected))/2,0,font,expected,TATER_INK);
+    for (unsigned row=0; row<font->h; ++row)
+        for (unsigned x=0; x<240; ++x)
+            assert(display[y+row][x] == swap16(cv_px[240*row+x]));
+}
+
+static void capture(const char *name)
+{
+    FILE *f=fopen(name,"wb");
+    assert(f && fwrite(display,sizeof display,1,f)==1 && !fclose(f));
+}
+
+int main(int argc, char **argv)
 {
     unsigned left = 1u << panel.btn[B_OCTDN], right = 1u << panel.btn[B_OCTUP];
     pal_bg = RGB(32, 64, 96);
+    sloop_splash();
+    lcd_sync();
+    check_text(4,&FONT_L,"Tater");
+    check_text(155,&FONT_S,"for Sloop 2.8.5");
+    check_text(208,&FONT_S,"based on Felucca");
+    if (argc==3) capture(argv[1]);
+    memcpy(welcome,display,sizeof display);
+    card_bands=0;
     tater_open();
     assert(tater_take_button(right, 0) && !tater_answer); /* Before the first paint. */
     tater_after_draw();
     lcd_sync();
     assert(card_bands == 2 && tater_armed == (left | right));
     assert(tater_take_button(right, 1) && !tater_answer);
+    assert(!memcmp(welcome,display,180*sizeof display[0])); /* Same brand before a pack exists. */
+    if (argc==3) capture(argv[2]);
     memcpy(welcome, display, sizeof display);
     assert(tater_point_buttons == (left | right));
     assert(display[0][0] == TATER_PAPER && display[188][218] == TATER_INK);

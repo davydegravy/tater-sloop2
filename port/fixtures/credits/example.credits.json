@@ -1,0 +1,15 @@
+{
+  "credits": [
+    {
+      "name": "Example artist",
+      "about": "I make lessons about rhythm.",
+      "lessons": [1],
+      "videos": [
+        {
+          "title": "First key walkthrough",
+          "url": "https://youtu.be/VIDEO_ID_01"
+        }
+      ]
+    }
+  ]
+}

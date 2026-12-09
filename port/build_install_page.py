@@ -87,7 +87,7 @@ def lesson_count(image):
     return len(lessons)
 
 
-def load_catalog(assets, release_image):
+def load_catalog(assets, release_image, *, release_path=None):
     entries = json.loads((assets / "catalog.json").read_text())
     if not isinstance(entries, list) or not entries:
         raise ValueError("the lesson catalog needs a release entry")
@@ -115,20 +115,60 @@ def load_catalog(assets, release_image):
             if pack != "release":
                 raise ValueError("the first catalog entry must use the release pack")
             image = release_image
+            path = release_path
         else:
             if not re.fullmatch(r"[A-Za-z0-9_-][A-Za-z0-9_.-]*\.tater", pack):
                 raise ValueError(f"{course_id}: pack must name a .tater file in installer/packs")
-            image = verified(assets / "packs" / pack, {pack: entry.get("sha256")})
+            path = assets / "packs" / pack
+            image = verified(path, {pack: entry.get("sha256")})
         count = lesson_count(image)
+        credits = []
+        if path and path.with_suffix(".credits.json").exists():
+            from tater_credits import read_credits
+            credits = read_credits(path.with_suffix(".credits.json"), count)
+        origin = entry.get("origin", "")
+        if not isinstance(origin, str):
+            raise ValueError(f"{course_id}: origin must be text")
+        series = entry.get("series", "")
+        if not isinstance(series, str):
+            raise ValueError(f"{course_id}: series must be text")
+        label = f'{entry["title"]} · {count} {"lesson" if count == 1 else "lessons"}'
+        if series.strip():
+            label += f" ({series.strip()})"
+        parts = entry.get("parts", [])
+        if not isinstance(parts, list) or not all(
+            isinstance(part, dict) and type(part.get("lessons")) is int and part["lessons"] > 0
+            and all(isinstance(part.get(k), str) and part[k].strip() for k in ("title", "description"))
+            for part in parts
+        ):
+            raise ValueError(f"{course_id}: each part needs a title, description and positive lesson count")
+        if parts and sum(part["lessons"] for part in parts) != count:
+            raise ValueError(f"{course_id}: the parts must cover the lessons in the pack")
         sha = digest(image)
         filename = f"lessons-{sha[:12]}.tater"
         if filename in images and images[filename] != image:
             raise ValueError(f"{course_id}: course filename checksum prefix collision")
         images[filename] = image
         courses.append(dict(id=course_id, title=entry["title"], author=author, authorUrl=author_url,
-                            description=entry["description"], count=count,
+                            description=entry["description"], count=count, label=label, parts=parts,
+                            credits=credits, origin=origin,
                             course="../../firmware/" + filename, courseSHA=sha))
     return courses, images
+
+
+def course_outline(course, *, selectable=False, hidden=False):
+    if not course["parts"]:
+        return ""
+    attrs = f' data-parts-for="{course["id"]}"' if selectable else ""
+    items, start = [], 1
+    for part in course["parts"]:
+        end = start + part["lessons"] - 1
+        span = f"lessons {start}–{end}" if end > start else f"lesson {start}"
+        items.append(f'<li><strong>{escape(part["title"])}</strong> <small>({span})</small>'
+                     f'<span>{escape(part["description"])}</span></li>')
+        start = end + 1
+    return (f'<ol class="course-parts" aria-label="Course outline"{attrs}{" hidden" if hidden else ""}>'
+            + "".join(items) + "</ol>")
 
 
 def catalog_article(course):
@@ -137,15 +177,42 @@ def catalog_article(course):
     if course["authorUrl"]:
         author = f'<a href="{escape(course["authorUrl"])}">{author}</a>'
     count = course["count"]
-    lessons = "1 lesson" if count == 1 else f"{count} lessons"
-    metadata = f"By {author} · {lessons}" if author else lessons
+    byline = f'<p class="catalog-meta">By {author}</p>' if author else ""
     choice = "Choose this lesson" if count == 1 else "Choose this course"
     return f'''<article class="catalog-entry" aria-labelledby="{title_id}">
-  <h3 id="{title_id}">{escape(course["title"])}</h3>
-  <p class="catalog-meta">{metadata}</p>
+  <h3 id="{title_id}">{escape(course["label"])}</h3>
+  {byline}
   <p>{escape(course["description"])}</p>
+  {course_outline(course)}
   <a class="action" href="#tater-course" data-course-id="{course["id"]}" aria-describedby="{title_id}">{choice}</a>
+  <a class="course-credits" href="credits.html#credits-{course["id"]}" aria-describedby="{title_id}">Lesson credits</a>
 </article>'''
+
+
+def credits_section(course):
+    authors = list(course["credits"])
+    byline = course["author"]
+    if byline and not any(credit["name"] == byline for credit in authors):
+        authors.insert(0, dict(name=byline, about="", lessons=[], videos=[], channel=""))
+    cards = []
+    for credit in authors:
+        name = escape(credit["name"])
+        if credit["name"] == byline and course["authorUrl"]:
+            name = f'<a href="{escape(course["authorUrl"])}">{name}</a>'
+        lessons = credit["lessons"]
+        scope = ("Lesson " if len(lessons) == 1 else "Lessons ") + ", ".join(map(str, lessons)) if lessons else "Whole course"
+        about = f'<p>{escape(credit["about"])}</p>' if credit["about"] else ""
+        links = []
+        if credit["channel"]:
+            links.append(f'<a class="author-channel" href="{escape(credit["channel"])}">YouTube channel</a>')
+        for video in credit["videos"]:
+            links.append(f'<a class="author-video" href="{escape(video["url"])}">{escape(video["title"])}</a>')
+        videos = ('<ul class="author-links">' + "".join(f"<li>{link}</li>" for link in links) + '</ul>') if links else ""
+        cards.append(f'<article class="author-credit"><h3>{name}</h3>'
+                     f'<p class="credit-scope">{scope}</p>{about}{videos}</article>')
+    context = course["origin"] or course["description"]
+    return (f'<section class="credits-course" id="credits-{course["id"]}">'
+            f'<h2>{escape(course["label"])}</h2><p>{escape(context)}</p>' + "".join(cards) + '</section>')
 
 
 def build(firmware, course, sums, output):
@@ -159,7 +226,7 @@ def build(firmware, course, sums, output):
     pkg, image = verified(firmware, checksums), verified(course, checksums)
     validate_firmware(pkg)
     stock_docs, assets = STOCK / "docs", PORT / "installer"
-    courses, images = load_catalog(assets, image)
+    courses, images = load_catalog(assets, image, release_path=course)
     default_course = courses[0]
     app = output / "webapp"
     # The editor retains its stock assets. Only TATER's installer is published.
@@ -181,13 +248,18 @@ def build(firmware, course, sums, output):
     page = app / "installer/index.html"
     body = (assets / "panel.html").read_text() + "\n" + (assets / "lessons.html").read_text()
     body = replace_one(body, "__COURSE_CATALOG__", "\n".join(catalog_article(c) for c in courses))
+    initial_label = default_course["label"] + (" by " + default_course["author"] if default_course["author"] else "")
+    body = replace_one(body, "__SELECTED_COURSE__", escape(initial_label))
+    body = replace_one(body, "__SELECTED_CREDITS__", f'credits.html#credits-{default_course["id"]}')
+    body = replace_one(body, "__COURSE_OUTLINES__", "\n".join(
+        course_outline(c, selectable=True, hidden=(i != 0)) for i, c in enumerate(courses)))
     commit = os.environ.get("GITHUB_SHA", "")
     if re.fullmatch("[0-9a-f]{40}", commit):
         source = 'href="https://github.com/davydegravy/tater-sloop2"'
         body = replace_one(body, source, source[:-1] + f'/tree/{commit}"')
     spec = dict(firmware="../../firmware/" + fw_name, firmwareSHA=digest(pkg), course=default_course["course"],
                 courseSHA=default_course["courseSHA"], flashBytes=FLASH_SIZE, key=KEY,
-                courses=[{k: c[k] for k in ("id", "title", "author", "count", "course", "courseSHA")} for c in courses])
+                courses=[{k: c[k] for k in ("id", "title", "label", "author", "count", "course", "courseSHA")} for c in courses])
     # Catalogue text remains data even when an author includes HTML in a title.
     spec_json = json.dumps(spec).replace("<", "\\u003c")
     html = f'''<!doctype html>
@@ -219,9 +291,12 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.register("../sw.js").c
         if credit not in html:
             raise ValueError(f"required upstream credit missing: {credit}")
     page.write_text(html)
+    credits = (assets / "credits.html").read_text()
+    (page.parent / "credits.html").write_text(replace_one(credits, "__AUTHOR_CREDITS__", "\n".join(map(credits_section, courses))))
     installer_files = ["boot.js", "course.js", "page.js", "runtime.js", "installer.css", "tater.png", "tater-icon.png", "lesson-sans.woff"]
     for name in installer_files:
         shutil.copy(assets / name, app / "installer" / name)
+    installer_files.append("credits.html")
     (app / "installer/screens").mkdir()
     screenshots = {
         "melody": "hello/host-step-14.png",

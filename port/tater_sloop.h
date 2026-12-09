@@ -25,6 +25,45 @@ UI_SMALL static void tater_center_line(int y, int large, const char *text)
         cv_text((240 - text_w(font, text)) / 2, y, font, text, TATER_INK);
 }
 
+#include "tater_splash_image.h"
+
+/* Each row stores its first visible x, its length in pairs and two palette
+ * indices per byte. Draw the same picture on both sides of the LCD band seam. */
+UI_SMALL static void tater_brand(void)
+{
+    const uint8_t *p = tater_photo_rows;
+    for (int y = 0; y < TATER_PHOTO_H; ++y) {
+        int x = 120 - TATER_PHOTO_W + 2 * *p++;
+        int pairs = *p++, py = 40 + 2*y;
+        if (py+cv_oy >= 0 && py+cv_oy < (int)cv_h) {
+            for (int i=0; i<pairs; ++i) {
+                cv_rect(x,py,2,2,tater_photo_colors[p[i] >> 4]);
+                cv_rect(x+2,py,2,2,tater_photo_colors[p[i] & 15]);
+                x += 4;
+            }
+        }
+        p += pairs;
+    }
+    tater_center_line(4, 1, "Tater");
+    tater_center_line(155, 0, "for Sloop 2.8.5");
+}
+
+/* The optional stock splash remains in the pinned firmware. */
+#ifndef TATER_USE_STOCK_SPLASH
+UI_SMALL static void sloop_splash(void)
+{
+    for (int top=0; top<240; top+=120) {
+        cv_begin(240,120,TATER_PAPER);
+        cv_oy=-top;
+        tater_brand();
+        tater_center_line(208,0,"based on Felucca");
+        cv_oy=0;
+        cv_blit(0,top);
+    }
+}
+
+#endif
+
 /* Bottom answers use the same geometry as the original lesson cards. Only
  * the printed control name is framed. The caption aligns to the outer edge. */
 UI_SMALL static void tater_choice(int right, const char *label)
@@ -273,7 +312,7 @@ UI_SMALL static void tater_after_draw(void)
             tater_choice(0,"Just play");
         } else
 #endif
-        tater_start_card(tater_view, "Tater", "for Sloop 2.85");
+        tater_start_card(tater_view);
         cv_oy = 0;
         cv_blit(0,top);
     }

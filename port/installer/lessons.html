@@ -1,15 +1,18 @@
   <section class="step" id="tater-course" aria-labelledby="course-title">
-    <h3 id="course-title">2. Send your lessons</h3>
-    <p>When your FM-1 shows <strong>TATER</strong> or <strong>No lessons loaded</strong>, leave USB connected and send the lessons below.</p>
+    <p class="course-kicker" aria-hidden="true">Step 2 of 2</p>
+    <h3 id="course-title" tabindex="-1">2. Send your lessons</h3>
+    <div id="course-status-area"></div>
+    <p class="course-intro">When your FM-1 shows <strong>TATER</strong> or <strong>No lessons loaded</strong>, leave USB connected and send the lessons below.</p>
     <div id="course-picker" hidden>
       <label for="course-choice">Lesson or course to send</label>
       <select id="course-choice"></select>
     </div>
-    <p id="selected-course"></p>
+    <p><strong id="selected-course">__SELECTED_COURSE__</strong> <a class="course-credits" id="selected-credits" href="__SELECTED_CREDITS__">Lesson credits</a></p>
     <p><button type="button" id="tater-send">Send lessons to my FM-1</button></p>
     <progress id="tater-bar" aria-label="Lesson transfer" max="100" value="0"></progress>
     <p id="tater-status" class="status" role="status"></p>
     <p id="learn-next" hidden>You can unplug USB. On the TATER title screen, press <kbd>OCT+</kbd> for <strong>Start lesson</strong>. If you already chose <strong>Just play</strong>, restart your FM-1 to return to the title.</p>
+    __COURSE_OUTLINES__
     <details><summary>What happens to lessons I already have?</summary>
       <p>Your FM-1 keeps one lesson pack at a time. Sending another replaces your previous lessons and resets your lesson progress. The installer asks before replacing them. Your personal sounds and drum kits stay in place.</p>
     </details>
@@ -36,7 +39,7 @@
 <section class="about" id="create-lessons" aria-labelledby="create-title">
   <h2 id="create-title">Create a lesson for SLOOP 2.8.5</h2>
   <p>What’s one thing you love doing on SLOOP? Teach someone your favorite snare fill, how you shape a bass sound, or a trick from one of your videos. A single technique can be a whole lesson.</p>
-  <p>Write each step in a plain text file. You choose what the screen says, which key lights up, and what the player listens for before moving on. You can give a hint, play a phrase for someone to echo, or let them experiment with the beat they just made.</p>
+  <p>Write each step in a plain text file. You choose what the screen says, which key lights up, and what the player listens for before moving on. You can give a hint, play a phrase for someone to echo, or let them experiment with the beat they just made. On the <a href="credits.html">lesson credits page</a>, you can introduce yourself and share your YouTube channel or a video that goes with a lesson.</p>
   <div class="gallery" aria-label="Examples from Learn How to Make a Song" role="group">
     <figure><img src="screens/melody.png" alt="A lesson card asks you to listen, then play the melody back." width="240" height="240"><figcaption>Play a melody</figcaption></figure>
     <figure><img src="screens/drums.png" alt="Four kick drum hits spaced evenly across the drum grid." width="240" height="240"><figcaption>Build a beat</figcaption></figure>
@@ -46,7 +49,7 @@
   <p><a class="action" href="https://github.com/davydegravy/tater-sloop2/blob/main/port/CREATE-A-LESSON.md">Write and try your first lesson</a></p>
   <h3>Made a lesson for SLOOP 2.8.5?</h3>
   <p>Message me on GitHub so we can add it to this page. Send a link to your lesson, what it teaches, and the name you’d like listed as its author. Single lessons and full courses are both welcome.</p>
-  <p><a href="https://github.com/davydegravy/tater-sloop2/issues/new?title=Share%20a%20SLOOP%202.8.5%20lesson&amp;body=Lesson%20title%3A%0A%0AAuthor%20name%20to%20display%3A%0A%0AWhat%20will%20someone%20learn%20to%20play%20or%20do%3F%0A%0ALink%20to%20the%20lesson%20or%20course%3A%0A">Share your lesson with davy degravy on GitHub</a> (opens a public issue)</p>
+  <p><a href="https://github.com/davydegravy/tater-sloop2/issues/new?title=Share%20a%20SLOOP%202.8.5%20lesson&amp;body=Lesson%20title%3A%0A%0AAuthor%20name%20to%20display%3A%0A%0AWhat%20will%20someone%20learn%20to%20play%20or%20do%3F%0A%0ALink%20to%20the%20lesson%20or%20course%3A%0A">Share your lesson with davy degravy on GitHub</a> (opens GitHub)</p>
 </section>
 
 <section class="about" id="tater-builds" aria-labelledby="builds-title">
@@ -63,5 +66,5 @@
     <p>Hold <kbd>OCT−</kbd> alone while powering on for USB rescue. For device recovery, see <a href="https://github.com/kurogedelic/FM-1-transporter">FM-1-transporter</a>. To return to the original firmware, get the M-UPGRADE updater and official FM-1 firmware from <a href="https://www.m-vave.com/download">M-VAVE Downloads</a>.</p>
   </details>
   <p>Built on <a href="https://github.com/isod89/sloop-fm1/tree/v2.8.5">SLOOP 2.8.5 by isod89</a> and <a href="https://github.com/hugelton/Felucca">Felucca</a> by Leo Kuroshita, Hügelton Instruments.</p>
-  <p>Fonts include Google Sans and Terminus. Sounds include the Versilian Studios collections and the Hügelton Sample Pack. TATER is an independent project. <a href="../../licenses/LICENSING.md">Licences and credits</a> · <a href="https://github.com/davydegravy/tater-sloop2#source-and-credit">Lesson credits</a> · <a href="https://github.com/davydegravy/tater-sloop2">TATER source and build instructions</a> · <a href="https://github.com/jvitkauskas/m-bootloader">m-bootloader</a></p>
+  <p>Fonts include Google Sans and Terminus. Sounds include the Versilian Studios collections and the Hügelton Sample Pack. TATER is an independent project. <a href="../../licenses/LICENSING.md">Licences and credits</a> · <a href="credits.html">Lesson credits</a> · <a href="https://github.com/davydegravy/tater-sloop2">TATER source and build instructions</a> · <a href="https://github.com/jvitkauskas/m-bootloader">m-bootloader</a></p>
 </footer>

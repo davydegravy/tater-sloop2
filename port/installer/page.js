@@ -7,9 +7,16 @@ export function attachTater(api, spec) {
   const boot = el("tater-boot"), send = el("tater-send");
   const setup = el("install");
   const dialog = el("tater-dialog");
-  function stage(name, status) {
+  const courseTitle = el("course-title"), courseStep = el("tater-course");
+  const statusLine = el("setup-status");
+  function stage(name, status, heading) {
     setup.dataset.stage = name;
-    el("setup-status").textContent = status;
+    const area = el(name === "firmware" ? "setup-intro" : "course-status-area");
+    if (area && statusLine.parentElement !== area) area.append(statusLine);
+    statusLine.textContent = status;
+    const title = heading ?? (name === "lessons" ? "Next, send your lessons"
+      : name === "complete" ? "Your lessons are ready" : "2. Send your lessons");
+    if (courseTitle.textContent !== title) courseTitle.textContent = title;
     el("learn-next").hidden = name !== "complete";
   }
   function describeLessons(kind) {
@@ -41,6 +48,10 @@ export function attachTater(api, spec) {
   const courses = spec.courses ?? [{id: "default", title: "the lessons", course: spec.course, courseSHA: spec.courseSHA}];
   const choice = el("course-choice");
   const courseName = course => course.author ? `${course.title} by ${course.author}` : course.title;
+  const courseLabel = course => {
+    const count = Number.isInteger(course.count) ? ` · ${course.count} ${course.count === 1 ? "lesson" : "lessons"}` : "";
+    return (course.label ?? course.title + count) + (course.author ? ` by ${course.author}` : "");
+  };
   let selected = courses[0];
   function selectCourse(id) {
     const course = courses.find(entry => entry.id === id);
@@ -57,13 +68,14 @@ export function attachTater(api, spec) {
     selected = course;
     if (choice) choice.value = course.id;
     const summary = el("selected-course");
-    if (summary) {
-      const count = Number.isInteger(course.count) ? ` · ${course.count} ${course.count === 1 ? "lesson" : "lessons"}` : "";
-      summary.textContent = courseName(course) + count;
-    }
+    if (summary) summary.textContent = courseLabel(course);
+    const credits = el("selected-credits");
+    if (credits) credits.href = "credits.html#credits-" + course.id;
+    for (const outline of document.querySelectorAll("[data-parts-for]"))
+      outline.hidden = outline.dataset.partsFor !== course.id;
   }
   if (choice) {
-    choice.replaceChildren(...courses.map(course => new Option(courseName(course), course.id)));
+    choice.replaceChildren(...courses.map(course => new Option(courseLabel(course), course.id)));
     el("course-picker").hidden = courses.length < 2;
     choice.addEventListener("change", () => selectCourse(choice.value));
   }
@@ -151,7 +163,7 @@ export function attachTater(api, spec) {
       states.set(key, port.state);
       if (port.state === "disconnected" && verified?.includes(key)) {
         verified = null;
-        stage("firmware", "FM-1 disconnected. Reconnect it and wait for TATER to check your lessons.");
+        stage("lessons", "FM-1 disconnected. Reconnect it and wait for TATER to check your lessons.");
         el("boot-status").textContent = "";
         el("boot-bar").value = 0;
         el("tater-status").textContent = "";
@@ -179,7 +191,8 @@ export function attachTater(api, spec) {
       el(part + "-bar").value = 0;
     }
     const checkingMessage = "Checking the connected FM-1…";
-    stage("firmware", checkingMessage);
+    const checkStage = prefix === "boot" ? "firmware" : "lessons";
+    stage(checkStage, checkingMessage);
     if (choice) choice.disabled = true;
     try {
       if (!navigator.requestMIDIAccess || !window.isSecureContext)
@@ -189,7 +202,7 @@ export function attachTater(api, spec) {
       nextFocus = (await handle(access, message, progress)) ?? nextFocus;
     } catch (e) {
       if (el("setup-status").textContent === checkingMessage)
-        stage("firmware", "Couldn’t confirm the connected FM-1. See the message in the step you just tried.");
+        stage(checkStage, "Couldn’t confirm the connected FM-1. See the message in the step you just tried.");
       if (e.name === "NotAllowedError" || e.name === "SecurityError")
         message("Allow this page to use your MIDI device, then try again.");
       else if (["TypeError", "InvalidStateError", "NetworkError"].includes(e.name))
@@ -200,8 +213,13 @@ export function attachTater(api, spec) {
       api.lock(false);
       boot.disabled = send.disabled = false;
       if (choice) choice.disabled = false;
-      if (document.activeElement === document.body)
+      // Only the firmware action should move the learner to step 2. A background
+      // inventory check (or the learner browsing another part of the page) never does.
+      const focus = document.activeElement;
+      if (focus === document.body || focus === boot || (!dialog.open && dialog.contains(focus))) {
+        if (nextFocus === courseTitle) courseStep.scrollIntoView({block: "start"});
         nextFocus.focus({preventScroll: true});
+      }
     }
   }
   boot.addEventListener("click", () => operate("boot", async (access, message, progress) => {
@@ -226,9 +244,9 @@ export function attachTater(api, spec) {
         throw error;
       }
       message("Firmware sent. Next, send your lessons in step 2.");
-      stage("lessons", "Step 1 done. Keep USB connected. When TATER appears on your FM-1, send your lessons to finish setup.");
+      stage("lessons", "Firmware installed. Keep USB connected. When TATER appears on your FM-1, send the course below to finish setup.");
       watchRestart(access);
-      return send;
+      return courseTitle;
     } finally { device.link.close(); }
   }));
   send.addEventListener("click", () => operate("tater", async (access, message, progress) => {
@@ -250,7 +268,7 @@ export function attachTater(api, spec) {
                                         `Send ${name} to your FM-1?`;
           const approved = await confirmWrite(question, kind === 1 ? "Replace course" : "Send lessons");
           if (approved) {
-            stage("lessons", "Keep USB connected until your FM-1 finishes saving the lessons.");
+            stage("lessons", "Keep USB connected until your FM-1 finishes saving the lessons.", "Sending your lessons");
             message(`Sending ${name} to your FM-1…`);
           }
           return approved;

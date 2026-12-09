@@ -37,6 +37,11 @@ def build_guest_site(site, temporary):
     shutil.copytree(PORT / "installer", assets)
     (assets / "packs").mkdir(exist_ok=True)
     (assets / "packs/browser-fixture.tater").write_bytes(guest)
+    (assets / "packs/browser-fixture.credits.json").write_text(json.dumps({"credits": [
+        {"name": "Guest <em>One</em>", "about": "Loops & <b>fills</b>.", "lessons": [1],
+         "videos": [{"title": "Watch <em>this</em>", "url": "https://www.youtube.com/watch?v=abcdefghijk"}]},
+        {"name": "Guest Two", "channel": "https://www.youtube.com/@guest"}
+    ]}))
     catalog = assets / "catalog.json"
     entries = json.loads(catalog.read_text())
     entries.append(dict(id=GUEST_ID, title="Playing a phrase", author="Guest author",
@@ -49,7 +54,7 @@ def build_guest_site(site, temporary):
     shutil.copyfile(site / "firmware/SHA256SUMS", sums)
     output = temporary / "site"
     load_catalog = builder.load_catalog
-    with patch.object(builder, "load_catalog", lambda _, image: load_catalog(assets, image)):
+    with patch.object(builder, "load_catalog", lambda _, image, **kwargs: load_catalog(assets, image, **kwargs)):
         builder.build(page.parent / spec["firmware"], course, sums, output)
     return output
 
@@ -107,7 +112,7 @@ def browser_profile():
                 sleep(0.1)
 
 
-def run_browser(site, chrome, query=""):
+def run_browser(site, chrome, query="", width=1280):
     installer = site / "webapp/installer"
     for source in [installer / "index.html", *installer.glob("*.js")]:
         if re.search(r"(?<![\w$.])(?:(?:window|globalThis)\.)?confirm\s*\(", source.read_text()):
@@ -120,7 +125,7 @@ def run_browser(site, chrome, query=""):
         # HTML dialog close events need rendering frames. Let the browser use its normal clock.
         process = subprocess.Popen([chrome, "--headless", "--disable-gpu", "--no-first-run",
                                     "--disable-background-networking", "--disable-dev-shm-usage", "--no-sandbox",
-                                    "--user-data-dir=" + profile,
+                                    f"--window-size={width},900", "--user-data-dir=" + profile,
                                     f"http://127.0.0.1:{http.server_port}/webapp/installer/{query}"],
                                    stdout=subprocess.DEVNULL, stderr=logs)
         try:
@@ -150,11 +155,12 @@ def main():
     args = p.parse_args()
     site = args.site.resolve()
     run_browser(site, args.chrome)
+    run_browser(site, args.chrome, "?compact", width=420)
     with tempfile.TemporaryDirectory() as temporary:
         run_browser(build_guest_site(site, Path(temporary)), args.chrome, "?guest")
     print("Chrome fake MIDI passed: both supported m-bootloader chips, incompatible device refusal,"
           " in-page confirmation and cancellation, marker-free firmware reads, verified lesson status after restart,"
-          " exact transfers for two selected courses, wrong file rejection, existing progress and interrupted transfer retry.")
+          " responsive next-step handoff, four-part course overview, optional lesson-specific author and video credits, exact transfers for two selected courses, wrong file rejection, existing progress and interrupted transfer retry.")
 
 
 if __name__ == "__main__":

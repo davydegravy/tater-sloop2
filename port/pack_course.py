@@ -9,10 +9,12 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'tools'))
 from house_one import encode_song, validate_song
 from tater_course4 import course_image, parse_course
+from tater_credits import read_credits
 
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--credits', type=Path, help='optional contributor .credits.json file')
     parser.add_argument('output',type=Path)
     parser.add_argument('lessons',nargs='*',type=Path)
     args=parser.parse_args()
@@ -22,10 +24,17 @@ def main():
         raise ValueError('the full course must have one numbered source for each lesson from 1 to 30')
     song=encode_song()
     validate_song(song)
-    image=course_image(paths,song)
+    sidecar = args.output.with_suffix('.credits.json')
+    metadata = args.credits or (sidecar if sidecar.is_file() else None)
+    if args.output.resolve() == sidecar.resolve() or (metadata and args.output.resolve() == metadata.resolve()):
+        parser.error('use a separate .tater output path')
+    credits = read_credits(metadata, len(paths)) if metadata else []
+    image=course_image(paths,song,credits=credits)
     programs,restored=parse_course(image)
     count=sum(map(len,programs))
     assert restored==song
+    if metadata and sidecar.resolve() != metadata.resolve():
+        sidecar.write_bytes(metadata.read_bytes())
     args.output.write_bytes(image)
     print(f'{len(programs)} lessons, {count} steps, {len(image)-32} of 81408 slot bytes.')
 

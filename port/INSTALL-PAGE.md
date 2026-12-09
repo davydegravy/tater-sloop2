@@ -8,6 +8,14 @@ The installer introduces TATER as a framework for taking and creating lessons on
 
 Add a record to [the catalog](installer/catalog.json) with a unique ID, title and short description. To show a byline, add the author’s display name and optionally an HTTPS author link. The first entry uses the build’s release pack. For another entry, put its compatible `.tater` file in `port/installer/packs/`. Set `pack` to the filename and `sha256` to the file’s SHA-256 digest. The site builder reads the lesson count from the file and publishes the pack with its own fingerprint. The site lists all authors’ entries and offers the selected pack to the FM-1. On the current firmware, packs with exactly 30 lessons display the original course’s four-part overview. Other pack sizes use the generic overview. The FM-1 keeps one active pack at a time.
 
+A catalog entry can also include a `series` name, shown in parentheses after the lesson count, and a `parts` list. Each part has a `title`, a one-sentence `description`, and the number of `lessons` in that part. The builder uses those counts to show ranges and checks that they add up to the number of lessons in the pack. The catalog and setup page both display the outline.
+
+## Lesson credits
+
+For a contributed pack such as `my-course.tater`, place its matching `my-course.credits.json` beside it in `port/installer/packs/`. For the release pack, put the matching credits file beside the release binary passed to the site builder. [Create a lesson](CREATE-A-LESSON.md) explains how to write the credits and build both files.
+
+The selected course and each catalog listing link to their own section of the **Lesson credits** page. A contributor can introduce themselves, credit specific lesson numbers or the whole course, and link their YouTube channel or individual videos. The credits page can be read offline. Opening YouTube requires an internet connection. A catalog entry may include a short `origin` note about where the lessons came from, even if no individual author is listed.
+
 ## Firmware and course
 
 The installer has two steps. For the first, connect the FM-1 by USB, start m-bootloader by holding **[PLAY]** at power-on, select **MIDI MODE** with the octave buttons, then press **[PLAY]**. Units that still use the factory bootloader need [m-bootloader installed first](https://github.com/jvitkauskas/m-bootloader#install). The page checks the device identity, protocol, board key, capacity and supported flash model before offering to install. Its confirmation uses the TATER title and refers to the device as an FM-1.

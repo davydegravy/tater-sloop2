@@ -21,6 +21,7 @@ on:
       - 'port/prepare-fit.sh'
       - 'port/installer/**'
       - 'port/experiments/course4_schema_check.py'
+      - 'port/experiments/credits_check.py'
       - 'port/experiments/course_scene_check.py'
       - 'port/experiments/course_state_host.*'
       - 'port/experiments/course_setup_host.c'
@@ -29,6 +30,7 @@ on:
       - 'port/experiments/lcd_overlay_host.c'
       - 'port/experiments/host_lcd.h'
       - 'port/experiments/start_card_host.c'
+      - 'port/experiments/splash_photo.py'
       - 'port/experiments/stock_art.py'
       - 'port/experiments/sequence_host.c'
       - 'port/experiments/course_schema_check.py'
@@ -56,13 +58,15 @@ jobs:
           mkdir -p card-test
           python fitted/tools/gen_font.py card-test/felucca_font.h
           cc -std=c11 -O1 -fsanitize=undefined -Icard-test -Ifitted/firmware/hal -Ifitted/firmware/src port/experiments/start_card_host.c -o card-test/start_card
-          card-test/start_card
+          card-test/start_card card-test/boot.rgb565 card-test/welcome.rgb565
+          python3 -B port/experiments/splash_photo.py card-test/boot.rgb565 card-test/welcome.rgb565
           cc -std=c11 -O1 -fsanitize=undefined -Ifitted/firmware/src port/experiments/lcd_overlay_host.c -o card-test/lcd_overlay
           card-test/lcd_overlay
           cc -std=c11 -O1 -fsanitize=undefined port/experiments/sequence_host.c -o card-test/sequence
           card-test/sequence
           python3 -B port/experiments/course_schema_check.py
           python3 -B port/experiments/course4_schema_check.py
+          python3 -B port/experiments/credits_check.py
           python3 port/experiments/stock_art.py fitted
           python3 port/experiments/course_room.py firmware --asan
       - name: Build and measure the fitted application
@@ -82,7 +86,7 @@ jobs:
           echo "Application $bytes bytes, growth $((bytes - 571820)) bytes, $room bytes free" | tee ../artifact/room.txt
           test "$room" -ge 1024
           if grep -q 'building again with the boot logo as text' ../artifact/build.log; then
-            echo 'The build substituted the stock boot picture.'
+            echo 'The build exceeded its budget and requested a fallback boot picture.'
             exit 1
           fi
           cp build/felucca.fwsc ../artifact/tater-sloop-2.8.5.fwsc
