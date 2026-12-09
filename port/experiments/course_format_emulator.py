@@ -8,7 +8,7 @@ from pathlib import Path
 import sys
 
 from course_usb_emulator import BEFORE, CAPS, COURSE, IDENTITY, INSTALLED, SLOTS
-from course_usb_emulator import guide, read_pack, require_slots, run_install
+from course_usb_emulator import BEGIN, begin, guide, read_pack, require_rejection, require_slots, run_install
 from sender_usb_emulator import replay
 from stock_usb_emulator import prepare_neighbor_kit, sample_bytes
 from usb_emulator import run_shot
@@ -28,7 +28,7 @@ def main():
     args.output.mkdir(parents=True)
     flash = prepare_neighbor_kit(args.emulator, args.earlier_firmware, args.output / "kit")
     header, payload = read_pack(args.installed_course)
-    assert payload[:4] in (b"T2C1", b"T2C2")
+    assert header[4] == 1 and payload[:4] in (b"T2C1", b"T2C2", b"T2C4")
     prior = int(chr(payload[3]))
     run_install(args.emulator, args.earlier_firmware, args.output / "install-prior", flash,
                 header, payload, BEFORE, True)
@@ -38,7 +38,9 @@ def main():
     before = hashlib.sha256(flash.read_bytes()).digest()
 
     image = args.new_course.read_bytes()
-    assert image[32:36] == f"T2C{prior + 1}".encode()
+    extension = prior == 4
+    assert image[4] == (2 if extension else 1)
+    assert image[32:36] == (b"T2C4" if extension else f"T2C{prior + 1}".encode())
     requests = []
 
     def exchange(request):
@@ -59,6 +61,8 @@ def main():
             assert replies[0] == IDENTITY
         elif prior == 1:
             assert replies[0][1] != 0, replies
+        elif extension:
+            assert replies[0] == bytes((14, 0, 1, 2, 3, 4)), replies
         else:
             assert replies[0] == bytes((14, 0, 1, 2)), replies
         return replies[0]
@@ -66,14 +70,24 @@ def main():
     try:
         send_course(image, exchange)
     except ValueError as error:
-        assert "cannot read this course format" in str(error), error
+        assert ("step 1" if extension else "cannot read this course format") in str(error), error
         print(error)
     else:
-        raise AssertionError(f"Format-{prior} firmware accepted format {prior + 1}")
+        raise AssertionError("The sender accepted the incompatible firmware.")
     assert requests == [bytes([CAPS]), bytes([14])], requests
     assert hashlib.sha256(flash.read_bytes()).digest() == before
     print("Earlier firmware received only CAPS and FORMATS. Zero flash operations.")
     print(f"Whole flash, including the format-{prior} course and USR3+4 kit, retained SHA-256 {before.hex()}.")
+
+    if extension:
+        # A sender that skipped negotiation still cannot erase the installed
+        # course by submitting the new transfer header to a released FM-1.
+        shot = run_shot(args.emulator, args.earlier_firmware, args.output / "direct-begin", flash=flash,
+                        duration=2450, usb=[(2000, begin(image[:32])), (2200, guide(SLOTS))])
+        require_rejection(shot, BEGIN, 2000, 2200)
+        require_slots(shot, INSTALLED, 2200)
+        assert shot.flash_operations == 0 and hashlib.sha256(flash.read_bytes()).digest() == before
+        print("Older firmware rejected a direct BEGIN with the new header. Existing course and progress preserved.")
 
     if args.current_firmware:
         verify_transfer(args, image, header, payload)

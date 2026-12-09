@@ -39,7 +39,7 @@
       if (preset === "boot") return;
       let answer = [], status = 0;
       if (op === 0) answer = [1,...txt(preset === "wrong" ? "unknown-fit" : "sloop-2.8.5"),0];
-      if (op === 14) answer = preset === "old" ? [1] : [1,2,3,4];
+      if (op === 14) answer = preset === "old" ? [1] : preset === "previous" ? [1,2,3,4] : [1,2,3,4,0x40];
       if (op === 2) answer = (changes && requests.filter(v => v === 2).length > 1) ? [3,3,3,3] : slot;
       if (op === 3) { assert(args[0] === 1, "unexpected destination"); written = unpackEditor(args.slice(1)); slot[1] = 2; }
       if (op === 4) {
@@ -101,6 +101,7 @@
       return new Uint8Array(await response.arrayBuffer());
     };
     const firstBytes = await fetchPack(first);
+    assert(firstBytes[4] === 2, "extended pack declares the new transfer header");
     courseBytes = firstBytes;
     logical = repoBytes.filter((_,i) => i >= 960 || (i % 48) !== 47);
     const el=id=>document.getElementById(id);
@@ -213,15 +214,16 @@
       const otherBytes = await fetchPack(guest);
       assert(guest.author === "Guest author" && guest.count === 1 && guest.courseSHA !== first.courseSHA &&
              otherBytes.length !== firstBytes.length, "two different compatible packs");
+      assert(otherBytes[4] === 1, "guest pack keeps the compatible transfer header");
       courseBytes = otherBytes;
-      reset(); slot[1] = 1; approve = false;
+      reset("previous"); slot[1] = 1; approve = false;
       await press("tater-send", "cancelled");
       assert(!requests.includes(3) && prompts.length === 1 && /replace/i.test(prompts[0]) &&
              /reset/i.test(prompts[0]) && prompts[0].includes(guest.title) && prompts[0].includes(guest.author),
              "cancel replacing installed lessons with the chosen pack");
       approve = true;
       await press("tater-send", "Your lessons are ready");
-      assert(requests.includes(5), "transferred the complete guest pack");
+      assert(requests.includes(5), "previous format-4 firmware still accepted the complete guest pack without echo throw");
       reset(); substitute = firstBytes;
       await press("tater-send", "does not match this release");
       substitute = null;
@@ -240,6 +242,9 @@
     reset(); slot[1]=1;approve=false; await press("tater-send","cancelled"); assert(!requests.includes(3) && prompts[0].includes("reset"),"existing progress");
     reset(); slot=[3,3,3,3];await press("tater-send","All four sound slots are in use"); assert(!requests.includes(3),"full slots");
     reset("old");await press("tater-send","cannot read"); assert(!requests.includes(3),"format preflight");
+    reset("previous"); slot[1] = 1; await press("tater-send","step 1");
+    assert(requests.includes(14) && !requests.some(op => op >= 2 && op <= 5) &&
+           !prompts.length && !written.length && slot[1] === 1, "feature check preserves the installed course before prompting");
     reset("wrong");await press("tater-send","No matching"); assert(!requests.includes(3),"fit preflight");
     reset();changes=true;await press("tater-send","All four sound slots are in use"); assert(!requests.includes(3),"slot change");
     reset();corrupt=true;await press("tater-send","does not match this release"); assert(!requests.length,"corrupt course");

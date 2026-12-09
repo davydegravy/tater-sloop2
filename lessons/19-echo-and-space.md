@@ -53,19 +53,20 @@
 14. **Strip:** [KNOB2], FDBK: / more repeats.
     - **Do:** turn KNOB 2 right 5
     - **Page:** DELAY
-15. **Card:** One more trick: a throw. // Hold [FX] and [OCT+]: / everything echoes / while you hold.
-    - **OCT+:** Next
-16. **Strip:** Hold [FX] + hold [OCT+].
+15. **Card:** An echo throw sends / the whole mix into / the delay. // When you let go, / the repeats fade out.
+    - **OCT+:** Try it
+16. **Strip:** Hold [FX]. Keep it down / and press [OCT+].
     - **Do:** hold FX, press OCT+
+    - **Until:** echo throw
 17. **Strip:** Press [HOME].
     - **Do:** press HOME
     - **Until:** page is TRACKS
 18. **Strip:** Press [PLAY] to stop.
     - **Do:** press PLAY
     - **Until:** stopped
-19. **Card:** _Cheat sheet / Tap [FX] for FX 1/7. / Echo: DLY, [KNOB3]. / Reverb: REV, [KNOB4]. // A little goes a long way.
+19. **Card:** _Cheat sheet / Tap [FX] for FX 1/7. / Echo: DLY, [KNOB3]. / Reverb: REV, [KNOB4]. / Throw: [FX] + [OCT+]. // A little goes a long way.
     - **OCT+:** Done
 
 ## Notes for the AI assistant
 
-The synth FX family has seven numbered pages. The first contains the DLY and REV sends, and DLY is the sixth. The send percentages in this exercise refer to the selected lead. [Original lesson](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/19-echo-and-space.md) · [SLOOP 2.8.5 guide](../firmware/GUIDE.md)
+The echo throw is a momentary send for the whole mix. Either button can go down first as long as the two overlap and SLOOP engages the echo. The synth FX family has seven numbered pages. The first contains the DLY and REV sends, and DLY is the sixth. The send percentages in this exercise refer to the selected lead. [Original lesson](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/19-echo-and-space.md) · [SLOOP 2.8.5 guide](../firmware/GUIDE.md)

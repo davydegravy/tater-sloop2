@@ -224,6 +224,7 @@ static int tc4_sound(unsigned t)
 
 static int tc4_state_latch(const uint8_t *c)
 {
+    if (c[0] == CC_ECHO_THROW) return (int)tater_echo_throws;
     if (c[0] == CC_PUNCHON || c[0] == CC_PUNCH_FX) return (int)tater_punch_event;
     if (c[0] == CC_NUM && c[1] == CN_RECORDED) return (int)tater_recorded_take;
     if (c[0] == CC_NUM && c[4] == CM_CHANGED) return tc4_numeric(c);
@@ -265,6 +266,7 @@ static int tc4_test_condition(const uint8_t *c, int *latch)
     case CC_SONGPLAY: return arrangement_clock.running;
     case CC_SONGREC: return srec == 2;
     case CC_FILLON: return fill_held || fill_bar_on;
+    case CC_ECHO_THROW: return (uint32_t)*latch != tater_echo_throws;
     case CC_PUNCHON: case CC_PUNCH_FX: {
         unsigned fired = tater_punch_event;
         return (unsigned)*latch != fired && (c[0] == CC_PUNCHON || c[1] == (fired & 255u));

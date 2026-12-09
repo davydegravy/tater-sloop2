@@ -16,6 +16,7 @@ The 30 lessons share the same compiled steps when the FM-1 leads and when a comp
 | `Card`, `Strip`, `Big` | Draws a full card, bottom strip, or large words using the packed Google Sans font. A strip leaves the instrument visible and active above it. |
 | Five-step `hold FX, turn KNOB 1 right` and `turn KNOB 2 left 2` | Observes the held button and signed knob clicks. These steps exercise physical controls. For an instruction about a displayed number, use the dial words below. |
 | `Strip top` | Draws the instruction across the upper edge of the stock screen. Keep the prompt on one line when the learner needs to see NOTE immediately below it. |
+| `Until: echo throw` | Waits for SLOOP to engage a new echo throw from the panel. Hold [FX] and [OCT+] together. A short overlap counts, and the player can release either button first. |
 | `Until: page is NOTES` | Waits until the ordinary pitched piano roll is visible. A button tap can suggest the route. An open sheet or a different page keeps the lesson waiting. |
 | `Page: NOTES` and `Until: KNOB 1 says 2` | Reads the box number printed under NOTE. The frame fills as that number approaches 2. At 2 the step completes without a keypress. |
 | `Dial: KNOB 1 says 4`, `Do: tap A3` and `Until: bass has notes on boxes 1 4` | Lights the third white key when NOTE shows 4 and box 4 still needs a note. The lesson checks written note starts in both boxes. As in the original lesson, the key suggests a pitch and the completion condition accepts any pitch. |

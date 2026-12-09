@@ -76,6 +76,10 @@ UI_SMALL static void tater_before_draw(void)
     uint32_t answer = tater_answer;
     tater_cover_page = tater_visible; /* While ui_draw runs, the full card covers all page writes. */
 #ifdef TATER_COURSE_H
+    if (tater_view==TATER_LAST_LESSON) {
+        if (!tater_arm_after_paint && fm1_ms-tater4.since>=2500u) tater_detached();
+        return;
+    }
     if (tater_view==TATER_LESSON_SELECT) tater4_select_turns();
     if (tater_view==TATER_STEP) {
         if (tater4.step) {
@@ -161,6 +165,12 @@ static void tater_lesson_title(const char *title,int y)
 
 static void tater_draw_lesson(void)
 {
+    if (tater_view==TATER_LAST_LESSON) {
+        tater_center_line(57,1,"That was");
+        tater_center_line(93,1,"the last");
+        tater_center_line(129,1,"lesson.");
+        return;
+    }
     if (tater_view==TATER_OVERVIEW) {
         if (tater_data[6]==30) {
             tater_heading(18,"30 lessons in 4 parts");
@@ -178,14 +188,18 @@ static void tater_draw_lesson(void)
         char label[24]="Lesson ";
         fmt_int(label+7,tater_lesson_no);
         if (tater_full_course_menu()) {
-            if (tater_view==TATER_DONE) str_cpy(label+str_len(label)," complete",10);
-            int list=tater_view==TATER_LESSON_SELECT;
-            if (list) tater_select_hint(18);
-            tater_heading(list?52:30,label);
-            tater_lesson_title((const char *)tc2_lesson(tater_data,tater_lesson_no)+2,list?80:60);
+            const char *title=(const char *)tc2_lesson(tater_data,tater_lesson_no)+2;
             if (tater_view==TATER_DONE) {
+                tater_heading(75,label);
+                tater_center_line(103,1,"Done");
+                if (tater_text_width(tater_font(0),title,str_len(title))<=212)
+                    tater_center_line(147,0,title);
                 tater_choice(0,"Replay"); tater_choice(1,"Next");
             } else {
+                int list=tater_view==TATER_LESSON_SELECT;
+                if (list) tater_select_hint(18);
+                tater_heading(list?52:30,label);
+                tater_lesson_title(title,list?80:60);
                 tater_choice(0,list?"Home":"Lessons"); tater_choice(1,"Begin");
             }
         } else {
@@ -270,7 +284,8 @@ UI_SMALL static void tater_after_draw(void)
         lcd_sync();
         tater_arm_after_paint = 0;
 #ifdef TATER_COURSE_H
-        if (tater_view==TATER_STEP) {
+        if (tater_view==TATER_LAST_LESSON) tater4.since=fm1_ms;
+        else if (tater_view==TATER_STEP) {
             if (tater_setup_pending) {
                 tater_arm_after_paint=1;
                 return;

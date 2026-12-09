@@ -3,7 +3,7 @@
 #ifndef TATER_START_CARD_H
 #define TATER_START_CARD_H
 
-enum tater_start_view { TATER_CLOSED, TATER_WELCOME, TATER_NO_COURSE, TATER_STEP, TATER_DONE, TATER_SETUP_ERROR, TATER_LESSON_SELECT, TATER_OVERVIEW, TATER_LESSON_OPENING };
+enum tater_start_view { TATER_CLOSED, TATER_WELCOME, TATER_NO_COURSE, TATER_STEP, TATER_DONE, TATER_SETUP_ERROR, TATER_LESSON_SELECT, TATER_OVERVIEW, TATER_LESSON_OPENING, TATER_LAST_LESSON };
 
 static void tater_center_line(int y, int large, const char *text);
 static void tater_choice(int right, const char *label);

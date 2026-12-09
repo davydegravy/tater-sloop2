@@ -19,6 +19,7 @@ from tater_course4 import (Compiler, FLAGS, SET, Step, TAG, compile_step, course
 from tater_course_scenes import course_scenes
 from tater_course2 import HEADER
 from tater_pack import FONT
+from send_course import send_course
 
 
 def readers(directory):
@@ -54,6 +55,44 @@ def py_ok(operation,*args):
         return True
     except ValueError:
         return False
+
+
+def check_sender_features(directory,song):
+    # Both packs use T2C4. An older device can still read the first one.
+    # The '+' in each title is byte 43, but only the condition opcode needs the new firmware.
+    def pack(condition):
+        lesson=directory/'01-feature.md'
+        lesson.write_text('# Lesson 1: Practice + listen\n\n## Steps\n\n'
+                          '1. **Strip:** Listen to the loop.\n   - **Until:** '+condition+'\n')
+        return course_image([lesson],song)
+    legacy,extended=pack('playing'),pack('playing and echo throw')
+    assert legacy[4]==1 and extended[4]==2 and legacy[32:36]==extended[32:36]==b'T2C4'
+    fake_legacy=extended[:4]+b'\1'+extended[5:]
+    assert not py_ok(parse_course,fake_legacy)
+    def unexpected(packet):
+        raise AssertionError(f'An incorrectly labelled pack reached device request {packet[0]}')
+    assert not py_ok(send_course,fake_legacy,unexpected)
+    for image,formats,allowed in ((extended,[1,2,3,4],False),(extended,[1,2,3,4,0x40],True),
+                                  (legacy,[1,2,3,4],True)):
+        calls=[]
+        def exchange(packet):
+            op=packet[0]
+            calls.append(op)
+            if not allowed:
+                assert op in (0,14), 'old course must survive the compatibility check'
+            reply={0:b'\x01sloop-2.8.5\0',14:bytes(formats),2:bytes((3,1,3,3))}.get(op,b'')
+            return bytes((op,0))+reply
+        if allowed:
+            assert send_course(image,exchange)==1
+            assert calls==[0,14,2,3]+[4]*((len(image)-32+255)//256)+[5],calls
+        else:
+            try:
+                send_course(image,exchange)
+            except ValueError as e:
+                assert 'firmware' in str(e).lower() or 'step 1' in str(e).lower(),e
+            else:
+                raise AssertionError('An earlier format-4 device accepted an echo throw condition.')
+            assert calls==[0,14],calls
 
 
 def verify(directory,paths):
@@ -100,6 +139,7 @@ def verify(directory,paths):
     assert not api.fit_reject(wire(empty),len(wire(empty)),8)
     # A valid visual field lets us test every nested form independently of presentation.
     card=next(step for lesson in lessons for step in lesson if step.kind==1 and step.all('TEXT'))
+    check_sender_features(directory,song)
     base=((TAG['TEXT'],card.all('TEXT')[0]),)
     def test(tag,v,ok=False):
         check(Step(1,0,base+((TAG[tag],v),)),ok)

@@ -45,9 +45,9 @@
 13. **Strip:** Your song. / [OCT+] when it's done.
     - **OCT+:** Done
 14. **Setup:** stop
-15. **Card:** The course is done. // Now you can make / a song from scratch / on your own. // The FM-1 is yours now.
+15. **Card:** _Cheat sheet / Hold [SAVE] and tap / [5] to [8] to save A to D. / To keep the whole song, / open the SLOOP editor. / Under Song & sections, / choose Export this song.
     - **OCT+:** Next
-16. **Card:** _Cheat sheet / Hold [SAVE] and tap / [5] to [8] to save A to D. / To keep the whole song, / open the SLOOP editor. / Under Song & sections, / choose Export this song.
+16. **Card:** The course is done. // Now you can make / a song from nothing, / on your own. // The FM-1 is yours now.
     - **OCT+:** Done
 
 ## Notes for the AI assistant

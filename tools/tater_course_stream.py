@@ -31,7 +31,7 @@ class Step:
         return [data for ident,data in self.fields if ident==FIELD[tag]]
 
 
-def write_transfer(lessons,resource,fit):
+def write_transfer(lessons,resource,fit,*,header_version=1):
     """Pack (number,title,steps) lessons after their fit has validated each step."""
     if not 1<=len(lessons)<=63:
         raise ValueError('course needs 1–63 lessons')
@@ -57,15 +57,17 @@ def write_transfer(lessons,resource,fit):
     fit=fit.encode('ascii')
     if not 1<=len(fit)<=11 or not printable(fit):
         raise ValueError('fit identity must contain 1–11 printable ASCII bytes')
-    return HEADER.pack(b'T2PK',1,fit,len(payload),zlib.crc32(payload),at,RESERVE)+payload
+    if header_version not in (1, 2):
+        raise ValueError('unknown course header version')
+    return HEADER.pack(b'T2PK',header_version,fit,len(payload),zlib.crc32(payload),at,RESERVE)+payload
 
 
-def read_transfer(image, validate_step):
+def read_transfer(image, validate_step, *, header_versions=(1,)):
     if len(image)<HEADER.size:
         raise ValueError('truncated course transfer')
     magic,version,fit,size,crc,at,reserve = HEADER.unpack_from(image)
     data = image[HEADER.size:]
-    if (magic!=b'T2PK' or version!=1 or not fit.rstrip(b'\0') or len(data)!=size
+    if (magic!=b'T2PK' or version not in header_versions or not fit.rstrip(b'\0') or len(data)!=size
             or at+RESERVE!=size or reserve!=RESERVE or data[at:]!=b'\xff'*RESERVE or zlib.crc32(data)!=crc):
         raise ValueError('invalid course header, checksum, or progress reserve')
     return read_content(data[:at],validate_step)

@@ -41,7 +41,8 @@ def write_page(offset, data):
 def read_pack(path):
     data = path.read_bytes()
     header, payload = data[:HEADER_BYTES], data[HEADER_BYTES:]
-    assert header[:16] == b"T2PK\x01" + FIT
+    assert header[:4] == b"T2PK" and header[5:16] == FIT
+    assert header[4] == 1 or (header[4] == 2 and payload[:4] == b"T2C4")
     length, crc, progress_offset, progress_size = struct.unpack_from("<4I", header, 16)
     assert length == len(payload) <= SAMPLE_BYTES - PAYLOAD_OFFSET
     assert zlib.crc32(payload) == crc

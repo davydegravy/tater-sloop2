@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT / 'port'))
 import sloop_course_words as source
 
 SET = dict(source.SET, SONGLEN=26, ENTRY=27)
-CON = dict(source.CON, DIAL=33, LAYER=34, LIVE_SECTION=35, CHAIN=36, ENTRY=37, SONGMODE=38, DRUMLEVEL=39, FAVORITE=40, SECTION_SAVED=41, PUNCH_FX=42)
+CON = dict(source.CON, DIAL=33, LAYER=34, LIVE_SECTION=35, CHAIN=36, ENTRY=37, SONGMODE=38, DRUMLEVEL=39, FAVORITE=40, SECTION_SAVED=41, PUNCH_FX=42, ECHO_THROW=43)
 PROP = dict(source.PROP, scale=10, chord=11, **{'arp mode':12, 'arp rate':13, 'arp octave':14})
 PAGE = dict(source.PAGES)
 PAGE.update({'DRUMS GRID':1, 'GRID':1, 'PRESETS':32, 'SECTION':44, 'FX':7, 'SEL':12, 'DLY':18,
@@ -101,6 +101,8 @@ class Compiler(source.Pack):
             return rec(CON['LIVE_SECTION'], part(words[-1]))
         if l.startswith('punch is '):
             return rec(CON['PUNCH_FX'], {'stop':6,'loop16':2,'low':8,'echo':14,'rev':5,'crush':11}[l[9:]])
+        if l=='echo throw':
+            return rec(CON['ECHO_THROW'])
         if l=='section saved':
             return rec(CON['SECTION_SAVED'])
         if l.startswith('chain is '):
@@ -213,6 +215,13 @@ def compile_step(compiler, lesson, step, render):
     return Step(source.KIND[kind],sum(FLAGS[t] for t in step.tags),tuple(fields))
 
 
+def transfer_version(lessons):
+    # Older firmware checks the outer version before it erases a mounted course.
+    # Only actual UNTIL words require the newer player; text and other fields do not.
+    return 2 if any(op[0] == CON['ECHO_THROW'] for steps in lessons for step in steps
+                    for until in step.all('UNTIL') for op in opgrams(until)) else 1
+
+
 def course_image(paths, song, fit='sloop-2.8.5'):
     from tater_course_scenes import course_scenes
     compiler = Compiler()
@@ -228,7 +237,7 @@ def course_image(paths, song, fit='sloop-2.8.5'):
             except (ValueError, KeyError, IndexError, TypeError, AttributeError, struct.error, source.Cant, source.Bad) as error:
                 raise ValueError(f'{path}, step {s.n}: {error}') from error
         lessons.append((lesson.number,lesson.title,steps))
-    image=write_transfer(lessons,song,fit)
+    image=write_transfer(lessons,song,fit,header_version=transfer_version(steps for _,_,steps in lessons))
     parse_course(image)
     return image
 
@@ -236,7 +245,10 @@ def course_image(paths, song, fit='sloop-2.8.5'):
 def parse_course(image):
     if len(image)>HEADER.size+81408:
         raise ValueError('course exceeds fit slot capacity')
-    return read_transfer(image,validate_step)
+    lessons, song = read_transfer(image,validate_step,header_versions=(1,2))
+    if image[4] != transfer_version(lessons):
+        raise ValueError('course header version does not match the lesson instructions')
+    return lessons, song
 
 
 def parse_content(content, *, supports=None):

@@ -9,12 +9,43 @@
 #define INITIAL(...) tc4_state_latch((const uint8_t[]){__VA_ARGS__})
 #define NUM(k,t,p,cmp,v) CC_NUM,k,t,p,cmp,(uint8_t)(v),(uint8_t)((unsigned)(v)>>8)
 
+static void scan_layer_buttons(uint32_t buttons)
+{
+    uint32_t pressed=buttons & ~fm1_in.buttons;
+    fm1_in.buttons=buttons;
+    fm1_ms++;
+    layers_input(0,&pressed,0);
+}
+static void check_echo_throw(void)
+{
+    uint32_t fx=1u<<panel.btn[B_FX], plus=1u<<panel.btn[B_OCTUP], minus=1u<<panel.btn[B_OCTDN];
+    int baseline=INITIAL(CC_ECHO_THROW);
+    thr_ed=2;                        /* the editor can echo independently of the panel */
+    scan_layer_buttons(plus);
+    scan_layer_buttons(0);
+    scan_layer_buttons(fx);
+    scan_layer_buttons(fx|minus);
+    assert(thr_req==1 && !CHECK(CC_ECHO_THROW));
+    scan_layer_buttons(0);
+    scan_layer_buttons(plus);
+    scan_layer_buttons(plus|fx);
+    assert(thr_req==2 && CHECK(CC_ECHO_THROW));
+    baseline=INITIAL(CC_ECHO_THROW); /* continuing to hold cannot finish a new step */
+    scan_layer_buttons(plus|fx);
+    scan_layer_buttons(fx);
+    assert(!CHECK(CC_ECHO_THROW));
+    scan_layer_buttons(fx|plus);
+    scan_layer_buttons(0);
+    assert(thr_req==0 && CHECK(CC_ECHO_THROW)); /* threw and released between guide ticks */
+    thr_ed=0;
+}
 int main(void)
 {
     int baseline = 0;
     host_tracks_init();
     panel = PANEL_DEFAULT;
     layers_init();
+    check_echo_throw();
     song.sel = 1;
     fav_toggle(1);
     assert(CHECK(CC_FAVORITE,1) && !CHECK(CC_FAVORITE,0));

@@ -66,3 +66,23 @@ diff --git a/firmware/src/seq.c b/firmware/src/seq.c
      srec = 0;
      srec_n = 0;
  }
+diff --git a/firmware/src/ui_input.c b/firmware/src/ui_input.c
+--- a/firmware/src/ui_input.c
++++ b/firmware/src/ui_input.c
+@@ -844,6 +844,7 @@
+ /* #39 of Felucca: a layer that showed lets go; KNOB 1..4 belong to no page for LY_QUIET_MS after (the knob still
+  * turning as the button comes up is the layer's, not the page's under it). fm1_ms | 1, 0 = none */
+ #define LY_QUIET_MS 250u
++static uint32_t tater_echo_throws;  /* TATER: native panel echo activations since boot. */
+ static uint32_t ly_quiet_t;
+ static uint8_t ly_quiet_sel;                         /* (2.8.1) the layer that let go was FX: SELECT (its fade) quiet too */
+ UI_SMALL static int ly_quiet(void)
+@@ -942,6 +943,8 @@
+             if (q)
+                 used[held] = 1;
+         }
++        if ((q & 2u) && !(thr_req & 2u))
++            tater_echo_throws++;                         /* TATER: remember even a throw released between draws. */
+         if (q != thr_req)
+             ui.force = 1;                                 /* (the layer's sub line says it) */
+         thr_req = (uint8_t)q;

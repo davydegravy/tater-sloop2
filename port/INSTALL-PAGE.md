@@ -14,6 +14,8 @@ The installer has two steps. For the first, connect the FM-1 by USB, start m-boo
 
 After the firmware transfer, keep USB connected and wait for the TATER title. The second step, **Send lessons to my FM-1**, works with TATER running normally. It remains available to people who already have this version. The installer checks the selected pack, available space and any existing lessons before it asks to send or replace them. Selecting another course replaces the previous lessons and resets their saved position. It never selects a slot that contains a personal sound or kit. Setup finishes when the instrument confirms the lesson transfer.
 
+If a lesson uses the new echo throw instruction and your FM-1 runs older TATER, the installer asks you to update the firmware in step 1. The compatibility check runs before an existing lesson or its saved position can be erased. Packs that use only the earlier instructions can still be sent to the older firmware.
+
 ## Rebuild and test
 
 Start from the extracted fitted artifact. The checksums, licences, firmware and course must come from that artifact. Run these commands from the fit repository, with Chrome installed for the browser check.

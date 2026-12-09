@@ -93,7 +93,7 @@ static void tater_install_record(enum tater_start_view view,const uint8_t *recor
         /* Between CLAIM and the first host card, only Just play can leave host control. */
         if (view==TATER_NO_COURSE || view==TATER_SETUP_ERROR || (view==TATER_WELCOME && tater_mode==2))
             tater_point_buttons=1u<<panel.btn[B_OCTDN];
-        else
+        else if (view!=TATER_LAST_LESSON)
             tater_point_buttons=buttons;
     }
     fm1_irq_off();
@@ -277,7 +277,7 @@ static void tater_view_answer(uint32_t answer)
         case TATER_DONE:
             if (left) tater_local_step(tater_lesson_no,1);
             else if (tater_lesson_no<tater_data[6]) tater4_menu(TATER_LESSON_OPENING,tater_lesson_no+1);
-            else tater_detached();
+            else tater4_menu(TATER_LAST_LESSON,tater_lesson_no);
             return;
         default: break;
         }

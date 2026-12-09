@@ -3,14 +3,18 @@
 """Check the C4 lesson chooser, physical exits, final boundary and persistent selection in fm1-live."""
 import argparse
 import csv
+from hashlib import sha256
 from pathlib import Path
 import shutil
 
+from PIL import Image, ImageChops
+
 from course_walk import FIT, Panel, lesson_source, plan
 from five_step_emulator import guide, state_at, save_screen
+from hello_scene_check import rgb565
 from usb_emulator import run_shot, u21
 
-CLOSED, TITLE, STEP, DONE, CHOOSER, OVERVIEW, OPENING = 0,1,3,4,6,7,8
+CLOSED, TITLE, STEP, DONE, CHOOSER, OVERVIEW, OPENING, LAST_LESSON = 0,1,3,4,6,7,8,9
 
 
 class Walk:
@@ -55,6 +59,19 @@ class Walk:
         if screen:
             save_screen(shot,out/(name+'.png'))
         return shot
+
+
+def check_completion_pixels(path):
+    # Teachie Beachie's assets/shots/lesson-30.png, in the panel's RGB565 format.
+    # Every original pixel is preserved outside the additional fitted title.
+    with Image.open(path) as image:
+        lcd=image.convert('RGB')
+    paper=lcd.getpixel((0,0))
+    caption=(0,138,240,178)
+    ink=lcd.crop(caption)
+    assert ImageChops.difference(ink,Image.new('RGB',ink.size,paper)).getbbox(), 'missing lesson title'
+    lcd.paste(paper,caption)
+    assert sha256(rgb565(lcd)).hexdigest()=='a9b11843ce5295f175459832ee27a19132c6ecd013775056f84dbc1143aa4832',path
 
 
 def host_bounds(emulator,firmware,seed,out,rows,last_step):
@@ -102,6 +119,24 @@ def host_completion(emulator,firmware,seed,out,rows):
             actual=state.mode,state.lesson,state.step,state.view
             assert actual==wanted,(choice,ms,actual,wanted,run.log)
             rows.append(('host-done',choice,ms,*actual))
+
+    # Finish the final stored lesson under host control. Its local farewell
+    # has no active controls; both octave taps are consumed until it closes.
+    _,steps=lesson_source(next((FIT/'lessons').glob('30-*.md')))
+    requests=[(2180,connect),(2700,guide(11,(*u21(revision),30,len(steps)))),
+              (3300,guide(6,(*u21(revision+1),30,0))),(4000,guide(1)),(5400,guide(1))]
+    keys='4600:OCTUP,4700:OCTUP^,5100:OCTDN,5200:OCTDN^'
+    run=run_shot(emulator,firmware,out/'host-last-farewell',duration=5650,flash=seed,
+                 usb=requests,keys=keys,timed_lcd=True)
+    for ms,wanted in [(4000,(2,30,0,DONE)),(5400,(1,30,0,LAST_LESSON))]:
+        got=state_at(run,ms)
+        assert (got.mode,got.lesson,got.step,got.view)==wanted,(ms,got,wanted,run.log)
+        rows.append(('host-last-farewell','Next',ms,*wanted))
+    path=out/'last-farewell.png'
+    save_screen(run,path)
+    with Image.open(path) as image:
+        # Original three-line course message, including its empty button area.
+        assert sha256(rgb565(image)).hexdigest()=='182add49423f12904380c8d11552aeb2466406fb2c6afc415999c8f600546cff',path
 
 
 def verify(emulator,firmware,seed,out):
@@ -203,13 +238,14 @@ def verify(emulator,firmware,seed,out):
     w.check('listen',30,13,STEP)
     w.panel.tap('OCTUP')
     w.panel.time+=750
-    w.check('last course card',30,15,STEP)
-    for step in range(16,len(steps)+1):
-        w.panel.tap('OCTUP')
-        w.check('final recap',30,step,STEP)
+    assert steps[-2]['Card'].startswith('_Cheat sheet') and steps[-1]['Card'].endswith('The FM-1 is yours now.')
+    w.check('song export cheat sheet',30,len(steps)-1,STEP)
+    w.panel.tap('OCTUP')
+    w.check('the FM-1 is yours now',30,len(steps),STEP)
     w.panel.tap('OCTUP')
     w.check('lesson 30 complete',30,0,DONE)
     w.run(emulator,firmware,flash('screen-last-complete'),out,'last-complete',rows,True)
+    check_completion_pixels(out/'last-complete.png')
     # Replay the same path once with the left answer. Record the right answer
     # independently so one exit cannot supply state to the other.
     from copy import deepcopy
@@ -219,7 +255,12 @@ def verify(emulator,firmware,seed,out):
     leave.check('Replay final lesson',30,2,STEP)
     leave.run(emulator,firmware,flash('replay'),out,'replay',rows)
     w.panel.tap('OCTUP')
-    w.check('Continue from final lesson',0,0,TITLE,0)
+    w.check('final lesson farewell',30,0,LAST_LESSON)
+    w.panel.tap('OCTUP')
+    w.panel.time+=1350
+    w.check('farewell stays on screen',30,0,LAST_LESSON)
+    w.panel.time+=950
+    w.check('farewell returns to title',0,0,TITLE,0)
     w.start()
     w.check('overview remembers last lesson',30,0,OVERVIEW)
     last=flash('last')
