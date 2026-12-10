@@ -44,7 +44,7 @@ def verify(emulator, firmware, pack, out, seed=None):
     check("octave down on TRACKS", 9)
     panel.play("press SEQ, tap A3, press HOME, hold SAVE, tap box 8", phrases)
     check("saved all three notes in D during composition", 9)
-    panel.play("press SAVE, press PLAY", phrases)
+    panel.play("press PLAY, hold SAVE, tap box 16, let go", phrases)
     check("playing on SONG", 9, True)
     panel.edge("OCTUP", 350)
     check("held finish while playing", 9, True)
@@ -63,7 +63,7 @@ def verify(emulator, firmware, pack, out, seed=None):
         panel, checks = deepcopy(prefix), list(prefix_checks)
         if route == "working-loop":
             panel, checks = deepcopy(opening), []
-            panel.play("press SEQ, tap A3, press HOME, press SAVE, press OCT+", phrases)
+            panel.play("press SEQ, tap A3, hold SAVE, tap box 16, let go, press OCT+", phrases)
             check("no saved sections", 10)
         if route.startswith("partial-"):
             panel, checks = deepcopy(opening), []

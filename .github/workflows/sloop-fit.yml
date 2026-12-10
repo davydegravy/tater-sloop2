@@ -30,7 +30,7 @@ on:
       - 'port/experiments/lcd_overlay_host.c'
       - 'port/experiments/host_lcd.h'
       - 'port/experiments/start_card_host.c'
-      - 'port/experiments/splash_photo.py'
+      - 'port/experiments/start_title_check.py'
       - 'port/experiments/stock_art.py'
       - 'port/experiments/sequence_host.c'
       - 'port/experiments/course_schema_check.py'
@@ -59,7 +59,7 @@ jobs:
           python fitted/tools/gen_font.py card-test/felucca_font.h
           cc -std=c11 -O1 -fsanitize=undefined -Icard-test -Ifitted/firmware/hal -Ifitted/firmware/src port/experiments/start_card_host.c -o card-test/start_card
           card-test/start_card card-test/boot.rgb565 card-test/welcome.rgb565
-          python3 -B port/experiments/splash_photo.py card-test/boot.rgb565 card-test/welcome.rgb565
+          python3 -B port/experiments/start_title_check.py card-test/boot.rgb565 card-test/welcome.rgb565
           cc -std=c11 -O1 -fsanitize=undefined -Ifitted/firmware/src port/experiments/lcd_overlay_host.c -o card-test/lcd_overlay
           card-test/lcd_overlay
           cc -std=c11 -O1 -fsanitize=undefined port/experiments/sequence_host.c -o card-test/sequence

@@ -46,16 +46,6 @@ static void check_edge_strips(void)
     }
 }
 
-/* Independent text reference and raw RGB565 capture for the source-photo check. */
-static void check_text(int y, const felucca_font_t *font, const char *expected)
-{
-    cv_begin(240,font->h,TATER_PAPER);
-    cv_text((240-text_w(font,expected))/2,0,font,expected,TATER_INK);
-    for (unsigned row=0; row<font->h; ++row)
-        for (unsigned x=0; x<240; ++x)
-            assert(display[y+row][x] == swap16(cv_px[240*row+x]));
-}
-
 static void capture(const char *name)
 {
     FILE *f=fopen(name,"wb");
@@ -68,8 +58,6 @@ int main(int argc, char **argv)
     pal_bg = RGB(32, 64, 96);
     sloop_splash();
     lcd_sync();
-    check_text(4,&FONT_L,"Tater");
-    check_text(208,&FONT_S,"based on Felucca");
     if (argc==3) capture(argv[1]);
     memcpy(welcome,display,sizeof display);
     card_bands=0;

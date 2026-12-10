@@ -25,38 +25,19 @@ UI_SMALL static void tater_center_line(int y, int large, const char *text)
         cv_text((240 - text_w(font, text)) / 2, y, font, text, TATER_INK);
 }
 
-#include "tater_splash_image.h"
+#include "tater_title_bits.h"
 
-/* Each row stores its first visible x, its length in pairs and two palette
- * indices per byte. Draw the same picture on both sides of the LCD band seam. */
+/* The stock font uppercases letters. Bake just the title so it looks the
+ * same before and after lessons are installed, including across the LCD seam. */
 UI_SMALL static void tater_brand(void)
 {
-    const uint8_t *p = tater_photo_rows;
-    for (int y = 0; y < TATER_PHOTO_H; ++y) {
-        int x = 120 - TATER_PHOTO_W + 2 * *p++;
-        int pairs = *p++, py = 40 + 2*y;
-        if (py+cv_oy >= 0 && py+cv_oy < (int)cv_h) {
-            for (int i=0; i<pairs; ++i) {
-                cv_rect(x,py,2,2,tater_photo_colors[p[i] >> 4]);
-                cv_rect(x+2,py,2,2,tater_photo_colors[p[i] & 15]);
-                x += 4;
-            }
-        }
-        p += pairs;
-    }
-    tater_center_line(4, 1, "Tater");
-#ifdef TATER_COURSE_H
-    if (tater_data) { tater_center_line(155,0,TATER_CAPTION_TEXT); return; }
-#endif
-    /* The stock font folds lower case to capitals. Keep the course lettering
-     * on the boot and empty-pack screens without storing the whole lesson font. */
-    if (cv_oy<0) {
-        for (int y=0; y<TATER_CAPTION_H; ++y) {
-            const uint8_t *row=tater_caption_bits + y*((TATER_CAPTION_W+7)/8);
-            for (int x=0; x<TATER_CAPTION_W; ++x)
-                if (row[x/8] & (128u >> (x%8)))
-                    cv_pset(120-TATER_CAPTION_W/2+x,155+TATER_CAPTION_TOP+y,TATER_INK);
-        }
+    for (int y=0; y<TATER_TITLE_H; ++y) {
+        int py=(240-TATER_TITLE_H)/2+y;
+        if (py+cv_oy<0 || py+cv_oy>=(int)cv_h) continue;
+        const uint8_t *row=tater_title_bits+y*((TATER_TITLE_W+7)/8);
+        for (int x=0; x<TATER_TITLE_W; ++x)
+            if (row[x/8] & (128u >> (x%8)))
+                cv_pset(120-TATER_TITLE_W/2+x,py,TATER_INK);
     }
 }
 
@@ -68,7 +49,6 @@ UI_SMALL static void sloop_splash(void)
         cv_begin(240,120,TATER_PAPER);
         cv_oy=-top;
         tater_brand();
-        tater_center_line(208,0,"based on Felucca");
         cv_oy=0;
         cv_blit(0,top);
     }
