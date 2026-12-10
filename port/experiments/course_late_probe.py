@@ -35,12 +35,10 @@ def check(args):
     directory.mkdir(parents=True)
     walk = args.walk
     saved = {}
-    for n in (25, 26, 30):
+    for n in (26, 30):
         run, _ = completed(walk, n)
         order = entries(run / 'flash.bin')
-        if n == 25:
-            assert [s for s, _ in order] == list('ABC') and all(b >= 1 for _, b in order), order
-        elif n == 26:
+        if n == 26:
             assert order == [('A',4), ('B',4), ('C',8), ('D',4)], order
         else:
             assert [s for s, _ in order] == list('ABC'), order

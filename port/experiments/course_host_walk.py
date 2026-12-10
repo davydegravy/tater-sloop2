@@ -283,23 +283,28 @@ def local_punch_demo(emulator,firmware,pack,seed,output):
     print('Lesson 18 local Show me released STOP on time and LOOP16 when the guide closed.',flush=True)
 
 
-def host_help_fallback(emulator,firmware,seed,output):
+def host_help_fallback(emulator,firmware,output):
     """A mixed clause must never stop playback as a partial repair."""
     output.mkdir(parents=True)
-    flash=output/'flash.bin'
-    shutil.copyfile(seed,flash)
+    from hello_emulator import seeded
+    from house_one import encode_song
+    from tater_course4 import course_image
+    fixture=Path(__file__).resolve().parents[1]/'fixtures/01-help-fallback.md'
+    pack=output/'help.tater'
+    pack.write_bytes(course_image([fixture],encode_song()))
+    flash=seeded(emulator,firmware,pack,output/'seed')
     session=Session(emulator,firmware,flash,output)
     _,claimed=session.send('discovery',[(GUIDE,claim('sloop-2.8.5')),(GUIDE,STATE)])
     mode,_,_,view,rev,_=state(claimed)
     assert (mode,view)==(HOST,WELCOME)
-    # Use the real packed steps in this focused probe. 25/13 requires both
-    # a three-entry SONG REC take and stopped transport. 2/16 just needs STOP.
+    # With no recorded order, repairing STOP alone would silently interrupt the
+    # learner. The second step asks only for STOP, which Show me can perform.
     checkpoints=[(4800,rev+1,DO,0,1),(75200,rev+1,HELP,MOVE_ON,1),
                  (76700,rev+1,READY,0,1),(124500,rev+2,HELP,STUCK,1),
                  (126000,rev+2,READY,0,0)]
     usb=[(2100,sysex(GUIDE,claim('sloop-2.8.5'))),
-         (3200,sysex(GUIDE,bytes([11])+u21(rev)+bytes([25,13]))),
-         (77100,sysex(GUIDE,bytes([11])+u21(rev+1)+bytes([2,16])))]
+         (3200,sysex(GUIDE,bytes([11])+u21(rev)+bytes([1,1]))),
+         (77100,sysex(GUIDE,bytes([11])+u21(rev+1)+bytes([1,2])))]
     for at,revision,_,_,_ in checkpoints:
         usb.extend(((at,sysex(GUIDE,bytes([16])+u21(revision))),(at+60,sysex(77,(0,)))))
     panels=tap('PLAY',2600)+tap('OCTUP',75800)+tap('OCTUP',125000)
@@ -326,5 +331,5 @@ if __name__=='__main__':
     with ThreadPoolExecutor(max_workers=3) as pool:
         jobs=[pool.submit(verify,a.emulator,a.firmware,a.pack,a.seed,a.output/str(n),n) for n in a.lessons]
         if a.local_punch: jobs.append(pool.submit(local_punch_demo,a.emulator,a.firmware,a.pack,a.seed,a.output/'local-18'))
-        if a.help_fallback: jobs.append(pool.submit(host_help_fallback,a.emulator,a.firmware,a.seed,a.output/'help-fallback'))
+        if a.help_fallback: jobs.append(pool.submit(host_help_fallback,a.emulator,a.firmware,a.output/'help-fallback'))
         for job in jobs: job.result()

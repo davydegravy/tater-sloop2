@@ -83,6 +83,6 @@
 
 On TRACKS, tap SAVE once to open SONG. The footer labels are ENTRY, SECTION, BARS and LENGTH. The highlighted row shows its section letter and duration. Edits to section, bars and length require stopped transport. A real arrangement has at least one entry. The opening setup seeds four A entries at four bars and shortens the list to one. Growing the list exposes those prepared values. Turning KNOB4 does not move the outline to the last entry. Step 6 teaches that separate KNOB1 move.
 
-The finished order reads A 4, B 4, C 8, D 4. Start in loop mode. On SONG, SAVE keeps the edited order in settings. A tap of OCT− while stopped selects song mode, then PLAY starts the arrangement from its first row. A song recorded using the SAVE layer in lesson 25 can be edited on this screen. [Native screen, song cursor and four knobs](../firmware/firmware/src/ui_song.c)
+The finished order reads A 4, B 4, C 8, D 4. Start in loop mode. On SONG, SAVE keeps the edited order in settings. A tap of OCT− while stopped selects song mode, then PLAY starts the arrangement from its first row. Lesson 25 used a temporary live chain. This lesson builds and saves an arrangement in the SONG editor. [Native screen, song cursor and four knobs](../firmware/firmware/src/ui_song.c)
 
 [Original lesson](https://github.com/davydegravy/teachie-beachie-fm1/blob/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons/26-write-it-line-by-line.md)
