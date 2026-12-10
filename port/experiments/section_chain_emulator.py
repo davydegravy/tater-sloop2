@@ -3,6 +3,7 @@
 """Play lesson 25's live chain with a slow entry, a wrong order and an early stop."""
 import argparse
 import csv
+import json
 from pathlib import Path
 
 from course_late_probe import completed, entries
@@ -90,7 +91,10 @@ def verify(emulator, firmware, pack, seed, walk, output):
                 report.writerow((at,label,step,live[1],live[7],live[5],live[16]))
         # The arranger's saved entry count never increased, regardless of the live chain.
         assert len(set(counts))==1, (case,counts)
-        assert len(entries(flash))==counts[0], (case,entries(flash),counts[0])
+        # The three sections played live must also leave the lesson setup's
+        # six-entry song unchanged on disk, including every section and length.
+        original=[tuple(entry) for entry in json.loads((FIT/'songs/house-one.json').read_text())['order']]
+        assert entries(flash)==original and counts[0]==len(original), (case,entries(flash),counts[0])
         if case=='listen':
             assert any(sequence[i:i+4]==[1,2,3,1] for i in range(len(sequence)-3)), sequence
         print(f'{case}: reached Done, native chain verified, saved entry count stayed {counts[0]}.',flush=True)
