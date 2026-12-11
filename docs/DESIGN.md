@@ -1,129 +1,47 @@
-# What TATER is
+# TATER design and architecture
 
-TATER is a kit for putting lessons on an M-VAVE FM-1, over a firmware someone else wrote. It is not a firmware, and
-there is no "TATER firmware" to install. A person copies this repository, and with an AI assistant fits the kit to
-the firmware they chose. What they install on their FM-1 is that firmware, with the lesson player built in.
+For this firmware, the [integration map](../port/SEAMS.md) connects these responsibilities to SLOOP source. [Make a lesson](../port/CREATE-A-LESSON.md) is the starting point for authors.
 
-It was written down on 2026-12-07, before any of it was built. Where this file says how something works, it describes
-Teachie Beachie on SLOOP 3.4.2 (`reference/`), which is the thing being generalised.
+TATER is a framework for adding interactive lessons to M-VAVE FM-1 firmware. The shared repository provides reusable player components, lesson authoring tools and integration guides. Each firmware integration incorporates the components it needs and provides its own firmware-specific runtime behavior.
+
+Users install a TATER-enabled version of their chosen firmware. Lesson authors work with that integration's supported features and tools. The firmware and lesson packs are separate.
+
+See [Building TATER](BUILDING-TATER.md#implementation-and-verification) for the distinction between shared components and verified firmware integrations.
 
 ## The parts
 
-| Part | What it is | Where it comes from |
-|---|---|---|
-| **The player** | C code built into the firmware. It reads a lesson pack and plays it: shows each step, lights what to press, watches what the learner does, moves on when the step is done | Teachie Beachie's `fw/course.inc` and the "guide" part of its `fw/main.c` |
-| **The hooks** | The short list of things the player needs from a firmware: draw over the screen, hear the buttons, set the lights, read a lesson pack, and so on. Fitting a firmware means filling in this list | New. Drafted in `docs/HOOKS.md` |
-| **The lesson format** | A lesson is one text file of numbered steps: cards, strips, what to do, how the lesson knows it is done | Teachie Beachie's `tutorial/lessons/README.md` |
-| **The lesson tools** | On the computer: a packer (lessons to a pack for the FM-1), a checker (do the words fit the screen?), a robot learner (does the lesson play through?), a connector (talk to a real or simulated FM-1) | Teachie Beachie's `tools/mkcourse.py`, `tutorial/check.py`, `tutorial/device.py`, `tutorial/tp/` |
-| **The install page piece** | Sends lessons from a web page to the FM-1 over USB, with no reflash | Teachie Beachie's `web/teachie_lessons.js` |
-| **The guides** | What an assistant follows: the questions, the fitting, the room, the lessons | `docs/` |
+| Component | Shared framework | Firmware integration |
+| --- | --- | --- |
+| Player | [C readers and input helpers](../player/) validate records and scenes, match gestures and interpret sequence data. | The runtime owns the lesson lifecycle, rendering, panel routing, observations of musical state, audio and persistent storage. |
+| Lesson source | [Python tools](../tools/) read numbered Markdown steps, lay out text and controls, and encode course data. | The packer defines accepted words, checks and resources and writes the wire format the device accepts. |
+| Teaching and verification | The kit includes host-side gesture and sequence interpreters and [shared format tests](https://github.com/davydegravy/tater-fm1/tree/main/tests) for the shared formats. | Computer-led lessons, simulated panel actions, display captures, and the means of sending lessons depend on the fit. |
 
 ## A fitted copy
 
-One copy of this repository per firmware. After a fitting it holds:
+Each firmware integration has its own repository.
 
-- `firmware/`: the firmware's source, with the player built in and every change marked `TATER`;
-- `port/`: the record of the fit: the person's answers, what was left out and why, where each hook sits in the
-  firmware, and the words its lessons can use;
-- `lessons/`: the lessons.
+The repository holds the pinned source under `firmware/`, integration and build records under `port/`, and at least one test lesson under `lessons/`. A contributor can stop with a working small lesson and document enough for others to create more. The [port inventory](../port/README.md) explains what to record.
 
-Lessons are tied to the firmware they were written for: they name its pages and buttons. A lesson pack carries a mark
-so that an FM-1 never plays lessons meant for another fit.
+The firmware and the lesson pack are separate. The sender verifies the intended fit before writing. The runtime checks the pack before making it available. New lesson commands that require new runtime behavior need a compatible firmware update. Changing supported lesson text and steps needs only a new pack.
 
 ## Three levels
 
-A fit is useful long before it is complete. The levels are the order of work, and each can be shown to the person
-and tried on an FM-1 before the next.
+These are groups of integration work for planning. An integration can implement the capabilities needed for a small test lesson, then expand as contributors need more.
 
-1. **Show and notice.** Cards, big cards, strips, replies. Lights and blinking. A framed name on a card that fills
-   while its button or key is held. Noticing what the learner presses, holds, turns and plays. Hints, and "show me"
-   (the lesson does the move itself). Quizzes on `[OCT-]` and `[OCT+]`. Play and echo. Lessons sent over USB and
-   remembered. A computer leading a lesson over the cable. **This needs nothing from inside the firmware,** only the
-   places where it touches the FM-1's screen, buttons, lights, USB and storage. A step is done when the move was seen.
-2. **Read the dials.** The player can ask which page is showing and what each knob's dial reads. A step can then wait
-   for the result, not the move (`until KNOB 3 says SNAP`), and every knob's frame fills as its dial nears the value
-   asked for. This is the rule for knobs: `docs/HOOKS.md`.
-3. **Read the music.** The player can ask the firmware about its state (playing, the tempo, which track, the notes in
-   a pattern, a mute) and set things up before a lesson (a song loaded, a track emptied). **These are added one word
-   at a time, as a lesson needs them,** never all at once: they are the part that costs room and that changes when
-   the firmware changes.
-
-Teachie Beachie has all three on SLOOP 3: about 45 kinds of check and 40 kinds of setup, grown over thirty lessons.
+1. **Display and input.** Display a prompt, guide a physical control, handle the press and release, and advance. Choose what reaches the instrument so playable keys sound and lesson choices stay separate.
+2. **Page and parameter state.** Bind the page and controls actually used. A value-based step can check the displayed result. A counted turn checks direction and progress. The [hook guide](HOOKS.md#the-rule-for-knobs) explains which approaches the current fits use.
+3. **Musical state and setup.** Add only the checks and setups the lesson needs. Examples include recognizing a chord as it sounds, opening a page, loading a score or clearing a track. Each fit documents the side effects on the learner’s music.
 
 ## What is the same on every FM-1 firmware, and what is not
 
-**The same,** because the FM-1 is: the screen, 14 buttons (`OCT-` `OCT+` `FX` `SEL` `ENV` `LFO` `EDIT` `GLO` `HOME`
-`SAVE` `ARP` `SEQ` `PLAY` `REC`), the knobs (`SELECT` `ALGORITHM` `PRESETS` `KNOB 1` to `KNOB 4`), 27 keys (16 white,
-11 black), the lights under them, USB MIDI. `[MASTER]`, the volume control, is not one of the seven: it is a position, not clicks, and not every firmware reads it.
-So the
-kinds of step, the words of `Do`, the cards, the fonts, the sizes and the robot learner are TATER's own and need no
-work per firmware.
-
-**Different in each firmware:** where in its code the screen is drawn and the buttons are read; its pages and what
-its dials say; what its state is called; how samples or files get onto the FM-1; how it is built and tested. That is
-what a fitting finds out and writes into `port/`.
-
-## The decisions so far
-
-Made by TATER's owner on 2026-12-07 unless another date is given.
-
-1. **TATER is a repository, not a firmware.** "It is not a firmware it is a repository that is set up so that a user
-   can fork it and then use AI to create a Tater version for any FM-1 firmware just like what we did for Sloop 3."
-2. **One repository per fitted firmware.** The firmware's source is brought into the copy. Forks are independent of
-   the firmware's makers and of TATER's owner.
-3. **The people who fit a firmware keep their own fit.** TATER's owner keeps the kit: the player, the guides, the
-   lesson tools.
-4. **Lesson makers work with an AI assistant.** There is no editor for people who do not. Making lessons needs no
-   programming.
-5. **The person chooses what is left out of a firmware** to make room. The assistant measures and lists.
-6. **Knobs follow the dial.** A knob step is checked, and its frame filled, by what the knob's dial reads. Counting
-   clicks is only for a firmware that cannot say.
-7. **All of Teachie Beachie's lesson behaviour carries over:** cards and strips, the buttons' and knobs' frames, the
-   lights, hints, "show me".
-8. **"As simple as possible."** (2026-12-02) The simplest valuable thing first.
-9. **The first test is Teachie Beachie's lessons on SLOOP 2.8.5,** with the player kept apart from the hooks into
-   SLOOP and the fitting written down as it goes. A second firmware, and proof that the guides alone are enough for a
-   fresh assistant, come after.
-10. **GPL-3.0,** as the firmwares are. Public since 2026-12-07 ("we can just make it public, I don't care"), before
-    anything in it was built: `README.md` says where it stands.
-11. **The default font is Google Sans.** "I also want to have the default font be google sans." See "The font", below.
+The physical controls are shared: fourteen panel buttons, sixteen white and eleven black keys, four numbered knobs, SELECT, ALGORITHM and PRESETS. MASTER is a separate volume control. Printed labels can be shared in lessons, but input IDs, active pages, the effects of a knob turn, lighting policy and safe flash regions must be established on the chosen firmware. A lesson author can use a coding assistant or edit the Markdown directly.
 
 ## The font
 
-Every lesson's words are drawn in **Google Sans SemiBold**, on every fitted firmware, with nothing for a lesson maker
-to choose or set up. It is the font Teachie Beachie's lessons were written and measured in.
+The [bundled font](../tools/assets/fonts/) contains two sizes of Google Sans. The reusable packers use its metrics to lay out lesson screens and include font data with the lesson. The fit draws those screens. Font metrics and control outlines must agree between the packer and the renderer, including for a held button or a partially filled knob. Native instrument pages and the startup screen have their own rendering and may use different lettering. A web installer may have its own font assets. Keep the font license and trademark notice with redistributed assets.
 
-- **It travels in the lesson pack, not in the firmware.** The kit renders the typeface once into a small file of two
-  sizes (in Teachie Beachie 14 KB, with one picture among its letters: a black key), and the packer puts that file
-  into every pack. So it costs none of the firmware's code room, only room where the lessons live, and a fit has no
-  font work to do beyond the one hook that draws text.
-- **The checker measures with the same file,** so a line that fits on the computer fits on the FM-1.
-- **The firmware's own screens keep the firmware's own fonts.** Only cards, strips and replies are TATER's.
-- **With no lessons on the FM-1,** the start card is drawn in the firmware's own font, as that font allows (on SLOOP:
-  capitals only).
-- **The install page uses it too,** carried inside the page, which loads nothing from the web.
-- **Another font is possible, not needed:** a fit that wants one renders it with the same tool and measures its
-  lessons again. Sizes and line counts in `docs/LESSONS.md` are for the default.
-- **Its license goes where it goes.** Google Sans is (c) The Google Sans Project Authors, under the SIL Open Font
-  License 1.1. The license and Google's note on its trademarks are kept beside the rendered file and named on the
-  install page. The typeface's own file is not kept in the repository: it is `GoogleSans[GRAD,opsz,wght].ttf` from
-  `github.com/google/fonts`, folder `ofl/googlesans`, needed only to render the font again.
+## The limits
 
-## The limits, said plainly
+A fit needs firmware source that can be built and modified, space for the application, enough RAM in the right pools, and persistent storage that can be written without damaging user data. Updaters and factory reset code can touch areas outside the application. [Measure each region](ROOM.md) on the target and validate it against the stock flash layout. The contributor must approve any feature removal.
 
-- **Source code is needed.** TATER is compiled into a firmware. It cannot sit under one, and it cannot be added to a
-  package without source.
-- **It is an assistant following a recipe, not a button.** Someone has to try the result on a real FM-1.
-- **Room decides most of it.** The firmwares are nearly full. Measured from their published packages on 2026-12-02,
-  of an application slot of 581,564 bytes: SLOOP 2.8.5 had 9,744 bytes free, Clipper 1.3.1 had 19,432. Teachie
-  Beachie's player is about 8.5 to 9 KB of code and 557 bytes of memory, of which about 5 KB is free of SLOOP.
-- **Lessons go stale when a firmware changes its moves.** A new version that renames a page or moves a button means
-  going through the lessons again. The robot learner finds where.
-- **A place for lessons is needed.** Teachie Beachie keeps its pack in a sample slot. A firmware with no sample slots
-  needs another place found.
-
-## Not decided
-
-- Whether lesson packs for one fitted firmware are published apart from it, each with its own small install page.
-- Whether one lesson can serve two firmwares that share most of their moves.
-- The names: of a fitted firmware, and of TATER's own version numbers.
+The repository for each fit records its upstream revision, toolchain and tests. Recheck the affected lesson behavior and compatibility when updating upstream. A successful emulator run cannot establish physical sound, panel timing or flash reliability.

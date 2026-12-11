@@ -1,4 +1,6 @@
-# First-test notes
+# Stock and early fitted build records
+
+These dated entries describe the builds available on each date. For current instructions and evidence see the [fit guide index](README.md), [course results](COURSE-RESULTS.md) and [storage measurements](ROOM.md).
 
 ## 2026-12-07 · Unchanged SLOOP 2.8.5
 
@@ -115,4 +117,4 @@ The two-lesson build introduced small rounded control frames, action captions an
 
 ## 2026-12-08 — all 30 lessons
 
-The integrated SLOOP 2.8.5 course includes all 540 numbered steps. The 30-lesson build uses the original factory kits, sounds and pictures. Section recording, conditional hints, two independent drum controls, four-track mixing and the final composition all use SLOOP's own instrument state. [Course results](COURSE-RESULTS.md) · [Install page](https://davydegravy.github.io/tater-sloop2/webapp/installer/)
+The integrated SLOOP 2.8.5 course includes all 540 numbered steps. The 30-lesson build uses the original factory kits, sounds and pictures. Section recording, conditional hints, two independent drum controls, four-track mixing and the final composition all use SLOOP's own instrument state. [Course results](COURSE-RESULTS.md) · [Installer instructions](INSTALL-PAGE.md)

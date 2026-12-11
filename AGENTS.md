@@ -1,70 +1,25 @@
-# For an AI assistant working in a TATER repository
+# Working on TATER for SLOOP 2.8.5
 
-TATER is the Tutorial Authoring Toolkit and Execution Runtime for the M-VAVE FM-1: a lesson player that is built
-into an FM-1 firmware, and the tools to write lessons for it. This file is for you, whichever assistant you are. The
-person you are helping may never have programmed. `README.md` is theirs.
+Read `LOCAL.md` if present. It holds local tools, device information, backup locations and the owner's preferences. Keep it outside Git. These instructions apply equally to Claude Code, Codex and other coding assistants.
 
-**Before anything else, read `LOCAL.md` if it exists.** It holds what is true of this computer and this FM-1 (where
-things are, what the FM-1 runs, where the backups are). It is not in the repository.
+| What the person wants | Where to start |
+| --- | --- |
+| Create a lesson or course | [Make a lesson](port/CREATE-A-LESSON.md), [SLOOP lesson words](port/WORDS.md) and the particular lesson source. A standalone tutorial, walkthrough, musical exercise or vibe session can be one lesson. |
+| Help with a confusing step | Read the exact lesson, step and notes. Confirm the visible page, control and expected result against the [SLOOP guide](https://github.com/isod89/sloop-fm1/blob/bac9c05ea7627449405aa10e48da21d75b6c8c56/GUIDE.md) or the relevant binding. Ask what the learner sees if you need it. |
+| Publish someone's work | [Install and publish](port/INSTALL-PAGE.md). Keep the submitted source, pack, approved author credit and music attribution together. The catalog can list independent contributors. |
+| Work on SLOOP firmware or the player | [Fit index](port/README.md), [architecture](docs/DESIGN.md), [SLOOP integration points](port/SEAMS.md), [memory and storage](port/ROOM.md) and the [build and test workflow](.github/workflows/sloop-fit.yml). |
+| Adapt shared code or start a different fit | [Shared components and their checks](docs/BUILDING-TATER.md) and the [fitting guide](docs/FITTING.md). One small working lesson can be a complete integration. |
 
-## Which job is it?
+## Working with authors and learners
 
-You will be asked for one of four things. If it is not clear which, ask.
+Use the firmware's printed controls. In learner-facing text put every knob, button and numbered key in brackets so it draws with its outline. Show the page and value a learner needs. Choose a strip position that keeps them visible. Test a wrong action as well as success. Include explanation and a closing cheat sheet where useful. A musical exercise can also leave the player room to improvise.
 
-| They say something like | The job | Read, in this order |
-|---|---|---|
-| "Fit TATER to this firmware" | **Fitting:** build the player into a firmware | `docs/DESIGN.md`, `docs/QUESTIONS.md`, `docs/FITTING.md`, `docs/ROOM.md`, `docs/HOOKS.md` |
-| "Let's write a lesson", "change lesson 4" | **Lesson writing** | `docs/LESSONS.md`, `port/WORDS.md`, the lesson's own file |
-| "I'm stuck on step 5", "what does this card mean?" | **Tutoring** a learner | The lesson's file and its notes; the firmware's own manual |
-| "Build TATER", "work on TATER itself" | **Building the kit** | `docs/BUILDING-TATER.md`, `docs/DESIGN.md`, `reference/README.md` |
+Check [the supported vocabulary](port/WORDS.md) before proposing a setup, action, hint or completion condition. If it cannot express a lesson, explain the limitation and the implications of changing the runtime. An ordinary lesson or credit edit only requires repacking and sending. The included course is an example. Do not silently add new entries to it or assume the author wants to build a whole course.
 
-If `port/ANSWERS.md` does not exist, this copy has not been fitted to a firmware yet: no lesson can be written or
-played until it is. Say so, and offer to start the fitting.
+## Hardware, privacy and source
 
-## Where things are
-
-| Path | What |
-|---|---|
-| `docs/` | The guides. They are the instructions for the jobs above |
-| `reference/teachie-beachie-sloop3/` | Teachie Beachie's player, tools and lesson guide as they run on SLOOP 3.4.2: the worked example. Read it; do not build from this folder |
-| `player/` | Shared card, scene and sequence formats, readers and input matchers |
-| `tools/` | Packers, computer-led interpreters, scene layout and the default font with its license |
-| `firmware/` | In a fitted copy: the chosen firmware's source, brought in by the fitting |
-| `port/` | In a fitted copy: everything about this firmware's fit. `port/README.md` names the files |
-| `lessons/` | In a fitted copy: the lessons, one file each |
-| `LOCAL.md` | Facts of this computer and this FM-1. Never committed (`LOCAL.example.md` shows its shape) |
-
-## How to work with the person
-
-- **Do your homework before you ask.** Read the firmware's README, manual and build notes, and measure what can be
-  measured. Ask only what the person alone knows or must choose.
-- **One question at a time,** with your recommendation and the reason in a sentence. Wait for the answer.
-- **Short, plain words.** Name buttons as the FM-1 prints them: `[SEQ]`, `[KNOB1]`, `[OCT+]`. No jargon the person
-  did not use first.
-- **Show a stage's result before starting the next one.** `docs/FITTING.md` marks where to stop.
-- **Write down what was decided and why,** in the person's own words where they gave them: the files in `port/`.
-- **Say what you did not check.** "It builds" is not "it runs", and "it runs on the simulated FM-1" is not "it runs
-  on the FM-1".
-- **Do not guess what a button does.** Look it up in the firmware's manual or its code. A wrong button costs a
-  beginner their confidence.
-
-## Always
-
-- Keep raw hardware observations in the Git-ignored `port/HARDWARE-TEST-NOTES.md`. Keep test photos and other local attachments under `build/`.
-
-- **Ask before** installing a package or a toolchain, committing, pushing, or writing anything to the FM-1.
-- **Never install firmware on the FM-1** unless asked in so many words, and never without a full backup of the FM-1
-  taken first and a known way back (`docs/FITTING.md`, "On the real FM-1").
-- **The person chooses what is left out of a firmware.** You measure and list; they pick (`docs/ROOM.md`). Nothing is
-  removed without their yes.
-- **The firmware's own files stay as they are wherever that is possible,** so that its next version can be merged.
-  Every change in them is marked with a comment that says `TATER`, and what is left out is left in place behind a
-  switch, not deleted.
-- **Keep the firmware's license and credits,** and TATER's and Teachie Beachie's. Say on the start screen and the
-  install page what the fitted firmware is built on.
-- **Downloaded code is to be read, not run,** until the person has agreed to build it. Run nothing from a firmware's
-  repository that you have not looked at.
-- **No personal details** in any file: no names, ages or places. In notes the learner is "the learner" or "the
-  tester", they/them.
-- **A lesson change needs no new firmware.** If a lesson needs a word the fitted firmware does not have, stop and say
-  so: that is a firmware change (`docs/LESSONS.md`, "When a lesson needs a new word").
+- Confirm authorization before installing tools, committing, pushing or writing to the instrument. Firmware installation needs an explicit request, a full flash backup, a separate export of the owner's music and a known, tested recovery route. The owner presses Install. See [physical testing](docs/FITTING.md#on-the-real-fm-1).
+- A pack transfer replaces the active lessons and resets the selection. Starting a lesson can also replace music. Tell the owner which operation is about to happen and what to save. Never choose a personal sound or kit to erase. Leave the instrument alone for documentation or offline testing.
+- Keep machine details in `LOCAL.md`, raw hardware notes in ignored `port/HARDWARE-TEST-NOTES.md`, and photos and captures with personal data under ignored `build/`. Publish only a scoped verification result and any public credits supplied by the author.
+- Review unfamiliar upstream code before building it. Keep SLOOP pinned, carry changes in the integration, mark upstream edits with TATER, and preserve the firmware, framework, reference and font licences and attribution. Obtain the owner's approval before removing a stock feature.
+- Read only the paths needed for the job. Record the firmware and pack revisions and distinguish pack validation, native tests, packaged-target emulator tests, browser tests with simulated MIDI, and observations on a physical FM-1. A CI build or simulated transfer alone cannot verify a real instrument. [Recorded evidence](port/COURSE-RESULTS.md).

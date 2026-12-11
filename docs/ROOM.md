@@ -1,28 +1,31 @@
-# Making room
+# Hardware and storage constraints
 
-For the assistant. FM-1 firmwares are nearly full, and the lesson player needs room in three places. Often something
-of the firmware has to be left out. **The person chooses what.** This is how to find out what could go, how to ask,
-and how to write the choice down.
+For SLOOP 2.8.5, use the [measured budgets and slot layout](../port/ROOM.md). The SLOOP 3 example at the end describes a different firmware.
 
-## The three rooms
+Integrating TATER requires application flash, RAM and persistent lesson storage. Some firmware can accommodate the player without removing features. Measure the target first. Any feature removal requires the contributor's approval.
 
-| Room | What the player needs | How to measure what is free |
+<a name="the-three-rooms"></a>
+## Hardware and storage capacity
+
+| Resource | What the player needs | How to measure available capacity |
 |---|---|---|
-| **Code** (the firmware's own slot in the flash) | About 9 KB with all three levels as Teachie Beachie has them (measured). About 5 KB of that is free of SLOOP, so level 1 alone should be near 5 KB (an estimate until the player is split) | From the build: the linker's map, or the size the build prints. Without a build: from the published package (below) |
-| **Memory** (RAM) | Under 1 KB (Teachie Beachie: 557 bytes) | Only from a build. Some firmwares have several pools; find the one the player's variables land in |
-| **Lessons** (a place in the flash outside the code) | The pack: the lessons' words, the font, a start picture. Measure it with the packer; it is tens of KB | From the firmware's manual and code: its sample slots, their size, what else uses them |
+| **Application flash** | The target application and any embedded assets. Linker and package overheads vary by target. | Compare the same sections in unchanged and fitted builds. Separate the boot stub, application and package padding. |
+| **RAM** | Static state, render and transfer buffers, and any reserved pool headroom. | Inspect ordinary RAM, RAM-resident code, NOINIT and buffer pools separately. Free bytes in one may be unusable in another. |
+| **Lesson storage** | The full validated payload, its font and resources, headers and independently writable progress. | Measure real packs. Check erase-sector boundaries, user content, redundant object copies, reset and updater behavior. |
+
+Measure pack and progress storage separately. For sample-backed storage, refuse slots with personal sounds or kits. For a reserved flash region, check the entire address range against stock objects, redundant copies, updater scanning and erase paths. Reject layouts that can be mistaken for an updater record. Verify that interrupted transfers and progress writes cannot touch adjacent data.
 
 Measure all three on the firmware **built unchanged**, before any of TATER is in it. Write the numbers into
-`port/ROOM.md`. Leave a margin: do not plan to fill the code room to the last byte, because the firmware's next
-version will be bigger. Ask for at least 1 KB spare after everything is in.
+`port/ROOM.md`. Leave a margin rather than filling application flash to the last byte. Future firmware updates may need more space. Ask for at least 1 KB spare after the integration.
 
-**Code room from a package, when there is no build yet.** In the Felucca family the application sits in a slot of
+**Estimating application flash from a package before building.** As a target-specific example, for the pinned SLOOP 2.8.5 package the application sits in a slot of
 581,564 bytes, filled up with `FF`. Reading a `.fwsc` package back gives the image's size: take out the 20 marker
 bytes (byte 47 of each of the first 20 blocks of 48), find `flash.bin` at `0x400`, undo the SFC cipher on the area
 from `0x4000` with the chip key, take the slot at `0x120`, drop the `FF` at its end. Check this against the
 firmware's own packaging tool before trusting it for another firmware.
 
-## Finding what could go
+<a name="finding-what-could-go"></a>
+## Identifying optional features
 
 Look for parts that are **whole** (they come out with one switch), **not needed by a lesson**, and **big enough to
 matter**. Start from the linker's map, sorted by size, grouped by source file. The usual candidates:
@@ -35,8 +38,7 @@ matter**. Start from the linker's map, sorted by size, grouped by source file. T
 - a game or an extra hidden behind a button;
 - sounds, engines or kits few people use. Be careful here: this is the instrument itself.
 
-For each one, **measure, do not guess:** build the firmware without it and take the difference. Teachie Beachie's
-first estimate of one feature's cost was a third of what it measured.
+For each candidate, **measure, do not guess:** build the firmware without it and compare the sizes.
 
 Leave a part out with a compile switch (`TATER_NO_VISUALIZER`) around the firmware's own code, which stays in place.
 The firmware's next version then merges cleanly, and the choice can be undone by removing the switch. Mark each place
@@ -44,10 +46,10 @@ with a comment that says `TATER` and what it is for.
 
 ## How to ask
 
-Show one table, then ask one question. Everything in the table is in the person's words for the thing, as the FM-1
+For coding assistants proposing feature removals: show one table, then ask one question. Everything in the table is in the person's words for the thing, as the FM-1
 shows it, not the name of a source file.
 
-**The numbers in this example are made up,** except the 9,744 and the 9,000. Yours come from your own measuring.
+**Illustrative example only.** The figures are not current requirements or measurements for your target. Use the results of your own builds.
 
 ```
 The lessons need about 9,000 bytes of room. This firmware has 9,744 free, so it fits with about 700 to spare.
@@ -78,16 +80,16 @@ Rules for the asking:
 
 `port/ROOM.md` holds, with dates:
 
-1. the three rooms as measured on the unchanged firmware, and how they were measured;
+1. the application flash, RAM and storage capacity measured on the unchanged firmware, and how they were measured;
 2. the table that was shown;
 3. the person's choice, in their words;
-4. each switch, the files it touches, and the room measured after;
-5. the rooms after the player is in.
+4. each switch, the files it touches, and the measured capacity after the change;
+5. the final resource usage after integrating the player.
 
-Say on the install page and in the fitted firmware's README what is left out, so that someone who knows the firmware
-is not surprised.
+Document removed features in the integration's README and installation instructions so users know what is different from the upstream firmware.
 
-## What Teachie Beachie left out of SLOOP 3
+<a name="what-teachie-beachie-left-out-of-sloop-3"></a>
+## Historical example: SLOOP 3.4.2
 
 As an example, from `reference/teachie-beachie-sloop3/TEACHIE-BEACHIE.md`: SLOOP's visualiser (`TP_VISUALIZER`), what
 SLOOP 3 brings over from SLOOP 2.8 at its first start (`TP_SLOOP28_PROJECT`, `TP_SLOOP28_DATA`), and the start

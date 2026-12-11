@@ -1,8 +1,8 @@
-# The 30 lessons on SLOOP 2.8.5
+# Learn How to Make a Song on SLOOP 2.8.5
 
-The FM-1 runs all 30 lessons and their four-track HOUSE ONE song from one sample slot. The course contains 544 numbered steps, including musical setups, listening time, and both sides of choices. Every lesson ends with a cheat sheet. Lesson 2 teaches the drum grid. Lesson 6 uses the drum grid for Undo and Redo. Lesson 8 introduces the piano roll with a bass line.
+This is the included Teachie Beachie course. Authors can [make a separate lesson or course](CREATE-A-LESSON.md). The player runs these 30 lessons and their four-track HOUSE ONE song from one sample slot. The course contains 544 numbered steps, including musical setups, listening time, and both sides of choices. Every lesson ends with a cheat sheet. Lesson 2 teaches the drum grid. Lesson 6 uses the drum grid for Undo and Redo. Lesson 8 introduces the piano roll with a bass line.
 
-The original lesson and the fitted teaching file are linked below. The playback report records the covered route, observed steps and actual panel inputs for each lesson. [Full-course verification](COURSE-RESULTS.md) · [First hardware trial](NOTE-DIAL-RESULTS.md) · [Authoring vocabulary](WORDS.md)
+The original lesson and the fitted teaching file are linked below. The playback report records the covered route, observed steps and actual panel inputs for each lesson. [Full-course verification](COURSE-RESULTS.md) · [Earlier dial test in the emulator](NOTE-DIAL-RESULTS.md) · [Authoring vocabulary](WORDS.md)
 
 | No. | Fitted lesson | Steps | Teachie Beachie original |
 | ---: | --- | ---: | --- |

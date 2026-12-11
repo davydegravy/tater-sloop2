@@ -1,26 +1,25 @@
 # Make your first FM-1 lesson
 
-A TATER lesson is a Markdown file. You write what the learner sees, which controls light up and what lets them move on. A course can contain just one lesson. For this example you need Python 3 and a copy of this repository. To play it on an instrument, you also need TATER for SLOOP 2.8.5 installed on the FM-1. [Download the source](https://github.com/davydegravy/tater-sloop2/archive/refs/heads/main.zip) · [Installer instructions](INSTALL-PAGE.md)
+A TATER lesson is a Markdown file. You write what the learner sees, which controls light up and what lets them move on. You can publish a single lesson, group several into a course, or make a guided jam where someone plays along with you. For this example you need Python 3 and a copy of this repository. To play it on an instrument, you also need TATER for SLOOP 2.8.5 installed on the FM-1. [Download the source](https://github.com/davydegravy/tater-sloop2/archive/refs/heads/main.zip) · [Installer instructions](INSTALL-PAGE.md)
 
 ## Edit a short lesson
 
-Open a terminal in the repository folder and copy the five-step example. The commands below use a macOS or Linux shell.
-
-```sh
-mkdir -p my-course
-cp port/fixtures/01-control-check.md my-course/01-my-lesson.md
-```
-
-Open the copy in a text editor. Change its first line to `# Lesson 1: Play the first key`. Give step 1 a short welcome and keep its **Go** choice. Use these two steps in place of steps 2 through 5.
+From the repository root, create a folder with `mkdir -p my-course`. Save the complete example below as `my-course/01-my-lesson.md`. The commands here use a macOS or Linux shell.
 
 ```markdown
+# Lesson 1: Play the first key
+
+## Steps
+
+1. **Card:** Play the first white key.
+   - **OCT+:** Go
 2. **Strip:** Play the first white key: [1].
    - **Do:** tap box 1
 3. **Card:** _Cheat sheet / Key [1] is the first / white key on the left.
    - **OCT+:** Done
 ```
 
-The strip sits over the instrument screen. The `Do` line makes the first white key blink and advances the lesson when the learner taps it. Square brackets draw the printed control name or key number inside an outline. [Lesson format](../docs/LESSONS.md) · [Actions this firmware understands](WORDS.md) · [The 30 shipped lessons](../lessons/)
+The strip sits over the instrument screen. The `Do` line makes the first white key blink and advances the lesson when the learner taps it. Square brackets draw the printed control name or key number inside an outline. [Lesson format](../docs/LESSONS.md) · [Actions this firmware understands](WORDS.md) · [One example course](../lessons/)
 
 ## Build the course file
 
@@ -29,6 +28,16 @@ python3 port/pack_course.py my-course/first-key.tater my-course/01-my-lesson.md
 ```
 
 The packer checks the instructions, lays out the screens and reports **3 steps** when it writes `first-key.tater`. To include more lessons in the same file, number their headings consecutively from 1 and pass the Markdown files to the same command in that order.
+
+With no source arguments the packer builds the included 30-lesson course. You can leave those files untouched. The format accepts 1–63 numbered lessons with printable ASCII titles, subject to the space available. Each lesson can have up to 127 steps including generated credit pages. All lessons, screen layouts, fonts, the song resource and reserved progress space must fit the 81,408-byte slot payload. The packer reports the total.
+
+## Use music in a lesson
+
+A lesson can give someone a band to play with. For example, a setup can load a section, mute a part and let the learner supply it on the FM-1. A walkthrough can instead leave the current song alone and ask someone to play their own pattern. For a vibe session, give a short musical cue, leave room to explore, then offer a deliberate way to continue.
+
+In [Hello](../lessons/01-hello.md), find `song HOUSE ONE section C` to see a working setup. The [SLOOP vocabulary](WORDS.md) describes track, playback and musical checks. The packer embeds the [four-track score](../songs/house-one.json) using the [SLOOP resource encoder](house_one.py), even in the one-key example. **Sending the pack stores the resource. Running a song setup loads it into SLOOP.** A setup can replace the working loop, saved sections A–D and their order. Tell learners before that happens and give them a chance to export their music in the SLOOP editor under **Song & sections → Export this song**.
+
+The pack command has no option to import an audio file, MIDI file, YouTube soundtrack or exported SLOOP song. To teach your own music with the existing tools, guide the learner through creating the pattern or playing along. Including a different preloaded score requires adapting and validating the score resource against the encoder and the lesson setups. Credit music and sounds you share and check you have permission to redistribute them. A video credit links to the video.
 
 ## Add a credits page
 
@@ -51,11 +60,11 @@ Add one entry to the `credits` array for each contributor. Only `name` is requir
 | `channel` | An optional YouTube channel link, such as `https://www.youtube.com/@your-handle`. |
 | `videos` | An optional list of objects, each with a `title` and a direct YouTube video `url`. |
 
-The FM-1 shows these pages after your authored steps, including any cheat sheet. The learner presses **[OCT+]** to read each page and continue to the usual lesson-complete screen. Video cards include a short YouTube address that works away from the computer. Published course credits on the installer have clickable links and keep the original introduction and video titles when their lettering is unavailable on the FM-1.
+The FM-1 shows these pages after your authored steps, including any cheat sheet. The learner presses **[OCT+]** to read each page and continue to the usual lesson-complete screen. Video cards show a short YouTube address a learner can type on another device. The FM-1 does not play videos. Published course credits on the installer have clickable links and keep the original introduction and video titles when their lettering is unavailable on the FM-1.
 
 ## Play it on the FM-1
 
-Connect by USB and start TATER normally. Use the command below to install a personal course. It replaces the installed lessons and resets their saved position. The web installer sends packs from its lesson catalog. To restore a published course later, select it on the installer and choose **Send lessons to my FM-1**.
+With the matching TATER firmware already installed, connect by USB and start TATER normally. Leave m-bootloader for firmware installation. Export any song you want to keep before trying lessons that change musical state. Use the command below to install a personal course. It replaces the installed lessons and resets their saved position. The web installer sends packs from its lesson catalog. To restore a published course later, select it on the installer and choose **Send lessons to my FM-1**.
 
 Set up the MIDI sender once, then print the port names your computer sees.
 
@@ -74,4 +83,18 @@ my-course/.venv/bin/python port/tater_midi.py send my-course/first-key.tater \
 
 After the sender reports success, unplug USB, choose **Start lesson**, then choose **Begin** on both the overview and the lesson title. Choose **Go**, tap the first white key and check that the cheat sheet appears. To try another edit, pack the Markdown file again and resend it.
 
-To share it, send the lesson link, title and your preferred author credit through **Share your lesson** on the installer page.
+## Optional computer-led playback
+
+For a connected playthrough, send the pack first and leave TATER running normally. Use the same input and output names as above. The host checks the mounted pack, saves the current song to the backup directory and leads the selected lesson over USB. Keep a separate export for unplugged play.
+
+```sh
+my-course/.venv/bin/python port/tater_midi.py lead my-course/first-key.tater \
+  --lesson 1 --input 'your FM-1 input' --output 'your FM-1 output' \
+  --backup-dir my-course/backups
+```
+
+## Test and share
+
+For this example, first tap another key and confirm that the strip stays up. Tap [1], read the cheat sheet and finish. Try Replay, then Just play. For work that uses a strip, turn the knob or play while the strip is visible, and check that the SLOOP value or drum name you need stays readable. Test any help, song setup or save choice in a disposable song. Power-cycle after selecting a lesson and check that the choice survives. Distinguish checks on an emulator from checks on a physical FM-1.
+
+To share, use **Share your lesson** on the installer. Send the editable source or its link, the compatible pack, title, description, music attribution and any credits sidecar. A maintainer can then [list the lesson or course](INSTALL-PAGE.md#list-a-contributed-lesson-or-course). Submitting the link does not publish it automatically.

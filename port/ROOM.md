@@ -1,5 +1,7 @@
 # Room for TATER on SLOOP 2.8.5
 
+For the [text-only startup build](https://github.com/davydegravy/tater-sloop2/actions/runs/48440033466) at `106e816`, the application uses **578,260 of 581,564 bytes**, leaving **3,304 bytes** including the 1,024-byte reserve. The example course uses **74,356 of 81,408 slot bytes**, including progress, or 74,388 bytes in transit with its 32-byte header. A new lesson pack has its own size. The measurements below record the stock firmware and specific earlier builds.
+
 Measured 2026-12-07 on the unchanged SLOOP 2.8.5 build. The download from build `47945359469` at `b855a2a`
 matched the published release byte for byte. The 610,076-byte stock package has SHA-256
 `b0446effb840740a3aa5c386ce004e79334e4f833d48d82a9eb5edbfde92ae67`.
@@ -26,7 +28,7 @@ individually and show the choices before changing the instrument. [Basis for the
 
 The linker puts ordinary static state in `.data` and `.bss`. The build also reported 6,612 bytes free in low RAM
 (22,772 of 29,384 used) and 10,164 bytes free in the large-buffer pool (333,900 of 344,064 used). The linker assigns
-these regions separately. Count the player’s ordinary variables against the 38,964-byte figure. [Stock linker script](../firmware/firmware/app.ld)
+these regions separately. Count the player’s ordinary variables against the 38,964-byte figure. [Stock linker script](https://github.com/isod89/sloop-fm1/blob/bac9c05ea7627449405aa10e48da21d75b6c8c56/firmware/app.ld)
 
 ### Fitted builds · empty-pack start card
 
@@ -69,7 +71,7 @@ The payload includes the 14,910-byte font and the 1,024-byte progress area. [Fiv
 
 Each sample slot is 81,920 bytes including a 512-byte header. The stock manual identifies USR1 and USR2 as
 individual slots. USR3 and USR4 can each hold a sound or work together as one large drum kit. Installing a course
-in one verified empty slot leaves three for personal instruments and kits. [Sample slot layout](../firmware/firmware/src/eng_sample.c) · [Instrument guide](../firmware/GUIDE.md)
+in one verified empty slot leaves three for personal instruments and kits. [Sample slot layout](https://github.com/isod89/sloop-fm1/blob/bac9c05ea7627449405aa10e48da21d75b6c8c56/firmware/src/eng_sample.c) · [Instrument guide](https://github.com/isod89/sloop-fm1/blob/bac9c05ea7627449405aa10e48da21d75b6c8c56/GUIDE.md)
 
 The Teachie Beachie packer at `4161ce1` was run in memory with the original lessons and HOUSE ONE. The pack
 length, header checksum, logo position and blank space were checked against the resulting bytes. Both rows
@@ -82,7 +84,7 @@ include both Google Sans sizes. Each row represents one slot. [Reference packer]
 
 The final four-track course needs a new measurement once it is packed. The reference file is for SLOOP 3.
 SLOOP 2.8.5’s stock sample writer accepts sample headers with zones. The fitted sender and firmware identify a
-course, recognise an interrupted transfer and preserve both halves of a USR3+4 kit. [Storage tests](evidence/storage/README.md) · [Stock sample writer](../firmware/firmware/src/editor.c)
+course, recognise an interrupted transfer and preserve both halves of a USR3+4 kit. [Storage tests](evidence/storage/README.md) · [Stock sample writer](https://github.com/isod89/sloop-fm1/blob/bac9c05ea7627449405aa10e48da21d75b6c8c56/firmware/src/editor.c)
 
 On 2026-12-07 the owner answered “yes” to preferring USR2 when it is empty. That leaves USR1 available for an
 instrument and USR3+4 for a large kit. When USR2 is occupied, use another verified empty slot while preserving
@@ -140,7 +142,7 @@ The first 30-lesson fit retained the factory drum kits, sounds, effects and orig
 
 The linked application has 2,052 bytes beyond the required 1,024-byte reserve. The transferable course file is 71,375 bytes with its 32-byte header. [GitHub target build](https://github.com/davydegravy/tater-sloop2/actions/runs/48165529359) · [Course verification](COURSE-RESULTS.md)
 
-## Revised 30-lesson course
+## Earlier 30-lesson navigation build
 
 The revised navigation, control outlines and text wrapping use 579,188 of 581,564 application bytes. That leaves **2,376 bytes free**, including the 1,024-byte reserve. Ordinary RAM uses 95,084 of 98,304 bytes. Low RAM uses 22,772 of 29,384 bytes and the buffer pool uses 333,900 of 344,064 bytes.
 

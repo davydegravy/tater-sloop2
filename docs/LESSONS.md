@@ -1,126 +1,81 @@
 # Writing lessons
 
-For the assistant, working with a lesson maker in a fitted copy. A lesson is one text file. Writing or changing one
-needs no programming and no new firmware.
+You can make a TATER lesson without writing firmware code. This guide uses TATER for SLOOP 2.8.5. Start with [Make a lesson](../port/CREATE-A-LESSON.md) for the complete path from text file to FM-1. If you use Claude Code, Codex or another coding assistant, open this repository and ask it to help you make a lesson. The [SLOOP vocabulary](../port/WORDS.md) describes the supported gestures, setups and state checks.
 
-The format is Teachie Beachie's. Its full guide, with every mark and every word as they are on SLOOP 3, is
-`reference/teachie-beachie-sloop3/tutorial/lessons/README.md`, and two of its lessons are beside it: `01-hello.md`
-and `08-a-bass-line-in-boxes.md`. Read those three before writing a first lesson. This file is the short form and the
-way of working. **What this fitted firmware's lessons can say is `port/WORDS.md`:** its pages, its dials, its checks
-and setups. Go by that file, never by what SLOOP 3 could do.
+A lesson can be a tutorial, a quick walkthrough, a musical exercise or a vibe session that lets someone follow along while you make music. You can use your own music, patterns, sounds or an existing video as the starting point. You don't need to make a course or explain every feature of the instrument.
+
+For example, you could ask your coding assistant:
+
+> Help me turn this jam into a TATER lesson so someone can recreate it on their FM-1. Use this firmware's lesson format and check the steps against the actual controls.
+
+You can also write lessons directly in Markdown. Share an individual lesson or group several into a course using the [catalog instructions](../port/INSTALL-PAGE.md#list-a-contributed-lesson-or-course). Lessons that use existing runtime features do not need a firmware update.
 
 ## A lesson file
 
-```markdown
-# Lesson 3: Kick, snare, hat
+Save this as `01-one-key.md`. This three-step example uses ordinary card and key-tap instructions.
 
-- **Part:** 1, your first beat
-- **The idea:** a beat is three drums taking turns.
-- **The learner does:** puts a snare on 5 and 13, then hats on every other box.
-- **Got it when:** they add a drum to a beat without help.
-- **Song:** HOUSE ONE, section A.
+```markdown
+# Lesson 1: Play one key
 
 ## Steps
 
-1. **Setup:** song HOUSE ONE section A; drums empty; track drums; page DRUMS
-2. **Card:** A beat is three drums / taking turns. // The kick is the heartbeat. / You have it already.
-   - **OCT+:** Next
-3. **Strip:** Press [PLAY].
-   - **Do:** press PLAY
-   - **Until:** playing
-4. **Strip:** Pick the snare: tap [BLACK 2].
-   - **Do:** tap black 2
-   - **Hint:** The second black key / from the left.
-
-## Screens
-## Notes for the AI assistant
+1. **Card:** Play one key.
+   - **OCT+:** Start
+2. **Card:** Tap [5], the fifth white key.
+   - **Do:** tap C4
+3. **Card:** You played the fifth key.
+   - **OCT+:** Done
 ```
 
-(The shape only: this is not a real lesson's words. `## Screens` holds the pictures the checks take.)
+Start with `# Lesson 1: Title`, a `## Steps` heading and consecutively numbered steps. A full card can introduce an idea or provide instructions. A strip leaves the instrument visible while the learner acts. In display text, put a printed control in brackets, such as `[5]`, `[BLACK 2]` or `[KNOB2]`. Separate lines with ` / ` and paragraphs with ` // `. Keep steps short and let the SLOOP packer check the actual font width, wrapping and space for choices.
 
-- **One numbered line a step:** its kind in bold, then its words. ` / ` starts a new line on the screen, ` // ` a new
-  line with a little air before it.
-- **A name in `[ ]`** is drawn in a frame: a button, a knob or a key. The frame fills while the button or key is
-  held, and as a knob's turn gets done.
-- **Bullets under a step** say what the learner does and how the lesson knows.
+A **Do** names an action. **Until** can require a result the instrument can observe. A lesson about turning a knob might check the displayed value. A lesson about playing a chord might wait for the right notes and for the learner to release the key. Check [SLOOP lesson words](../port/WORDS.md) for when a state check is enough and when the learner must perform a fresh gesture. Metadata and author notes outside Steps are separate from screen text.
 
-| Kind of step | What the learner gets |
-|---|---|
-| **Card** | A full screen of words: an idea, or a question. 8 lines, 7 with answers on the OCT buttons |
-| **Big** | A few words, large and centered. 4 lines |
-| **Strip**, **Strip top**, **Strip corner** | A band of words over the firmware's own screen, which stays live. 3 lines |
-| **Reply** | A word or two, large, for a moment |
-| **Setup** | Nothing to see. The FM-1 is made ready |
-| **Wait** | Nothing new for a while |
-| **Play** / **Echo** | The FM-1 plays a phrase, lighting each key / the learner plays it back |
+Use `Strip`, `Strip top` or `Strip corner` to leave part of the instrument’s screen visible. Other optional features include `Setup`, `Wait`, `Big`, `Reply`, `Play` and `Echo`, branching answers, quizzes, hints and demonstrations. Follow the [SLOOP vocabulary](../port/WORDS.md) for phrases, music resources, gestures and checks. A setup can load accompaniment and leave a part open for the learner. Explain any setup that can overwrite the current song or saved sections. Use the [credits sidecar](../port/CREATE-A-LESSON.md#add-a-credits-page) if an author name or video should appear on the FM-1. A link in an author note alone does not create a device card.
 
-| Bullet | What it means |
-|---|---|
-| **OCT-** / **OCT+** | An answer on that button, and after `→` what it does |
-| **Do** | What the learner does. Its buttons and keys blink |
-| **Until** | How the lesson knows the step is done, read from the FM-1 itself, so any way of getting there counts. With no Until, the step is done when the Do was seen |
-| **Hint** | Words shown when a step takes long. After the last one the lesson offers to do the move itself |
-| **Page** | The page the step needs. If the learner wanders off, the lesson brings them back |
-| **Right**, **Wrong** | A quiz's replies |
-| **Robot** | For the checks only: what the robot learner does when the Do is not enough to go by |
+## Pack, test and install
 
-**The words of Do** are the same on every firmware: `press PLAY` · `press SAVE twice` · `hold SEQ, tap box 1 5 9 13`
-· `hold SAVE, long box 2` · `turn KNOB 2` · `turn SELECT right 3` · `tap A4 C5 E5` · `tap black 2` · `let go`.
+With `01-one-key.md` saved in the repository root, build a playable pack from there. This command runs offline and does not touch the FM-1.
 
-**The words of Until and Setup** are the fitted firmware's: `port/WORDS.md`.
+```sh
+mkdir -p build
+python3 -B port/pack_course.py build/one-key.tater 01-one-key.md
+```
 
-**A knob step** says where the dial should end up, and names the knob the Do turns
-(`Until: KNOB 3 says SNAP`). Count clicks only where `port/WORDS.md` says the firmware cannot read that dial.
+Pass additional Markdown files in lesson order to build a course. Omitting all sources selects the supplied 30 lessons. The [SLOOP author guide](../port/CREATE-A-LESSON.md) explains music resources, optional credits, USB transfer and how to test without losing the learner's work.
 
-## The way of working
-
-1. **Ask what the lesson is for,** one question at a time: who it is for, the one idea it teaches, what the learner
-   does with their hands, how you both will know it worked. One idea a lesson.
-2. **Walk the moves on the firmware first.** Find each page and button in the firmware's manual, and play the moves
-   on the simulated FM-1, taking a picture of the screen at each. Never write a move from memory, or from how another
-   firmware does it.
-3. **Draft the steps.** A card for the idea, then strips for the doing, one move a strip, then a card that says what
-   just happened. End with a cheat sheet card where there is something to look up.
-4. **Measure.** Run the checker: it names every line that will not fit. A line's width is measured, not counted.
-5. **Play it with the robot learner,** the computer leading; then with the FM-1 leading itself.
-6. **Show the person:** today's words and yours, each screen line on its own line, with the picture of the screen
-   the step sits over.
-7. **Send it to the FM-1** (ask first) and have a person go through it. Write down what they say, in their words,
-   in the local, Git-ignored `port/HARDWARE-TEST-NOTES.md`. Keep raw observations and photographs local. Use the lesson file for the resulting teaching changes.
+1. Pack locally. Review the rendered prompts on the target display or emulator, including held controls and space for answers. Check that the visible part of the native screen shows what the learner needs.
+2. Play the lesson from the pack. Try a wrong input, then the correct one. Check that it advances, releases sounding notes, finishes, and exits to normal play. For computer-led lessons, test the same pack using the SLOOP MIDI sender’s `lead` command.
+3. Install matching fitted firmware if needed, using the [SLOOP installation and backup instructions](../port/INSTALL-PAGE.md#firmware-and-course). With that firmware running normally, send the pack using its sender. Firmware installation and pack transfer are separate operations. On this fit, sending even a single lesson replaces the active pack and resets the selected lesson to 1. Keep the previous pack if you want to restore its lessons. An interrupted replacement may require resending the whole pack.
+4. With the owner’s approval, try on hardware and report what was actually tested. Keep raw observations in ignored `port/HARDWARE-TEST-NOTES.md` and attachments under `build/`.
 
 ## What makes a lesson good
 
-From thirty lessons tried on real FM-1s by real learners:
+These are practical suggestions for making lessons easy to follow, not rules about what a lesson must teach. A guided jam can be as useful as a structured tutorial.
 
-- **Short, plain words.** One idea at a time. Sentences, not capitals: capitals are for a name in a frame, a word
-  quoted from the firmware's screen, and names.
+- **Keep instructions short and clear.** Use natural sentences and the control labels shown on the firmware. Keep each prompt focused on what the learner needs to do next.
 - **Name a button as the FM-1 prints it.** Count keys from the left: `[5]` is the fifth white key, `[BLACK 2]` the
   second black key.
-- **Each step names its own thing.** "The same on 7, 11 and 14" was three steps hiding in one, and a hint that said
-  "to the step" named no step.
-- **Say which way to turn.**
+- **Make actions and hints specific.** Name the controls and targets clearly so the learner does not need to remember an earlier prompt.
+- **Guide knob adjustments.** Give the direction when a particular movement matters; for value-based steps, make the target value clear.
 - **A strip never covers what it points at.** When a strip names something on the screen, look at the picture: put
   the strip at the top if the thing is at the bottom.
-- **Check the result, not the move,** wherever the firmware can say. A learner who gets there another way is right.
+- **Use a result check when the result is the lesson.** If the learner is practicing a particular gesture, say so and use a check that requires it.
 - **Make the change one that can be heard.** One click of a knob often changes nothing anyone can hear.
-- **Teach; do not compose.** The music in a lesson comes from its song as written. Do not write the learner's beat
-  for them.
-- **Do not teach ahead** of the lesson.
+- **Use music as part of the lesson.** A lesson may guide someone through recreating a jam, provide accompaniment, or leave parts open for experimentation. When an exercise is about making a particular part, give the learner the opportunity to make it.
 - **Follow the firmware's own way** of doing a thing first; where it has several, the easiest one for the learner.
-- **No personal details** anywhere: the learner is "the learner".
+- Keep learner and tester details out of lesson sources. Use only the author’s chosen public details in optional credits.
 
 ## When a lesson needs a new word
 
-If a step needs a check or a setup that is not in `port/WORDS.md`, do not invent it in the lesson. First look for
-another way with what there is: a dial (`KNOB 2 says 50`), a page, or the move alone. If there is none, stop and tell
-the person: adding a word is a change to the firmware (`docs/HOOKS.md`, level 3), which costs room, needs the
-firmware installed again, and means the packed lessons and the firmware must match.
+Each firmware integration has a set of supported lesson commands, including its available state checks and setup operations.
+
+If a step needs a check or a setup that is not in `port/WORDS.md`, do not invent it in the lesson. First look for an existing supported dial, page, movement or musical check in that fit’s vocabulary. If there is none, stop and tell
+the person: adding an unsupported command can require a runtime change ([firmware hooks](HOOKS.md), level 3), additional memory, and a compatible firmware update. The packed lesson and the firmware must match.
 
 ## As a tutor
 
-When someone taking a lesson asks for help: you cannot see their screen. Ask which lesson and step they are on, find
+For coding assistants helping a learner: do not assume you can see their screen. Ask which lesson and step they are on, find
 it in the lesson's file, and read its notes first. Say what the lesson says, then explain it another way if that did
-not land. Do not do the step for them unless they ask: the FM-1 offers that itself when a learner is stuck. When an
+not land. Do not do the step for them unless they ask: some fits offer a hint or demonstration on the instrument. When an
 explanation works, offer to put it in the lesson as a hint, so the next learner has it with no assistant.
-`reference/teachie-beachie-sloop3/tutorial/AI.md` is Teachie Beachie's guide for the person with an assistant beside
-the FM-1.

@@ -1,18 +1,14 @@
-# port/: the record of one fitting
+# TATER for SLOOP 2.8.5
 
-This fit builds on SLOOP 2.8.5. The [NOTE dial results](NOTE-DIAL-RESULTS.md) cover the box-4 exercise from lesson 8. The [hardware guide](HARDWARE-TRIAL.md) links to the current checks on the instrument. The [Hello results](HELLO-RESULTS.md) include the lesson screens, music, and verified behaviors. The [five-step results](STAGE-4-RESULTS.md) cover basic gestures and safe course transfers.
+This fit adds a lesson player to SLOOP on the M-VAVE FM-1. It can run a single lesson or a course from the instrument, including with USB unplugged. **Just play** opens SLOOP. Lesson authors can distribute a new pack without rebuilding firmware when it uses supported lesson commands.
 
-The [30-lesson inventory](COURSE-PORT.md) lists every fitted lesson and its verification status. [Sixteen boxes](LESSON-02-PORT.md) documents the four-kick exercise in lesson 2.
+| If you want to… | Start here |
+| --- | --- |
+| Make a tutorial, walkthrough, exercise or guided jam | [Make a lesson](CREATE-A-LESSON.md), [writing guidance](../docs/LESSONS.md) and [SLOOP lesson words](WORDS.md) |
+| Add music, a byline or a video | [Music and song setup](CREATE-A-LESSON.md#use-music-in-a-lesson) and [lesson credits](CREATE-A-LESSON.md#add-a-credits-page) |
+| Install a pack or list work by another author | [Installer and catalog](INSTALL-PAGE.md) |
+| Read a worked course | [Learn How to Make a Song](COURSE-PORT.md), its [editable lessons](../lessons/) and [score](../songs/house-one.json) |
+| Understand a firmware binding | [Integration points](SEAMS.md), [pages and knobs](DIALS.md), [storage and budgets](ROOM.md) and [integration decisions](ANSWERS.md) |
+| Build or verify the fit | [Build and test](../docs/BUILDING-TATER.md), [recorded emulator checks](COURSE-RESULTS.md) and [physical trial instructions](HARDWARE-TRIAL.md) |
 
-| File | What it holds | Written in |
-|---|---|---|
-| `ANSWERS.md` | The person's answers to `docs/QUESTIONS.md`, in their words, with dates | Stage 0 onward |
-| `ROOM.md` | The three rooms as measured, what could be left out, what the person chose, the rooms after | Stage 2 |
-| `SEAMS.md` | Where the firmware came from and how its next version is merged; each hook, the file and line where it sits, and what the firmware does there | Stages 1 and 3 |
-| `WORDS.md` | What this firmware's lessons can say: its pages by the names the screen shows, each page's dials and what they read, the words of `Until` and `Setup` with what each reads in the firmware and what it cost | Stages 5 and 6 |
-| `NOTES.md` | Engineering changes and reproducible emulator results | Always |
-
-The fit's own code (the file that fills the hooks in) lives here too, beside these.
-
-`WORDS.md` is the file a lesson maker's assistant reads first. Keep it true: a word in it that the firmware does not
-have costs a lesson maker an afternoon.
+The [stock build record](NOTES.md), [first control test](STAGE-4-RESULTS.md) and [piano-roll experiment](NOTE-DIAL-RESULTS.md) document particular revisions. Their measurements and lesson files belong to those experiments.

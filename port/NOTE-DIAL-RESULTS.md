@@ -1,6 +1,6 @@
 # The NOTE dial on TATER for SLOOP 2.8.5
 
-The same firmware runs all 23 steps of **Hello** and the **box-4 piano-roll exercise from lesson 8** on the simulated FM-1. The dial exercise runs with the instrument leading itself or the computer leading. Both passed with SLOOP's saved STEP ADVANCE preference on and off. The full eighth lesson and the physical trial are still ahead. [Hello screens and music](HELLO-RESULTS.md) · [Test lesson source](fixtures/02-note-dial.md)
+The same firmware runs all 23 steps of **Hello** and the **box-4 piano-roll exercise from lesson 8** on the simulated FM-1. The dial exercise runs with the instrument leading itself or the computer leading. Both passed with SLOOP's saved STEP ADVANCE preference on and off. This two-lesson prototype exercised a short extract. The [full course results](COURSE-RESULTS.md) cover the complete eighth lesson. [Hello screens and music](HELLO-RESULTS.md) · [Test lesson source](fixtures/02-note-dial.md)
 
 ![Six actual FM-1 emulator screens approaching box 4, turning past it, returning, and playing a bass note](evidence/note-dial/overview.png)
 
@@ -22,4 +22,4 @@ The final prompt sits at the bottom so the **NOTE** heading and its **2/16** rea
 - The separate five-step control pack and the original Hello-only pack both completed in both modes on this firmware. Existing screenshots matched pixel for pixel. Incompatible firmware refused the new combined pack before touching the course slot. [Older courses](evidence/note-dial/legacy.md) · [Format and transfer checks](evidence/note-dial/formats.md)
 - The application uses 578,704 bytes and has **2,860 bytes free**. The combined course is 21,443 bytes and includes the song, lesson font and progress area. [Room measurements](ROOM.md) · [Tested build](https://github.com/davydegravy/tater-sloop2/actions/runs/47991394371) · [Repeat build with identical firmware and course files](https://github.com/davydegravy/tater-sloop2/actions/runs/47991781938)
 
-The next milestone is one physical installation covering both Hello and the dial. Before that trial, identify the firmware currently on the instrument, take a fresh whole-flash and music backup, and verify the way back to that firmware. The owner authorizes the installation separately. [First hardware trial](HARDWARE-TRIAL.md)
+These are emulator results. For a physical trial, follow the [backup, recovery and consent instructions](HARDWARE-TRIAL.md).

@@ -1,27 +1,20 @@
-# reference/: Teachie Beachie on SLOOP 3.4.2, as it is
+# Historical reference for SLOOP 3.4.2
 
 A copy taken on 2026-12-07 from `davydegravy/teachie-beachie-fm1` at commit `4161ce1` (Teachie Beachie 0.2 on SLOOP
-3.4.2). It is the worked example the kit is made from. **Read it and copy out of it; do not edit it and do not build
-from it.** It does not build here: it is the lessons' part of a whole firmware.
+3.4.2). It preserves the player and authoring behavior from which TATER grew. Keep the snapshot unchanged. It contains only part of the original firmware. For new SLOOP 2.8.5 lessons, use the [authoring guide](../port/CREATE-A-LESSON.md).
 
 GPL-3.0-only. Teachie Beachie is built on SLOOP 3 by the SLOOP project (`isod89/sloop3-fm1`); the patch below holds
 lines of SLOOP's own files around each change.
 
-| Here | What it is | What it becomes in TATER |
-|---|---|---|
-| `TEACHIE-BEACHIE.md` | What is Teachie Beachie's and what was changed in SLOOP's own files; how it is built | The model for a fit's `port/SEAMS.md` and `port/ROOM.md` |
-| `changes-to-sloop-3.4.2.patch` | Every change made in SLOOP's own files, against SLOOP's tag `v3.4.2-beta`. The "guide" (cards, strips, lights, framed names, the computer's message) is the large part of `fw/main.c` | Where hooks go in a firmware; the guide moves into `player/` |
-| `fw/course.inc`, `app/tp_course.h` | The lesson player, and the pack's numbers | `player/` |
-| `tools/mkcourse.py` | Packs the lessons for the FM-1 | `tools/`, the packer |
-| `tools/tp_room.py` | Prints the firmware's rooms after a build | `tools/`, for `docs/ROOM.md` |
-| `tools/mklessonfont.py`, `assets/fonts/` | The lessons' font, rendered from Google Sans SemiBold (SIL OFL 1.1; the typeface's own file is not here) | `tools/` and the pack |
-| `tools/teachie_page.py`, `web/teachie_lessons.js`, `tests/lessons_sim.js` | The install page made Teachie Beachie's, the step that sends lessons, and its test | The install page piece |
-| `tutorial/tp/` | `lesson.py` reads a lesson and leads it from the computer; `fm1.py` talks to a real or simulated FM-1; `teach.py`, `song.py` | `tools/`, the lesson tools and the connector |
-| `tutorial/check.py`, `tutorial/device.py` | The three checks | `tools/` |
-| `tutorial/upgrade/*check.py` | Checks of single behaviours: the framed names, the piano roll, the drum picked, the lesson remembered | Tests of the player |
-| `tutorial/lessons/README.md` | How a lesson file is written, with every word as it is on SLOOP 3 | `docs/LESSONS.md` and a fit's `port/WORDS.md` |
-| `tutorial/lessons/01-hello.md`, `08-a-bass-line-in-boxes.md` | Two of the thirty lessons, as examples, with the tester logs omitted | The first test brings all thirty over |
-| `tutorial/AI.md`, `AGENTS.md` | Teachie Beachie's guides for a person with an assistant, and for the assistant | The model for a fitted copy's own |
+All paths in this table are relative to the [SLOOP 3.4.2 snapshot](teachie-beachie-sloop3/). The files describe that implementation. For authoring and fitting today, use [Writing lessons](../docs/LESSONS.md) and [Fitting TATER](../docs/FITTING.md).
 
-Not copied: the other lessons, their song, the day-by-day notes and the record of the move to SLOOP 3.4.2. They are
-in Teachie Beachie's repository (`tutorial/`).
+| Reference files | What they record |
+| --- | --- |
+| [Integration notes](teachie-beachie-sloop3/TEACHIE-BEACHIE.md) and [firmware patch](teachie-beachie-sloop3/changes-to-sloop-3.4.2.patch) | Changes to SLOOP 3.4.2, display hooks, panel settings, flash tradeoffs and upstream credits. |
+| [Course interpreter](teachie-beachie-sloop3/fw/course.inc) and [format definitions](teachie-beachie-sloop3/app/tp_course.h) | The original standalone lesson implementation and firmware-specific teaching vocabulary. |
+| [Tools](teachie-beachie-sloop3/tools/), [host interpreter](teachie-beachie-sloop3/tutorial/tp/) and [browser code](teachie-beachie-sloop3/web/) | Original course packing, font generation, memory measurement, USB and installation. Use the target fit’s tooling for a current build. |
+| [Lesson format and two examples](teachie-beachie-sloop3/tutorial/lessons/), [tutoring notes](teachie-beachie-sloop3/tutorial/AI.md) and [regression checks](teachie-beachie-sloop3/tutorial/upgrade/) | Reference lesson syntax and tested interactions on SLOOP 3. |
+
+The [original SLOOP 3 course](https://github.com/davydegravy/teachie-beachie-fm1/tree/4161ce105278a488a879e7eae73b8170327b51e3/tutorial) contains the remaining lessons and song. Source, license and font notices in the snapshot stay with it.
+
+The snapshot includes two example lessons. Links inside the historical lesson index point to other lessons and screenshots that live in the [complete source at the recorded revision](https://github.com/davydegravy/teachie-beachie-fm1/tree/4161ce105278a488a879e7eae73b8170327b51e3/tutorial/lessons).

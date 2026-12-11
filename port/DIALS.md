@@ -1,6 +1,6 @@
 # SLOOP 2.8.5 dial reference for lesson authors
 
-Use the page, the dial label, and the value the learner can see when writing a cue. For example, “On NOTES, turn [KNOB1] until NOTE says 4.” The tables describe the stock FM-1 at tag `v2.8.5` (`bac9c05`). The fitted lesson player currently reads the displayed NOTE value on the ordinary synth NOTES page. The other dial entries below describe stock controls for author reference. See the supported instructions and tested conditions in [WORDS.md](WORDS.md).
+Use the page, the dial label, and the value the learner can see when writing a cue. For example, “On NOTES, turn [KNOB1] until NOTE says 4.” The tables describe the stock FM-1 at tag `v2.8.5` (`bac9c05`). The player reads the displayed NOTE position on the ordinary synth NOTES page and supports independent STEP and LEVEL feedback for the drum exercise. The tables also include stock controls that have no lesson-state binding. Check the [fitted dial tests](experiments/course_dials.py) before writing a value-based step. See the supported instructions and tested conditions in [WORDS.md](WORDS.md).
 
 ## Panel and page selection
 

@@ -20,9 +20,9 @@ The welcome card offers Start and Just play. With no pack installed, Start expla
 
 The sender prefers an empty USR2. The test wrote a paired drum kit into USR3+4 through SLOOP's editor commands, then installed the pack, rebooted, replaced it and removed it. Both kit halves retained identical bytes. The sender used USR1 when USR2 was occupied and stopped after reading the inventory when all four slots were occupied. Interrupting the payload or the final header left a retryable transfer. Starting lesson 2 of a two-lesson fixture and rebooting reopened that lesson at step 1. [Storage observations, commands and hashes](evidence/storage/README.md)
 
-## Build and remaining work
+## Prototype build
 
-[Actions run 47980003152](https://github.com/davydegravy/tater-sloop2/actions/runs/47980003152) built source `cdf4097` from SLOOP tag `v2.8.5`. Its artifact contains the emulator firmware, the five-step course, their checksums and the font license. [Authored test lesson](fixtures/01-control-check.md) · [Shared TATER kit](https://github.com/davydegravy/tater-fm1/tree/stage4/control-lesson)
+[Actions run 47980003152](https://github.com/davydegravy/tater-sloop2/actions/runs/47980003152) built source `cdf4097` from SLOOP tag `v2.8.5`. Its artifact contains the emulator firmware, the five-step course, their checksums and the font license. [Authored test lesson](fixtures/01-control-check.md) · [Shared TATER kit](https://github.com/davydegravy/tater-fm1/tree/1b11eca5c590fe7503f345acb5c9de32e0a2ce14)
 
 | Measurement | Final result |
 | --- | ---: |
@@ -33,4 +33,4 @@ The sender prefers an empty USR2. The test wrote a paired drum kit into USR3+4 t
 | Ordinary RAM free | 38,228 bytes |
 | Course payload, including its font and progress reserve | 16,224 of 81,408 bytes in one sample slot |
 
-The test lesson is separate from the thirty Teachie Beachie lessons. The 23 steps of “Hello” include HOUSE ONE section C, track selection, playing and stopped checks, a four-bar wait, and melody demonstrations that the learner echoes. Its strips and framed control names also introduce drawing work beyond the five-step test. Lesson 8 needs feedback from the piano roll's NOTE dial. Audio under a busy overlay, the physical display and a real power cycle await the hardware trial after those two emulator demonstrations. [Room measurements](ROOM.md) · [First-test order](../docs/first-test/SLOOP-2.8.5.md)
+This five-step control test was a separate fixture. Later tests exercised [musical setup and timing](HELLO-RESULTS.md), [dial feedback](NOTE-DIAL-RESULTS.md) and the [complete example course](COURSE-RESULTS.md).

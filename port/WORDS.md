@@ -1,6 +1,6 @@
-# Lesson words tested on SLOOP 2.8.5
+# Lesson words for SLOOP 2.8.5
 
-The 30 lessons share the same compiled steps when the FM-1 leads and when a computer leads. A **Do** names the suggested gesture. An **Until** checks the resulting instrument state, so the learner can get there using SLOOP's other controls. The compiler rejects unknown instructions before it writes the pack. [All lesson sources](../lessons/) · [Firmware conditions](tater_course_state.h) · [Setup bindings](tater_course_setup.h)
+Use these words for any lesson or course built with the [SLOOP packer](pack_course.py). The standalone and computer-led players use the same compiled steps. A **Do** names the suggested gesture. An **Until** checks the resulting instrument state, which can allow another route to the same result. Some steps require a fresh gesture or a particular musical event. The compiler rejects unknown instructions before it writes the pack. [All lesson sources](../lessons/) · [Firmware conditions](tater_course_state.h) · [Setup bindings](tater_course_setup.h)
 
 | Authored instruction | What this fit reads or does |
 | --- | --- |

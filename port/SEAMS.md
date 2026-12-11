@@ -1,16 +1,15 @@
-# SLOOP source
+# How TATER connects to SLOOP 2.8.5
 
 2026-12-07. The fitted repository keeps the instrument in `firmware/` as a Git submodule. The parent records the
-exact upstream commit. A fresh clone with `git submodule update --init` gets the same source and assets. The kit
-has its own remote, `tater`. Before adopting a later SLOOP release, compare its changes against the pinned commit
+exact upstream commit. A fresh clone with `git submodule update --init` gets the same source and assets. The shared kit is maintained in [tater-fm1](https://github.com/davydegravy/tater-fm1). Before adopting a later SLOOP release, compare its changes against the pinned commit
 and repeat the baseline checks. [SLOOP v2.8.5 at bac9c05](https://github.com/isod89/sloop-fm1/tree/bac9c05ea7627449405aa10e48da21d75b6c8c56)
 
-There are no player hooks in this baseline.
+The stock submodule is unchanged. [Prepare the fit](prepare-fit.sh) applies the hooks to a separate checkout. The [full-course player](#full-course-player) section covers the runtime used by new lessons.
 
 ## Stage 3 · Source review of SLOOP 2.8.5
 
-These are candidate call sites in the stock build. The level 1 table follows the kit’s [hook list](../docs/HOOKS.md).
-All line links use the pinned commit above. The descriptions distinguish what SLOOP does today from what the fit needs to add.
+The tables map the integration to its stock call sites. The level 1 table follows the kit’s [hook list](../docs/HOOKS.md).
+All line links use the pinned commit above. The descriptions distinguish the upstream behavior from the fitted hooks.
 
 ### Level 1 · Controls, screen and lessons
 
@@ -52,8 +51,7 @@ For lesson 8, let the frame follow the displayed step when the learner overshoot
 | A number | [seq.c:3566](https://github.com/isod89/sloop-fm1/blob/bac9c05ea7627449405aa10e48da21d75b6c8c56/firmware/src/seq.c#L3566) · [seq.c:2516](https://github.com/isod89/sloop-fm1/blob/bac9c05ea7627449405aa10e48da21d75b6c8c56/firmware/src/seq.c#L2516) | For “wait 4 bars”, measure elapsed musical time from the beginning of the step using SLOOP’s transport clock. The beat advances during playback and SLOOP counts four beats per bar. |
 | Set it up | [project.c:489](https://github.com/isod89/sloop-fm1/blob/bac9c05ea7627449405aa10e48da21d75b6c8c56/firmware/src/project.c#L489) · [project.c:1123](https://github.com/isod89/sloop-fm1/blob/bac9c05ea7627449405aa10e48da21d75b6c8c56/firmware/src/project.c#L1123) · [project.c:1132](https://github.com/isod89/sloop-fm1/blob/bac9c05ea7627449405aa10e48da21d75b6c8c56/firmware/src/project.c#L1132) · [ui.c:1034](https://github.com/isod89/sloop-fm1/blob/bac9c05ea7627449405aa10e48da21d75b6c8c56/firmware/src/ui.c#L1034) | SLOOP can apply a working loop, store or load a section, and select a track. “HOUSE ONE section C, track lead” still needs a decoder for the four-track lesson song and a test of what survives autosave and restart. |
 
-The stages that add the hooks will measure their linked size and exercise them in the emulator. This review pins
-the candidate sites and the missing pieces. The existing emulator baseline covers stock startup and [PLAY].
+See [linked build sizes](ROOM.md) and [packaged emulator results](COURSE-RESULTS.md) for the implemented hooks.
 
 The [Stage 4 design and host checks](STAGE-4-DESIGN.md) explain how to use these sites for the first card
 and five-step lesson, including what each check established before building the fitted firmware.

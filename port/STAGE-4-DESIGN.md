@@ -1,8 +1,7 @@
 # The first card and controls on SLOOP 2.8.5
 
 Design and host checks, 2026-12-07. The target is **TATER for SLOOP 2.8.5**, pinned to SLOOP `bac9c05`.
-The first firmware build should show a start card, let the learner choose **Just play**, and return them to exactly
-the SLOOP page they would have seen at ordinary startup. The unchanged firmware is the emulator baseline.
+This design covered the first start card, its **Just play** exit and returning to the ordinary SLOOP startup page. The unchanged firmware is the emulator baseline.
 [Stock build and margins](ROOM.md) · [Source locations for each hook](SEAMS.md) · [Shared player contract](../docs/HOOKS.md)
 
 ## A press keeps its owner until release
@@ -21,7 +20,7 @@ receive [PLAY]. If a key was already sounding as either card opened, SLOOP must 
 
 The stock scanner runs independently of the lesson’s once-per-frame tick. Keep timestamps and capture decisions
 small at the scan. Match gestures, handle timeout and change the screen in the main loop.
-[Panel scan](../firmware/firmware/hal/fm1_input.h) · [MIDI REMOTE and button handling](../firmware/firmware/src/ui_input.c) · [Audio-block key handling](../firmware/firmware/src/seq.c)
+[Panel scan](https://github.com/isod89/sloop-fm1/blob/bac9c05ea7627449405aa10e48da21d75b6c8c56/firmware/hal/fm1_input.h) · [MIDI REMOTE and button handling](https://github.com/isod89/sloop-fm1/blob/bac9c05ea7627449405aa10e48da21d75b6c8c56/firmware/src/ui_input.c) · [Audio-block key handling](https://github.com/isod89/sloop-fm1/blob/bac9c05ea7627449405aa10e48da21d75b6c8c56/firmware/src/seq.c)
 
 **The two octave buttons already have a job.** In plain SLOOP, holding both while stopped shows the update
 countdown after two seconds and enters update mode after five. Teachie Beachie uses the same pair to reopen START
@@ -29,7 +28,7 @@ after about two seconds and to leave an active lesson after about 1.5 seconds. F
 at normal startup. **Just play** restores SLOOP’s ordinary controls, including the update chord. Inside a lesson
 that uses the exit gesture, keep both keys away from the stock countdown through their releases. Reopening TATER
 from plain play needs a separate choice of gesture after the first card works.
-[Stock startup and update chord](../firmware/firmware/src/main.c) · [Reference lesson gestures](../reference/teachie-beachie-sloop3/fw/course.inc)
+[Stock startup and update chord](https://github.com/isod89/sloop-fm1/blob/bac9c05ea7627449405aa10e48da21d75b6c8c56/firmware/src/main.c) · [Reference lesson gestures](../reference/teachie-beachie-sloop3/fw/course.inc)
 
 ## How to paint and remove a card
 
@@ -44,7 +43,7 @@ and let SLOOP redraw the current page before painting any new card. Some space b
 untouched even in a forced redraw. The explicit clear restores that space on dark and light themes alike.
 Use the existing 59,520-byte canvas. Paint a full 240 × 240 card in two bands of 240 × 120, using the same
 text origin and clipping in both. A second full-screen buffer would cost 115,200 bytes.
-[Main draw call](../firmware/firmware/src/main.c) · [Canvas and theme](../firmware/firmware/src/gfx.c) · [LCD transfers](../firmware/firmware/src/lcd.c)
+[Main draw call](https://github.com/isod89/sloop-fm1/blob/bac9c05ea7627449405aa10e48da21d75b6c8c56/firmware/src/main.c) · [Canvas and theme](https://github.com/isod89/sloop-fm1/blob/bac9c05ea7627449405aa10e48da21d75b6c8c56/firmware/src/gfx.c) · [LCD transfers](https://github.com/isod89/sloop-fm1/blob/bac9c05ea7627449405aa10e48da21d75b6c8c56/firmware/src/lcd.c)
 
 With a mounted course, draw lesson text in its packed Google Sans SemiBold. Use the supplied advances, mixed
 case and black-key glyph (`[@2]`), and blend the glyph against the card color. The small and large faces are
@@ -64,7 +63,7 @@ In computer-led mode the computer supplies the view and follows learner events. 
 interprets the pack and advances on its own. A query for the mode, lesson, step, phase and input revision
 must be side-effect free, including repeated reads between a press and its release. Use an explicit handover
 for computer control. Test local START with a silent computer, with the cable removed and with no pack.
-[Stock editor protocol](../firmware/web/EDITOR_PROTOCOL.md) · [Reference sender](../reference/teachie-beachie-sloop3/web/teachie_lessons.js)
+[Stock editor protocol](https://github.com/isod89/sloop-fm1/blob/bac9c05ea7627449405aa10e48da21d75b6c8c56/web/EDITOR_PROTOCOL.md) · [Reference sender](../reference/teachie-beachie-sloop3/web/teachie_lessons.js)
 
 ## Send the pack and remember the lesson
 
@@ -104,24 +103,4 @@ build/stage4-design/screen_probe
 python3 port/experiments/pack_crc.py /path/to/teachie-beachie-fm1
 ```
 
-## First firmware checks, in order
-
-1. Boot a fresh emulator flash with no pack. Show the plain card after calibration. Choose **Just play** and
-   compare the page, margins and controls with stock. Exercise a page that repaints beneath a strip and a
-   nonblack theme. Save opening and closing screenshots.
-2. Capture one answer through release. Also observe a forwarded [PLAY] and verify that transport actually
-   changes. Blink its light and restore the stock light behavior when the card closes.
-3. Transfer the right pack, reject the wrong fit before erase, interrupt and restart a transfer, and check
-   progress after reboot. Compare the neighboring kit before and after. Check the actual packed-font rendering.
-4. Run the five-step card, press, hold, turn and key lesson twice. Let the computer lead first, then start
-   locally and disconnect it. Use a sustained hold (or require the button to stay down through the named
-   turn), a silent key, early and wrong actions, and a release crossing a step. Compare step and phase using
-   the read-only query in a separate observed local run.
-5. For “Hello”, load HOUSE ONE section C with four tracks and select lead. Verify [PLAY] and stop against the
-   sequencer and count four musical bars. Exercise the learner’s song warning and restart behavior on a
-   distinct saved song. The owner wants the first hardware trial after both “Hello” and the lesson 8 knob
-   frame work on the emulator.
-
-Record application growth and remaining RAM against the stock build at each addition. The application can grow
-by 8,720 bytes while retaining the 1,024-byte margin. The first fitted build, emulator screenshots, performance
-under a busy overlay, and the hardware trial remain to be measured.
+See the [five-step results](STAGE-4-RESULTS.md) for the first implementation, [integration map](SEAMS.md) for the current player, and [physical testing](HARDWARE-TRIAL.md) for checks on an instrument.

@@ -2,11 +2,25 @@
 
 The generated site includes the TATER installer, the SLOOP editor, the fitted firmware, its matching lesson file, licences and credits. Both binaries have SHA-256 fingerprints. The page keeps each file with its own fingerprinted name, including in the offline cache. CI links the page to the source commit that built it.
 
-The installer introduces TATER as a framework for taking and creating lessons on an FM-1. The catalog shows each lesson or course with its optional author credit and links to the matching transfer. Authors can follow the [SLOOP lesson guide](CREATE-A-LESSON.md) and share their work through the GitHub issue link when they have repository access. The TATER kit link is for people making builds for other firmware. During private testing, use the local installer. The matching checksums are included in the private build artifacts.
+The installer introduces TATER as a framework for taking and creating lessons on an FM-1. The catalog shows each lesson or course with its optional author credit and links to the matching transfer. Authors can follow the [SLOOP lesson guide](CREATE-A-LESSON.md) and share their work through the GitHub issue link when they have repository access. The TATER kit link is for people making builds for other firmware. Use Chrome or Edge with Web MIDI on HTTPS or localhost. Allow MIDI access when prompted. The matching checksums are included in the build artifacts.
 
 ## List a contributed lesson or course
 
 Add a record to [the catalog](installer/catalog.json) with a unique ID, title and short description. To show a byline, add the author’s display name and optionally an HTTPS author link. The first entry uses the build’s release pack. For another entry, put its compatible `.tater` file in `port/installer/packs/`. Set `pack` to the filename and `sha256` to the file’s SHA-256 digest. The site builder reads the lesson count from the file and publishes the pack with its own fingerprint. The site lists all authors’ entries and offers the selected pack to the FM-1. On the current firmware, packs with exactly 30 lessons display the original course’s four-part overview. Other pack sizes use the generic overview. The FM-1 keeps one active pack at a time.
+
+For example, to list the [one-key lesson](CREATE-A-LESSON.md), copy `first-key.tater` into `port/installer/packs/` (create the directory if needed). Copy its credits sidecar alongside it if one was used. Run `shasum -a 256 port/installer/packs/first-key.tater` and add this object **after** the release entry in the JSON array. Replace the digest placeholder with the 64 hexadecimal characters printed by the command. Use lowercase letters, digits and single hyphens for the ID.
+
+```json
+{
+  "id": "first-key",
+  "title": "Play the first key",
+  "description": "Find the first white key and play it.",
+  "pack": "first-key.tater",
+  "sha256": "REPLACE_WITH_THE_PACK_DIGEST"
+}
+```
+
+Rebuild the site as described below. Check that this entry shows one lesson, that any author and video links open the right pages, and that selecting it offers its own pack. When you revise it, replace the file and update the digest.
 
 A catalog entry can also include a `series` name, shown in parentheses after the lesson count, and a `parts` list. Each part has a `title`, a one-sentence `description`, and the number of `lessons` in that part. The builder uses those counts to show ranges and checks that they add up to the number of lessons in the pack. The catalog and setup page both display the outline.
 
@@ -18,15 +32,17 @@ The selected course and each catalog listing link to their own section of the **
 
 ## Firmware and course
 
+**Save your music first.** With SLOOP running normally, open its editor and choose **Song & sections → Export this song** to keep the working loop, four saved sections and their order. For an instrument running a different firmware, use its own export tool. Before changing firmware, also make a full flash backup and confirm the recovery route for that unit. A song export and a full flash backup serve different purposes. Keep USB connected throughout each transfer.
+
 The installer has two steps. For the first, connect the FM-1 by USB, start m-bootloader by holding **[PLAY]** at power-on, select **MIDI MODE** with the octave buttons, then press **[PLAY]**. Units that still use the factory bootloader need [m-bootloader installed first](https://github.com/jvitkauskas/m-bootloader#install). The page checks the device identity, protocol, board key, capacity and supported flash model before offering to install. Its confirmation uses the TATER title and refers to the device as an FM-1.
 
-After the firmware transfer, keep USB connected and wait for the TATER title. The second step, **Send lessons to my FM-1**, works with TATER running normally. It remains available to people who already have this version. The installer checks the selected pack, available space and any existing lessons before it asks to send or replace them. Selecting another course replaces the previous lessons and resets their saved position. It never selects a slot that contains a personal sound or kit. Setup finishes when the instrument confirms the lesson transfer.
+After the firmware transfer, keep USB connected and wait for the TATER title. The second step, **Send lessons to my FM-1**, works with TATER running normally. It remains available to people who already have this version. The installer checks the selected pack, available space and any existing lessons before it asks to send or replace them. Selecting another course replaces the previous lessons and resets their saved position. It never selects a slot that contains a personal sound or kit. Setup finishes when the instrument confirms the lesson transfer. If the transfer is interrupted, reconnect, boot TATER normally and resend the whole pack. Keep the previous pack if you want to restore its lessons later.
 
 If a lesson needs a feature missing from the installed firmware, the installer directs you to step 1. This includes recognizing an echo throw, starting with genuinely empty sections, and confirming section loads during free composition. The compatibility check runs before an existing lesson or its saved position can be erased. Packs that use only the earlier instructions can still be sent to the older firmware.
 
 ## Rebuild and test
 
-Start from the extracted fitted artifact. The checksums, licences, firmware and course must come from that artifact. Run these commands from the fit repository, with Chrome installed for the browser check.
+Start from the extracted fitted artifact. The checksums, licences, firmware and course must come from that artifact. Run these commands from the fit repository, with the pinned firmware submodule initialized and Chrome installed for the browser check. To open the generated site without the test harness, run `python3 -m http.server 8725 --bind 127.0.0.1 --directory build/install-site` after building, then open [the local installer](http://127.0.0.1:8725/webapp/installer/).
 
 ```sh
 python3 port/build_install_page.py artifact/tater-sloop-2.8.5.fwsc \
@@ -36,6 +52,6 @@ python3 port/experiments/installer_browser.py build/install-site
 
 The browser test serves a private copy on loopback and replaces Web MIDI with a simulated FM-1 before the installer starts. It exercises both supported FM-1 hardware variants through m-bootloader, the two-step setup status, confirmation and cancellation, an unsupported device, existing and empty course storage, and interrupted transfers. It compares the transmitted course with every byte of the release file. It compares the firmware reads with the release file after marker removal, including a read that ends in padding. The browser test does not open physical MIDI ports.
 
-The first 30-lesson candidate from [build 48162506579](https://github.com/davydegravy/tater-sloop2/actions/runs/48162506579) passed this browser fixture in Chrome on December 8, 2026.
+The [text-only startup build](https://github.com/davydegravy/tater-sloop2/actions/runs/48440033466) passed the browser fixture in CI. Physical USB, panel and flash checks have a [separate procedure](HARDWARE-TRIAL.md).
 
-[SLOOP 2.8.5](https://github.com/isod89/sloop-fm1/tree/v2.8.5) · [Stock flash chip IDs](../firmware/firmware/hal/fm1_flash_id.h) · [m-bootloader MIDI protocol](https://github.com/jvitkauskas/m-bootloader/blob/main/docs/SPEC.md) · [Fitted course sender](send_course.py)
+[SLOOP 2.8.5](https://github.com/isod89/sloop-fm1/tree/v2.8.5) · [Stock flash chip IDs](https://github.com/isod89/sloop-fm1/blob/bac9c05ea7627449405aa10e48da21d75b6c8c56/firmware/hal/fm1_flash_id.h) · [m-bootloader MIDI protocol](https://github.com/jvitkauskas/m-bootloader/blob/main/docs/SPEC.md) · [Fitted course sender](send_course.py)

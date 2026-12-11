@@ -1,6 +1,6 @@
 # “Hello” on TATER for SLOOP 2.8.5
 
-The first of Teachie Beachie's thirty lessons runs from start to finish on the simulated FM-1. One run boots with USB disconnected. In the other, the computer presents each of the 23 steps and uses the instrument's replies to decide when to advance. All tests used disposable emulator flash. The [lesson](../lessons/01-hello.md) changes “5 tracks” to “4 tracks” on the two screens that mention the track count.
+The 23-step prototype of Hello ran from start to finish on the simulated FM-1. One run boots with USB disconnected. In the other, the computer presents each of the 23 steps and uses the instrument's replies to decide when to advance. All tests used disposable emulator flash. The [prototype lesson](fixtures/01-hello.md) changes “5 tracks” to “4 tracks” on the two screens that mention the track count.
 
 [See the lesson screens](evidence/hello/steps.png) · [Hear four bars of HOUSE ONE](evidence/hello/house-one-section-c.flac) · [Course and firmware build](https://github.com/davydegravy/tater-sloop2/actions/runs/47989175175)
 
@@ -20,7 +20,7 @@ The separate course file is 21,214 bytes, including both font sizes, the 3,562-b
 
 ```sh
 mkdir -p build
-python3 port/pack_lesson.py build/hello.tater lessons/01-hello.md
+python3 port/pack_lesson.py build/hello.tater port/fixtures/01-hello.md
 ```
 
-The next first-test milestone is the piano-roll NOTE dial in lesson 8. Its frame must follow the displayed step when the learner overshoots and returns, and the card must wait until a note is actually written. Physical screen, sound and power-cycle checks follow that emulator demonstration. [First-test order](../docs/first-test/SLOOP-2.8.5.md)
+See the subsequent [dial experiment](NOTE-DIAL-RESULTS.md) and the [current course source and results](COURSE-PORT.md).
