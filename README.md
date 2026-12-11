@@ -50,10 +50,6 @@ Your viewers can watch you make something, then pick up their FM-1 and learn how
 
 Your lesson can include your name, credits and a short address for your original video on the FM-1. The installer can display clickable links to your videos and YouTube channel.
 
-## Bring TATER to another firmware
-
-You don't have to wait for me to make a tater for your favorite firmware. The [main TATER repository](https://github.com/davydegravy/tater-fm1) contains the reusable framework, documentation and instructions for bringing TATER to other FM-1 firmwares.
-
 ## Under the potato
 
 For those interested in how it all works:
