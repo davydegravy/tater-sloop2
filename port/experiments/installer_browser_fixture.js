@@ -40,7 +40,7 @@
       let answer = [], status = 0;
       if (op === 0) answer = [1,...txt(preset === "wrong" ? "unknown-fit" : "sloop-2.8.5"),0];
       if (op === 14) answer = preset === "old" ? [1] : preset === "previous" ? [1,2,3,4] :
-        preset === "echo" ? [1,2,3,4,0x40] : [1,2,3,4,0x40,0x41];
+        preset === "echo" ? [1,2,3,4,0x40] : preset === "single-score" ? [1,2,3,4,0x40,0x41] : [1,2,3,4,0x40,0x41,0x42];
       if (op === 2) answer = (changes && requests.filter(v => v === 2).length > 1) ? [3,3,3,3] : slot;
       if (op === 3) {
         assert(document.getElementById("course-title").textContent === "Sending your lessons", "lesson write shows progress");
@@ -303,6 +303,28 @@
       choice.dispatchEvent(new Event("change", {bubbles:true}));
       assert(selectionIs(first) && !el("tater-status").textContent && el("tater-bar").value === 0,
              "change packs using the selector");
+      el("mix-toggle").click();
+      await until(()=>el("mix-picker").querySelector('button'),"collection choices");
+      const mix=el("mix-picker");
+      mix.querySelector('button').click();
+      assert(!el("tater-send").disabled && mix.textContent.includes("31 selected"),"all course and guest lessons fit");
+      const view=mix.querySelector("select");
+      view.value="author"; view.dispatchEvent(new Event("change"));
+      assert(mix.textContent.includes("Guest") && !mix.querySelector("em"),"creator labels are literal text");
+      const rows=mix.querySelectorAll("div > label input");
+      rows[0].click();
+      assert(mix.textContent.includes("30 selected"),"individual lesson removed");
+      const data=await (await nativeFetch("./collections.json")).json();
+      const {assemble,allLessons}=await import("./collection.mjs");
+      const {fit,wrap}=await import("./collection-sloop.mjs");
+      courseBytes=assemble(fit,allLessons(data).slice(1),wrap).bytes;
+      reset("single-score");
+      await press("tater-send","Install the latest");
+      assert(!requests.includes(3) && !prompts.length,"reject before replacement");
+      reset();
+      await press("tater-send","Your lessons are ready");
+      assert(requests.includes(5) && written[4]===4 && written[38]===30,"collection sent and mounted");
+      el("mix-toggle").click();
       courseBytes = firstBytes;
       reset(); slot[1] = 1;
       await press("tater-send", "Your lessons are ready");

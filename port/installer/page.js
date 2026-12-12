@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import {courseHeader, exchange, readCourseSlots, sendLessons} from "./course.js";
+import {picker} from "./picker.mjs";
+import {fit,wrap} from "./collection-sloop.mjs";
 import {readLoader, checkLoader, writeLoader} from "./boot.js";
 
 export function attachTater(api, spec) {
@@ -52,13 +54,50 @@ export function attachTater(api, spec) {
     const count = Number.isInteger(course.count) ? ` · ${course.count} ${course.count === 1 ? "lesson" : "lessons"}` : "";
     return (course.label ?? course.title + count) + (course.author ? ` by ${course.author}` : "");
   };
-  let selected = courses[0];
+  const mix=el("mix-toggle"), panel=el("mix-lessons"), list=el("mix-picker");
+  let selected = courses[0], prepared=null, loaded=false;
+  function mixStatus() {
+    const on=mix.checked;
+    send.disabled=api.busy() || (on && !prepared);
+    if (choice) choice.disabled=api.busy() || on;
+    mix.disabled=panel.disabled=api.busy();
+    panel.hidden=!on;
+    el("selected-credits").hidden=on;
+    el("selected-course").textContent=on ?
+      (prepared ? `Your collection · ${prepared.count} selected` : "Choose your lessons") : courseLabel(selected);
+    for (const outline of document.querySelectorAll("[data-parts-for]"))
+      outline.hidden=on || outline.dataset.partsFor!==selected.id;
+  }
+  function resetMixStatus() {
+    el("tater-status").textContent="";
+    el("tater-bar").value=0;
+    if (setup.dataset.stage==="complete") stage("lessons","Send your new selection to your FM-1.");
+    mixStatus();
+  }
+  if (spec.collectionSHA) el("mix-controls").hidden=false;
+  mix.addEventListener("change",async () => {
+    resetMixStatus();
+    if (!mix.checked || loaded) return;
+    loaded=true;
+    try {
+      list.textContent="Checking the lessons…";
+      const source=await fetchChecked("./collections.json",spec.collectionSHA);
+      const catalog=JSON.parse(new TextDecoder().decode(source));
+      list.replaceChildren();
+      picker(list,fit,catalog,wrap,result=>{prepared=result; if (mix.checked) resetMixStatus();});
+    } catch (e) {
+      loaded=false; prepared=null;
+      list.textContent="Couldn’t load the collection. Uncheck and try again.";
+      mixStatus();
+    }
+  });
   function selectCourse(id) {
     const course = courses.find(entry => entry.id === id);
     if (!course || api.busy()) {
       if (choice) choice.value = selected.id;
       return;
     }
+    if (mix.checked) { mix.checked=false; resetMixStatus(); }
     if (course !== selected) {
       el("tater-status").textContent = "";
       el("tater-bar").value = 0;
@@ -194,6 +233,7 @@ export function attachTater(api, spec) {
     const checkStage = prefix === "boot" ? "firmware" : "lessons";
     stage(checkStage, checkingMessage);
     if (choice) choice.disabled = true;
+    mix.disabled=panel.disabled=true;
     try {
       if (!navigator.requestMIDIAccess || !window.isSecureContext)
         throw new Error("Open this page over HTTPS or localhost in Chrome or Edge to use MIDI.");
@@ -212,7 +252,7 @@ export function attachTater(api, spec) {
     finally {
       api.lock(false);
       boot.disabled = send.disabled = false;
-      if (choice) choice.disabled = false;
+      mixStatus();
       // Only the firmware action should move the learner to step 2. A background
       // inventory check (or the learner browsing another part of the page) never does.
       const focus = document.activeElement;
@@ -250,10 +290,12 @@ export function attachTater(api, spec) {
     } finally { device.link.close(); }
   }));
   send.addEventListener("click", () => operate("tater", async (access, message, progress) => {
-    const course = selected;
+    const custom=mix.checked;
+    if (custom && !prepared) throw Error("Choose a collection that fits.");
+    const course = custom ? {title:`Your collection (${prepared.count} selected)`} : selected;
     const name = courseName(course);
     message(`Checking ${name} and the connected FM-1…`);
-    const bytes = await fetchChecked(course.course, course.courseSHA);
+    const bytes = custom ? prepared.bytes : await fetchChecked(course.course, course.courseSHA);
     courseHeader(bytes);
     const unit = await findTater(access);
     if (!unit) throw new Error("No matching TATER firmware replied. Start TATER for SLOOP 2.8.5 on your FM-1 and check the USB cable.");

@@ -16,7 +16,7 @@ export function editorPack(bytes) {
 }
 
 export function courseHeader(bytes) {
-  if (bytes.length < 44 || ascii(bytes.subarray(0, 4)) !== "T2PK" || ![1, 2, 3].includes(bytes[4]) ||
+  if (bytes.length < 44 || ascii(bytes.subarray(0, 4)) !== "T2PK" || ![1, 2, 3, 4].includes(bytes[4]) ||
       ascii(bytes.subarray(5, 16)) !== FIT) throw new Error("This is not a course for SLOOP 2.8.5.");
   const h = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const size = h.getUint32(16, true), progress = h.getUint32(24, true);
@@ -62,7 +62,7 @@ export async function inspectCourse(request, format, version = 1) {
     const capabilities = await request(14);
     if (!capabilities.includes(format))
       throw new Error("The FM-1 cannot read this pack. Install TATER for SLOOP 2.8.5 from this page, then send the lessons again.");
-    const feature = {2: 0x40, 3: 0x41}[version];
+    const feature = {2: 0x40, 3: 0x41, 4: 0x42}[version];
     if (feature && !capabilities.includes(feature))
       throw new Error("Install the latest TATER firmware in step 1, then send these lessons again.");
   }

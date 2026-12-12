@@ -159,7 +159,10 @@ static void tater4_menu(enum tater_start_view view,unsigned number)
 {
     tater_mode=1; tater_lesson_no=(uint8_t)number; tater_step_no=0;
     tater_install_view(view,0);
-    if (view==TATER_LESSON_SELECT) tater_capture_enc=1u<<panel.enc[EN_SELECT];
+    if (view==TATER_LESSON_SELECT) {
+        tater_capture_enc=1u<<panel.enc[EN_SELECT];
+        if (tater_bank()) tater_capture_enc|=(1u<<panel.enc[EN_K1])|(1u<<panel.enc[EN_K2]);
+    }
 }
 static void tater4_select_turns(void)
 {
@@ -170,8 +173,11 @@ static void tater4_select_turns(void)
         uint32_t flags=irq_save();
         tater_event e=tater_events[tater_read_seq%TATER_HISTORY];
         irq_restore(flags);
-        if (e.revision!=tater_revision || e.id!=41) continue;
-        tater_lesson_no=(uint8_t)clamp(tater_lesson_no+e.change,1,tater_data[6]);
+        if (e.revision!=tater_revision) continue;
+        if (e.id==41) tater_lesson_no=(uint8_t)clamp(tater_lesson_no+e.change,1,tater_data[6]);
+        else if ((e.id==43 || e.id==44) && tater_bank())
+            tater_lesson_no=tc_bank_jump(tater_bank(),tater_data[6],tater_lesson_no,e.id-43,e.change);
+        else continue;
         tater_dirty_bands=3;
     }
 }

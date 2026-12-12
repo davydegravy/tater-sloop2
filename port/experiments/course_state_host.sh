@@ -16,6 +16,7 @@ python3 -B "$root/port/pack_course.py" "$scratch/course.tater"
 "${CC:-cc}" -O1 -w -I"$scratch/tests" -I"$gen" -I"$scratch/firmware/src" \
     -I"$scratch/firmware/hal" -I"$root/player" -I"$root/port" \
     "$root/port/experiments/course_setup_host.c" -lm -o "$scratch/setup-check"
+python3 -B "$root/port/experiments/collections_check.py" "$scratch/setup-check"
 "$scratch/setup-check" "$scratch/course.tater" 0 "$scratch/plain.pcm"
 "$scratch/setup-check" "$scratch/course.tater" 63 "$scratch/wobble.pcm"
 python3 - "$scratch/plain.pcm" "$scratch/wobble.pcm" <<'PY'

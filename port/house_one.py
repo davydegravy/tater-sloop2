@@ -132,8 +132,41 @@ def changes(previous, current):
         yield first, current[first:last + 1]
 
 
+def import_song(spec):
+    """Read a 2.8.5 editor export entirely offline. Never contact the device."""
+    if (spec.get("format") != "sloop-song" or spec.get("version") != 1 or
+            spec.get("firmware") not in ("SLOOP 2.8.5","FELUCCA SLOOP 2.8.5")):
+        raise ValueError("use an editor export from SLOOP 2.8.5")
+    objects = {}
+    for entry in spec["objects"]:
+        key = entry["id"]
+        if type(key) is not int or key not in (0,2,3,4,5) or key in objects:
+            raise ValueError("unexpected or duplicate SLOOP object")
+        raw = base64.b64decode(entry["data"], validate=True)
+        check_project(raw)
+        if entry["len"] != len(raw) or zlib.crc32(raw) != entry["crc"]:
+            raise ValueError("SLOOP object checksum or length mismatch")
+        objects[key] = raw
+    if 0 not in objects:
+        raise ValueError("missing working loop")
+    if len(objects) == 1:
+        # A loop-only export becomes four copies and a single A entry.
+        order = bytes([1,0,0,0]) + bytes(v for i in range(16) for v in (i%4,4))
+        return order, [objects[0]]*4
+    if len(objects) != 5:
+        raise ValueError("save all four sections or export just a working loop")
+    order = base64.b64decode(spec['order'], validate=True)
+    check_order(order)
+    return order, [objects[i] for i in range(2,6)]
+
+
 def encode_song(spec_path=SCORE):
-    order, sections = make_sections(json.loads(Path(spec_path).read_text(encoding="utf-8")))
+    path = Path(spec_path)
+    spec = json.loads(path.read_text(encoding="utf-8"))
+    if path.suffix.lower() == ".sloopsong":
+        order, sections = import_song(spec)
+    else:
+        order, sections = make_sections(spec)
     data = bytearray(order)
     previous = bytes(PROJECT_SIZE)
     for current in sections:

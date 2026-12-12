@@ -7,6 +7,15 @@
       <label for="course-choice">Lesson or course to send</label>
       <select id="course-choice"></select>
     </div>
+    <div id="mix-controls" hidden>
+      <label><input type="checkbox" id="mix-toggle"> Choose individual lessons or combine courses</label>
+      <fieldset id="mix-lessons" hidden>
+        <legend>Build your collection</legend>
+        <p>Keep lessons in their original order. Some steps assume you have taken the earlier lessons. Save your music before starting a new lesson.</p>
+        <div id="mix-picker" class="tater-picker"></div>
+        <p>On your FM-1, turn <kbd>SELECT</kbd> for lessons, <kbd>KNOB1</kbd> for creators or <kbd>KNOB2</kbd> for courses.</p>
+      </fieldset>
+    </div>
     <p><strong id="selected-course">__SELECTED_COURSE__</strong> <a class="course-credits" id="selected-credits" href="__SELECTED_CREDITS__">Lesson credits</a></p>
     <p><button type="button" id="tater-send">Send lessons to my FM-1</button></p>
     <progress id="tater-bar" aria-label="Lesson transfer" max="100" value="0"></progress>

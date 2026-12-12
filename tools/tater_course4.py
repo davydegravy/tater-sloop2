@@ -42,8 +42,8 @@ def masks(text):
 
 class Compiler(source.Pack):
     def clip(self, song, section, bar):
-        if song.lower().replace(' ', '-') != 'house-one' or bar is not None and not 0 <= bar < 4:
-            raise ValueError('expected HOUSE ONE and a bar from 1 to 4')
+        if song.lower().replace(' ', '-') not in ('house-one','backing') or bar is not None and not 0 <= bar < 4:
+            raise ValueError('expected BACKING or HOUSE ONE and a bar from 1 to 4')
         return part(section) + (0 if bar is None else 4*(bar+1))
 
     def setup(self, text, song):
@@ -265,8 +265,12 @@ def course_image(paths, song, fit='sloop-2.8.5', *, credits=()):
 def parse_course(image):
     if len(image)>HEADER.size+81408:
         raise ValueError('course exceeds fit slot capacity')
-    lessons, song = read_transfer(image,validate_step,header_versions=(1,2,3))
-    if image[4] != transfer_version(lessons):
+    lessons, song = read_transfer(image,validate_step,header_versions=(1,2,3,4))
+    if image[4] == 4:
+        from tater_collection import read_bank
+        from house_one import validate_song
+        read_bank(song,len(lessons),validate_song)
+    elif image[4] != transfer_version(lessons):
         raise ValueError('course header version does not match the lesson instructions')
     return lessons, song
 

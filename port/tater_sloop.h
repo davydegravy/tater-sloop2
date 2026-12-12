@@ -175,7 +175,7 @@ static void tater_heading(int y,const char *label)
 static void tater_lesson_title(const char *title,int y)
 {
     const uint8_t *font=tater_font(1);
-    while (*title && y+font[3]<186) {
+    while (*title && y+font[3]<(tater_bank()?156:186)) {
         unsigned n=0, space=0, width=0;
         while (title[n]) {
             width+=font[6+8*((unsigned char)title[n]-32)+4];
@@ -201,7 +201,7 @@ static void tater_draw_lesson(void)
         return;
     }
     if (tater_view==TATER_OVERVIEW) {
-        if (tater_data[6]==30) {
+        if (tater_data[6]==30 && !tater_bank()) {
             tater_heading(18,"30 lessons in 4 parts");
             tater_center_line(41,0,"1-7: Your first beat");
             tater_center_line(64,0,"8-15: Notes and chords");
@@ -227,8 +227,15 @@ static void tater_draw_lesson(void)
             } else {
                 int list=tater_view==TATER_LESSON_SELECT;
                 if (list) tater_select_hint(18);
-                tater_heading(list?52:30,label);
-                tater_lesson_title(title,list?80:60);
+                const uint8_t *bank=tater_bank();
+                if (bank) {
+                    tater_center_line(46,0,tc_bank_label(bank,tater_lesson_no,1));
+                    tater_center_line(158,0,tc_bank_label(bank,tater_lesson_no,0));
+                    tater_lesson_title(title,72);
+                } else {
+                    tater_heading(list?52:30,label);
+                    tater_lesson_title(title,list?80:60);
+                }
                 tater_choice(0,list?"Home":"Lessons"); tater_choice(1,"Begin");
             }
         } else {

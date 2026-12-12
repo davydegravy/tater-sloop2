@@ -1,0 +1,8 @@
+.tater-picker { display:grid; gap:.8rem; margin:1rem 0; }
+.tater-picker [type=search], .tater-picker select { font:inherit; padding:.5rem; min-width:0; max-width:100%; }
+.tater-picker button { width:auto; margin:0 .6rem .2rem 0; padding:.6rem 1rem; }
+.tater-picker meter { width:100%; height:1.2rem; }
+.tater-picker .tater-options { max-height:19rem; overflow:auto; overscroll-behavior:contain; }
+.tater-picker .tater-options label { display:block; font:inherit; padding:.45rem 0; cursor:pointer; }
+.tater-picker .tater-options div + div { border-top:1px solid currentColor; margin-top:.7rem; }
+.tater-picker input[type=checkbox] { width:1.1em; height:1.1em; vertical-align:middle; accent-color:currentColor; }

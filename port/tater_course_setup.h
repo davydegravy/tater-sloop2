@@ -8,15 +8,24 @@
 
 static uint8_t tc4_work_clip;
 
-/* Reconstruct an original HOUSE ONE section into the stock autosave scratch.
+static const uint8_t *tc4_score(unsigned *length)
+{
+    const uint8_t *bank=tater_bank();
+    if (bank) return tc_bank_item(bank,tater_data[6],tater_lesson_no,length);
+    unsigned start=tc2_song_offset(tater_data);
+    *length=tc_u32(smp_user_xip(tater_mount)+24)-start;
+    return tater_data+start;
+}
+
+/* Reconstruct an original lesson section into the stock autosave scratch.
  * Saved A–D can then diverge from that original without changing future clips.
  * The immutable slot's spans and section checksums were validated at mount. */
 static int tc4_clip(unsigned code)
 {
     if (!tater_data || tater_mount < 0 || code >= 20) return 0;
-    unsigned off=tc2_song_offset(tater_data)+sizeof arrangement;
-    unsigned end=tc_u32(smp_user_xip(tater_mount)+24);
-    if (end<off || !tater_song_sections(tater_data+off,end-off,-1-(int)(code&3u))) return 0;
+    unsigned n;
+    const uint8_t *score=tc4_score(&n);
+    if (!tater_song_sections(score+sizeof arrangement,n-sizeof arrangement,-1-(int)(code&3u))) return 0;
     if (code>=4) {
         unsigned start=((code>>2)-1u)*16u;
         for (unsigned k=0;k<NTRK;k++) {
@@ -99,8 +108,9 @@ static int tc4_setup_op(const uint8_t *op)
     case CS_SONG: {
         if (!tater_data || tater_mount<0) return -1;
         if (!tc4_stopped()) return 0;
-        unsigned off=tc2_song_offset(tater_data), end=tc_u32(smp_user_xip(tater_mount)+24);
-        int rc=tater_song_load(tater_data+off,end-off,a[0]&3u,0);
+        unsigned n;
+        const uint8_t *score=tc4_score(&n);
+        int rc=tater_song_load(score,n,a[0]&3u,0);
         if (rc!=1) return rc;
         tc4_work_clip=a[0];
         if (a[0]>=4) {

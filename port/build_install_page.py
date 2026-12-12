@@ -74,7 +74,7 @@ def validate_firmware(pkg):
 
 
 def lesson_count(image):
-    if len(image)<16 or image[:4]!=b"T2PK" or image[5:16]!=b"sloop-2.8.5" or image[4] not in (1,2,3):
+    if len(image)<16 or image[:4]!=b"T2PK" or image[5:16]!=b"sloop-2.8.5" or image[4] not in (1,2,3,4):
         raise ValueError("course uses a different fit")
     if image[32:36] == b"T2C4":
         from tater_course4 import parse_course
@@ -83,7 +83,7 @@ def lesson_count(image):
         from pack_lesson import validate_fit_behavior
         from tater_course2 import parse_course
         lessons, song = parse_course(image, fit_behavior=validate_fit_behavior)
-    validate_song(song)
+    if image[4] != 4: validate_song(song)
     return len(lessons)
 
 
@@ -149,9 +149,14 @@ def load_catalog(assets, release_image, *, release_path=None):
         if filename in images and images[filename] != image:
             raise ValueError(f"{course_id}: course filename checksum prefix collision")
         images[filename] = image
+        source = None
+        if image[32:36] == b'T2C4':
+            from tater_collection import catalog_course
+            source = catalog_course(image[32:-1024],dict(entry,fit='sloop-2.8.5'),credits,
+                                    check=validate_song,bank=image[4]==4)
         courses.append(dict(id=course_id, title=entry["title"], author=author, authorUrl=author_url,
                             description=entry["description"], count=count, label=label, parts=parts,
-                            credits=credits, origin=origin,
+                            credits=credits, origin=origin, source=source,
                             course="../../firmware/" + filename, courseSHA=sha))
     return courses, images
 
@@ -260,6 +265,11 @@ def build(firmware, course, sums, output):
     spec = dict(firmware="../../firmware/" + fw_name, firmwareSHA=digest(pkg), course=default_course["course"],
                 courseSHA=default_course["courseSHA"], flashBytes=FLASH_SIZE, key=KEY,
                 courses=[{k: c[k] for k in ("id", "title", "label", "author", "count", "course", "courseSHA")} for c in courses])
+    # Keep the menu small. Load the checked catalog only when someone mixes packs.
+    if all(c["source"] for c in courses):
+        index=json.dumps([c['source'] for c in courses],separators=(',',':')).encode()
+        spec['collectionSHA']=digest(index)
+        (page.parent / 'collections.json').write_bytes(index)
     # Catalogue text remains data even when an author includes HTML in a title.
     spec_json = json.dumps(spec).replace("<", "\\u003c")
     html = f'''<!doctype html>
@@ -272,6 +282,7 @@ def build(firmware, course, sums, output):
 <title>Install TATER for SLOOP 2.8.5</title>
 <link rel="icon" type="image/png" sizes="64x64" href="tater-icon.png">
 <link rel="stylesheet" href="installer.css">
+<link rel="stylesheet" href="picker.css">
 </head>
 <body>
 <main>
@@ -293,9 +304,14 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.register("../sw.js").c
     page.write_text(html)
     credits = (assets / "credits.html").read_text()
     (page.parent / "credits.html").write_text(replace_one(credits, "__AUTHOR_CREDITS__", "\n".join(map(credits_section, courses))))
-    installer_files = ["boot.js", "course.js", "page.js", "runtime.js", "installer.css", "tater.png", "tater-icon.png", "lesson-sans.woff"]
+    installer_files = ["boot.js", "course.js", "page.js", "runtime.js", "collection-sloop.mjs", "installer.css", "tater.png", "tater-icon.png", "lesson-sans.woff"]
     for name in installer_files:
         shutil.copy(assets / name, app / "installer" / name)
+    for name in ("collection.mjs","picker.mjs","picker.css"):
+        shutil.copy(ROOT / "tools" / "collection" / name,page.parent / name)
+        installer_files.append(name)
+    if "collectionSHA" in spec:
+        installer_files.append("collections.json")
     installer_files.append("credits.html")
     (app / "installer/screens").mkdir()
     screenshots = {

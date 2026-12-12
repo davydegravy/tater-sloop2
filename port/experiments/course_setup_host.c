@@ -8,6 +8,12 @@
 
 static int tater_mount;
 static const uint8_t *tater_data;
+#include "collection.h"
+static uint8_t tater_lesson_no=1;
+static const uint8_t *tater_bank(void)
+{
+    return smp_user_xip(tater_mount)[4]==4 ? tater_data+tc2_song_offset(tater_data) : 0;
+}
 #include "tater_house.h"
 #include "tater_course_state.h"
 #include "tater_course_setup.h"
@@ -42,7 +48,8 @@ static void mount_course(const char *path)
     unsigned song_off = tc2_song_offset(tater_data);
     unsigned song_end = tc_u32(slot + 24);
     assert(song_off < song_end && song_end <= bytes);
-    assert(tater_song_ok(tater_data + song_off, song_end - song_off));
+    if (tater_bank()) assert(tc_bank_ok(tater_bank(),song_end-song_off,tater_data[6],tater_song_ok));
+    else assert(tater_song_ok(tater_data + song_off, song_end - song_off));
 }
 
 static void check_working_loops(void)
@@ -190,6 +197,19 @@ static void render_live_show(int arm, const char *path)
 
 int main(int argc, char **argv)
 {
+    if (argc==3 && !strcmp(argv[2],"collection")) {
+        harness_init();
+        mount_course(argv[1]);
+        assert(tater_bank() && tater_data[6]==2);
+        for (unsigned i=0;i<3;i++) {
+            tater_lesson_no=1u+(i&1);
+            APPLY(CS_SONG,0);
+            assert(song.g[G_BPM]==(i&1?134:100));
+            assert(tc4_clip(4));
+            assert(tc_u16((const uint8_t *)&autosave_buf+8)==(i&1?134:100));
+        }
+        return 0;
+    }
     if (argc != 4 || (strcmp(argv[2],"plain23") && strcmp(argv[2],"fill23") &&
                       strcmp(argv[2], "0") && strcmp(argv[2], "63"))) {
         fprintf(stderr, "usage: setup-host PACK 0|63|plain23|fill23 OUTPUT_PCM\n");
