@@ -20,7 +20,7 @@ static const uint8_t *tc4_score(unsigned *length)
 /* Reconstruct an original lesson section into the stock autosave scratch.
  * Saved A–D can then diverge from that original without changing future clips.
  * The immutable slot's spans and section checksums were validated at mount. */
-static int tc4_clip(unsigned code)
+UI_SMALL static int tc4_clip(unsigned code)
 {
     if (!tater_data || tater_mount < 0 || code >= 20) return 0;
     unsigned n;
@@ -81,7 +81,7 @@ static int tc4_setup_page(unsigned page)
     return 1;
 }
 
-static int tc4_setup_op(const uint8_t *op)
+UI_SMALL static int tc4_setup_op(const uint8_t *op)
 {
     const uint8_t *a=op+1;
     switch (op[0]) {

@@ -149,20 +149,18 @@ UI_SMALL static void tater_before_draw(void)
 
 #ifdef TATER_COURSE_H
 /* The same packed font contains the two-way turn symbol used in lesson text. */
-static void tater_select_hint(int y)
+UI_SMALL static void tater_select_hint(int y)
 {
+    /* A space on each side supplies the frame padding. Draw the whole
+     * hint with one font pass and use the loaded font for all geometry. */
     const uint8_t *font=tater_font(0);
-    int lead=tater_text_width(font,"< Turn ",7), name=tater_text_width(font,"SELECT |",8);
-    int tail=tater_text_width(font," >",2), frame=name+8;
-    int x=(240-lead-frame-tail)/2;
-    tater_font_line(x+lead/2,y,0,"< Turn ",7);
-    x+=lead;
-    tater_frame(x,y-4,frame,font[3]+8,0);
-    tater_font_line(x+frame/2,y,0,"SELECT |",8);
-    tater_font_line(x+frame+tail/2,y,0," >",2);
+    const char *hint="< Turn  SELECT |  >";
+    int x=120-tater_text_width(font,hint,19)/2;
+    tater_frame(x+tater_text_width(font,hint,7),y-4,tater_text_width(font,hint+7,10),font[3]+8,0);
+    tater_center_line(y,0,hint);
 }
 
-static void tater_heading(int y,const char *label)
+UI_SMALL static void tater_heading(int y,const char *label)
 {
     const uint8_t *font=tater_font(0);
     int width=tater_text_width(font,label,str_len(label));
@@ -172,7 +170,7 @@ static void tater_heading(int y,const char *label)
 
 /* Use word boundaries for long lesson titles. One long word still fits by
  * advancing at the last glyph that fits inside the card's side margins. */
-static void tater_lesson_title(const char *title,int y)
+UI_SMALL static void tater_lesson_title(const char *title,int y)
 {
     int collection=tater_bank()!=0;
     int large=!collection || tater_text_width(tater_font(1),title,str_len(title))<=315;

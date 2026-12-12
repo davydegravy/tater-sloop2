@@ -60,7 +60,7 @@ static void tater4_geometry(void)
     tater_dirty_bands=3;
 }
 
-static void tater_install_record(enum tater_start_view view,const uint8_t *record,const uint8_t *rich,const uint8_t *course4)
+UI_SMALL static void tater_install_record(enum tater_start_view view,const uint8_t *record,const uint8_t *rich,const uint8_t *course4)
 {
     uint32_t buttons=0,keys=0,enc=0;
     unsigned old_top=tater_visible?tater_overlay_top:240u;
@@ -135,7 +135,7 @@ static void tater_install_view(enum tater_start_view view,const uint8_t *record)
     tater_install(view,record,0);
 }
 
-static void tater_local_step(unsigned lesson,unsigned step)
+UI_SMALL static void tater_local_step(unsigned lesson,unsigned step)
 {
     unsigned rich=tater_data[3]!='1';
     const uint8_t *l=rich?tc2_lesson(tater_data,lesson):tc_lesson(tater_data,lesson);
@@ -158,7 +158,7 @@ static tc_menu browse;
 
 /* Each page change rearms the octave buttons and discards old turn events.
  * Only a lesson start commits progress or runs a setup. */
-static void tater4_menu(enum tater_start_view view,unsigned number)
+UI_SMALL static void tater4_menu(enum tater_start_view view,unsigned number)
 {
     tater_mode=1; tater_lesson_no=(uint8_t)number; tater_step_no=0;
     tater_install_view(view,0);
@@ -167,7 +167,7 @@ static void tater4_menu(enum tater_start_view view,unsigned number)
         if (tater_bank()) tater_capture_enc|=(1u<<panel.enc[EN_K1])|(1u<<panel.enc[EN_K2]);
     }
 }
-static void tater4_select_turns(void)
+UI_SMALL static void tater4_select_turns(void)
 {
     uint32_t end=tater_seq;
     if (((end-tater_read_seq)&TATER_SEQ_MASK)>TATER_HISTORY) tater_read_seq=end;
@@ -257,7 +257,7 @@ static int tater_full_course_menu(void)
            (tater_mode!=2 || (tater_view==TATER_DONE && tater_host_course_done));
 }
 
-static void tater_view_answer(uint32_t answer)
+UI_SMALL static void tater_view_answer(uint32_t answer)
 {
     int left=(answer&(1u<<panel.btn[B_OCTDN]))!=0;
     if (tater_full_course_menu()) {

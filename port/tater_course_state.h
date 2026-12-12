@@ -179,7 +179,7 @@ static int tc4_param_value(unsigned track, unsigned prop)
     return prop < sizeof params ? trk[track].p[params[prop]] : 0;
 }
 
-static int tc4_numeric(const uint8_t *c)
+UI_SMALL static int tc4_numeric(const uint8_t *c)
 {
     unsigned what = c[1], track = c[2];
     if (track >= NTRK) return 0;
@@ -255,7 +255,7 @@ static int tc4_dial_value(unsigned encoder)
     return -1;
 }
 
-static int tc4_test_condition(const uint8_t *c, int *latch)
+UI_SMALL static int tc4_test_condition(const uint8_t *c, int *latch)
 {
     switch (c[0]) {
     case CC_PLAYING: return song.playing != 0;

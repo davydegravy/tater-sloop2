@@ -24,7 +24,7 @@ static const uint8_t *tater_bank(void)
     return tater_data && tater_mount>=0 && smp_user_xip(tater_mount)[4]==4
         ? tater_data+tc2_song_offset(tater_data) : 0;
 }
-static int tater_header_ok(const uint8_t *h)
+UI_SMALL static int tater_header_ok(const uint8_t *h)
 {
     unsigned n=tc_u32(h+16), at=tc_u32(h+24);
     return !memcmp(h,"T2PK",4) && (h[4]>=1 && h[4]<=4) && !memcmp(h+5,tater_fit,11) &&
@@ -43,7 +43,7 @@ static unsigned tater_slot_kind(unsigned slot)
         tc_u32(p)!=SMP_USER_MAGIC) return 2; /* Includes a torn final header. */
     return tater_blank(p,SMP_USER_SIZE)?0:3;
 }
-static int tater_valid_image(const uint8_t *h,const uint8_t *p,int installing)
+UI_SMALL static int tater_valid_image(const uint8_t *h,const uint8_t *p,int installing)
 {
     if (!tater_header_ok(h)) return 0;
     unsigned at=tc_u32(h+24);
@@ -74,7 +74,7 @@ static uint8_t tater_record(unsigned lesson)
     }
     return 255;
 }
-static void tater_find_course(void)
+UI_SMALL static void tater_find_course(void)
 {
     if (!flash_ok || tater_data) return;
     for (unsigned k=0;k<SMP_USER_SLOTS;k++) {
