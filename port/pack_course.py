@@ -27,14 +27,20 @@ def main():
         parser.error('pass your own numbered lesson sources with --song')
     if args.output.resolve() in [path.resolve() for path in [*paths,args.song] if path]:
         parser.error('use a separate output file')
-    song=encode_song(args.song) if args.song else encode_song()
-    validate_song(song)
+    try:
+        song=encode_song(args.song) if args.song else encode_song()
+        validate_song(song)
+    except (ValueError, OSError, IndexError, TypeError, KeyError, AttributeError) as error:
+        parser.error(f'invalid score: {error}')
     sidecar = args.output.with_suffix('.credits.json')
     metadata = args.credits or (sidecar if sidecar.is_file() else None)
     if args.output.resolve() == sidecar.resolve() or (metadata and args.output.resolve() == metadata.resolve()):
         parser.error('use a separate .tater output path')
     credits = read_credits(metadata, len(paths)) if metadata else []
-    image=course_image(paths,song,credits=credits)
+    try:
+        image=course_image(paths,song,credits=credits,backing=args.song is not None)
+    except ValueError as error:
+        parser.error(str(error))
     programs,restored=parse_course(image)
     count=sum(map(len,programs))
     assert restored==song

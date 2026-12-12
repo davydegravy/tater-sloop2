@@ -113,7 +113,11 @@ def build_collection(manifest, output, fit, load, verify, wrapper):
         raise ValueError('list one or more source courses')
     courses = []
     ids = set()
+    if manifest.resolve() == output.resolve():
+        raise ValueError('keep the manifest separate from the collection')
     for item in entries:
+        if not isinstance(item,dict) or not isinstance(item.get('pack'),str) or not item['pack'].strip():
+            raise ValueError('each course needs a pack filename')
         if not isinstance(item.get('id'),str) or not item['id'] or item['id'] in ids:
             raise ValueError('each course needs a unique id')
         ids.add(item['id'])
@@ -127,7 +131,10 @@ def build_collection(manifest, output, fit, load, verify, wrapper):
         credits = read_credits(sidecar,content[6]) if sidecar.exists() else []
         courses.append(catalog_course(content,dict(item,fit=fit),credits,check=check,bank=bank))
     spec = json.dumps(dict(fit=fit,courses=courses),ensure_ascii=True)
-    result = subprocess.run(['node',str(WEB/'build.mjs'),str(wrapper)],input=spec.encode(),stdout=subprocess.PIPE,check=True)
+    result = subprocess.run(['node', str(WEB/'build.mjs'), str(wrapper)],
+                            input=spec.encode(), capture_output=True)
+    if result.returncode:
+        raise ValueError(result.stderr.decode().strip() or 'collection build failed')
     verify(result.stdout)
     output.parent.mkdir(parents=True,exist_ok=True)
     output.write_bytes(result.stdout)

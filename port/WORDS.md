@@ -7,6 +7,7 @@ Use these words for any lesson or course built with the [SLOOP packer](pack_cour
 | `OCT+: Go` or `Next` | Blinks the printed [OCT+] button and waits for a fresh press and release. The answer keeps both edges away from SLOOP. |
 | `press PLAY` / `Until: playing` or `stopped` | Shows [PLAY] as the suggested action and forwards it to SLOOP. The condition reads the sequencer's actual playback state. |
 | `Wait: 4 bars` | Accumulates 16 beats while SLOOP's sequencer is playing. Pausing the transport freezes the wait. |
+| `Setup: song BACKING section A` | Load this lesson’s [packed song](CREATE-A-LESSON.md#use-music-in-a-lesson) and open section A. Requires `--song` when packing. The suffix `, bar 2` selects the second 16-step bar when all four tracks contain it. This setup replaces the working loop, A–D and their order. |
 | `Setup: song HOUSE ONE section C; track lead` | Replaces the loop, saved sections A–D and song order with the packed four-track arrangement. Opens TRACKS with the lead selected, octave zero and transport stopped. |
 | `Play`, `Echo` and named phrases | Demonstrates physical-key pitches through SLOOP's ordinary voice. Echo accepts the spelled notes in order after the demonstration. Wrong notes leave the next expected key lit. |
 | `box 5`, `black 2` | Fifth white key or second black key counted from the left, independent of the displayed octave. |

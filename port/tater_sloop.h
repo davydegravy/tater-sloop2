@@ -174,8 +174,10 @@ static void tater_heading(int y,const char *label)
  * advancing at the last glyph that fits inside the card's side margins. */
 static void tater_lesson_title(const char *title,int y)
 {
-    const uint8_t *font=tater_font(1);
-    while (*title && y+font[3]<(tater_bank()?156:186)) {
+    int collection=tater_bank()!=0;
+    int large=!collection || tater_text_width(tater_font(1),title,str_len(title))<=315;
+    const uint8_t *font=tater_font(large);
+    while (*title && y+font[3]<(collection?156:186)) {
         unsigned n=0, space=0, width=0;
         while (title[n]) {
             width+=font[6+8*((unsigned char)title[n]-32)+4];
@@ -185,10 +187,10 @@ static void tater_lesson_title(const char *title,int y)
         }
         if (title[n] && title[n]!=' ' && space) n=space;
         if (!n) n=1;
-        tater_font_line(120,y,1,title,n);
+        tater_font_line(120,y,large,title,n);
         title+=n;
         while (*title==' ') title++;
-        y+=36;
+        y+=large?36:24;
     }
 }
 
@@ -229,8 +231,19 @@ static void tater_draw_lesson(void)
                 if (list) tater_select_hint(18);
                 const uint8_t *bank=tater_bank();
                 if (bank) {
-                    tater_center_line(46,0,tc_bank_label(bank,tater_lesson_no,1));
-                    tater_center_line(158,0,tc_bank_label(bank,tater_lesson_no,0));
+                    const char *course=tc_bank_label(bank,tater_lesson_no,1);
+                    const char *author=tc_bank_label(bank,tater_lesson_no,0);
+                    char line[32];
+                    fmt_int(line,tater_lesson_no);
+                    unsigned n=str_len(line);
+                    line[n++]='.'; line[n++]=' ';
+                    str_cpy(line+n,course,sizeof line-n);
+                    tater_center_line(46,0,tater_text_width(tater_font(0),line,str_len(line))<=216?line:course);
+                    if (*author) {
+                        str_cpy(line,"by ",sizeof line);
+                        str_cpy(line+3,author,sizeof line-3);
+                        tater_center_line(158,0,tater_text_width(tater_font(0),line,str_len(line))<=216?line:author);
+                    }
                     tater_lesson_title(title,72);
                 } else {
                     tater_heading(list?52:30,label);

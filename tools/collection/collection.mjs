@@ -10,15 +10,6 @@ function join(...parts) {
   for (const p of parts) { out.set(p, at); at += p.length; }
   return out;
 }
-export function crc32(bytes) {
-  let crc = 0xffffffff;
-  for (const x of bytes) {
-    crc ^= x;
-    for (let j = 0; j < 8; j++) crc = (crc >>> 1) ^ (0xedb88320 & -(crc & 1));
-  }
-  return (~crc) >>> 0;
-}
-
 function bank(rows, songs) {
   const table = 5 + 5 * rows.length;
   const header = new Uint8Array(table + 2 * (songs.length + 1));
@@ -81,6 +72,8 @@ export function assemble(fit, selection, wrap) {
   h.setUint16(4, at, true);
   const fonts = decode(font);
   h.setUint16(8, fonts.length, true);
+  if (songs.length && rows.some(row => row.asset === 255))
+    throw Error("Some lessons are missing music resources.");
   const content = join(header, ...records, fonts, bank(rows, songs));
   const {bytes, size, limit} = wrap(content);
   if (size > limit) throw Error(`Over capacity by ${size-limit} bytes. Choose fewer lessons.`);

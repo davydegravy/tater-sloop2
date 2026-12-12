@@ -155,6 +155,8 @@ def import_song(spec):
         return order, [objects[0]]*4
     if len(objects) != 5:
         raise ValueError("save all four sections or export just a working loop")
+    if not isinstance(spec.get('order'), str):
+        raise ValueError("save the section order in SLOOP before exporting the song")
     order = base64.b64decode(spec['order'], validate=True)
     check_order(order)
     return order, [objects[i] for i in range(2,6)]
@@ -210,6 +212,13 @@ def decode_song(data):
     if pos != len(data):
         raise ValueError("extra bytes after the song")
     return order, sections
+
+
+def clip_bars(data):
+    """tc4_clip slices 16 steps per bar and requires them on every track."""
+    _, sections = decode_song(data)
+    return [min(struct.unpack_from("<h", section, TRACK_OFFSET + k*TRACK_SIZE + 2*29)[0]
+                for k in range(4)) // 16 for section in sections]
 
 
 def validate_song(data):

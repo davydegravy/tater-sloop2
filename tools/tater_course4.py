@@ -41,9 +41,16 @@ def masks(text):
 
 
 class Compiler(source.Pack):
+    backing = True
+    bars = None
+
     def clip(self, song, section, bar):
         if song.lower().replace(' ', '-') not in ('house-one','backing') or bar is not None and not 0 <= bar < 4:
             raise ValueError('expected BACKING or HOUSE ONE and a bar from 1 to 4')
+        if song.lower() == 'backing' and not self.backing:
+            raise ValueError('song BACKING needs --song with your score or .sloopsong export')
+        if bar is not None and self.bars and bar >= self.bars[part(section)]:
+            raise ValueError(f'bar {bar+1} is missing on a track in section {section}')
         return part(section) + (0 if bar is None else 4*(bar+1))
 
     def setup(self, text, song):
@@ -237,11 +244,14 @@ def transfer_version(lessons):
     return version
 
 
-def course_image(paths, song, fit='sloop-2.8.5', *, credits=()):
+def course_image(paths, song, fit='sloop-2.8.5', *, credits=(), backing=True):
     from tater_credit_cards import credit_steps
     paths = list(paths)
     from tater_course_scenes import course_scenes
+    from house_one import clip_bars
     compiler = Compiler()
+    compiler.backing = backing
+    compiler.bars = clip_bars(song)
     lessons=[]
     for path in paths:
         lesson = source.Lesson(str(path))

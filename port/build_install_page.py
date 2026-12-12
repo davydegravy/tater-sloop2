@@ -266,8 +266,9 @@ def build(firmware, course, sums, output):
                 courseSHA=default_course["courseSHA"], flashBytes=FLASH_SIZE, key=KEY,
                 courses=[{k: c[k] for k in ("id", "title", "label", "author", "count", "course", "courseSHA")} for c in courses])
     # Keep the menu small. Load the checked catalog only when someone mixes packs.
-    if all(c["source"] for c in courses):
-        index=json.dumps([c['source'] for c in courses],separators=(',',':')).encode()
+    sources = [c["source"] for c in courses if c["source"]]
+    if sources:
+        index=json.dumps(sources,separators=(',',':')).encode()
         spec['collectionSHA']=digest(index)
         (page.parent / 'collections.json').write_bytes(index)
     # Catalogue text remains data even when an author includes HTML in a title.

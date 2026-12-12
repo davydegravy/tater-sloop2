@@ -32,6 +32,14 @@ def test(folder,host):
    - **OCT+:** Done
 """)
         score['tempo']=tempo
+        if name=='Two':
+            # An independent one-bar bass and drum groove. It shares the stock
+            # voice template, with a different pattern, order, tempo and notes.
+            score['order']=[['A',1]]
+            score['sections']={key:dict(bars=1,clips={
+                'Bass':[[38,0,.5,99],[45,1.5,.25,92],[41,2.75,.5,102]],
+                'Drums':[[36,0,.25,95],[39,1,.25,98],[36,2.5,.25,95],[39,3,.25,98]],
+                'Lead':[],'Chords':[]}) for key in 'ABCD'}
         resource=folder/(name+'.json')
         resource.write_text(json.dumps(score))
         song=encode_song(resource)
@@ -52,6 +60,15 @@ def test(folder,host):
         output.with_suffix('.credits.json').write_text(json.dumps({'credits':[{'name':'Artist '+name}]}))
         run('port/pack_course.py','--song',resource,output,source)
         manifest.append(dict(id=name.lower(),title='Course '+name,pack=output.name))
+    # Reject missing music and an out-of-range bar without replacing a valid pack.
+    invalid=folder/'missing-bar.md'
+    invalid.write_text(source.read_text().replace('section A','section A, bar 2'))
+    original=output.read_bytes()
+    for options,message in [([], 'needs --song'), (['--song',resource], 'bar 2 is missing')]:
+        result=subprocess.run([sys.executable,'-B','port/pack_course.py',*options,output,invalid],
+                              cwd=ROOT,capture_output=True,text=True)
+        assert result.returncode and message in result.stderr, result.stderr
+        assert output.read_bytes()==original
     path=folder/'index.json'
     path.write_text(json.dumps(manifest))
     output=folder/'mix.tater'

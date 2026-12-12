@@ -35,9 +35,42 @@ With no source arguments the packer builds the included 30-lesson course. You ca
 
 A lesson can give someone a band to play with. For example, a setup can load a section, mute a part and let the learner supply it on the FM-1. A walkthrough can instead leave the current song alone and ask someone to play their own pattern. For a vibe session, give a short musical cue, leave room to explore, then offer a deliberate way to continue.
 
-In [Hello](../lessons/01-hello.md), find `song HOUSE ONE section C` to see a working setup. The [SLOOP vocabulary](WORDS.md) describes track, playback and musical checks. The packer embeds the [four-track score](../songs/house-one.json) using the [SLOOP resource encoder](house_one.py), even in the one-key example. **Sending the pack stores the resource. Running a song setup loads it into SLOOP.** A setup can replace the working loop, saved sections A–D and their order. Tell learners before that happens and give them a chance to export their music in the SLOOP editor under **Song & sections → Export this song**.
+In [Hello](../lessons/01-hello.md), find `song HOUSE ONE section C` to see a working setup. The [SLOOP vocabulary](WORDS.md) describes track, playback and musical checks. By default the packer embeds the [four-track score](../songs/house-one.json) using the [SLOOP resource encoder](house_one.py), even in the one-key example. **Sending the pack stores the resource. Running a song setup loads it into SLOOP.** A setup can replace the working loop, saved sections A–D and their order. Tell learners before that happens and give them a chance to export their music in the SLOOP editor under **Song & sections → Export this song**.
 
-The pack command has no option to import an audio file, MIDI file, YouTube soundtrack or exported SLOOP song. To teach your own music with the existing tools, guide the learner through creating the pattern or playing along. Including a different preloaded score requires adapting and validating the score resource against the encoder and the lesson setups. Credit music and sounds you share and check you have permission to redistribute them. A video credit links to the video.
+To supply your own music, export a `.sloopsong` from the SLOOP 2.8.5 editor. Use this setup in your numbered lesson. Warn learners before the setup and give them a chance to exit and export their work.
+
+```md
+1. **Setup:** song BACKING section A
+```
+
+```sh
+python3 -B port/pack_course.py --song my-course/groove.sloopsong my-course/groove.tater my-course/01-groove.md
+```
+
+The packer accepts the working loop alone, or a working loop plus all four saved sections and their order. For a loop alone it copies the loop into A–D and makes a single four-bar A entry. For a complete export it uses the saved sections and order. Save edits to the intended section before exporting. A partial set, another firmware version or a damaged export will fail validation. Explain any required custom kits and presets. Audio, video and MIDI files cannot be used as scores.
+
+You can also supply a JSON score following [this example](../songs/house-one.json). The JSON encoder uses its four track roles and voice template. Change the notes, tempo, sections and order within those limits. `BACKING` requires `--song`. Older `HOUSE ONE` instructions also use the supplied score. Review lesson wording if you change that music. Credit the people who made the music and sounds and check permission to share them.
+
+## Combine lessons from several creators
+
+Build each lesson or course as usual, starting at lesson 1. Each source pack can use its own song. For different songs within a collection, pack those lessons separately. Give each pack a short title and an optional public author name. Use [credits](#add-a-credits-page) for per-lesson bylines, introductions and video links. Keep each `.credits.json` beside the corresponding pack.
+
+The [installer](INSTALL-PAGE.md#choose-lessons) combines published lessons. To assemble a collection locally, save an array like this as `my-course/collection.json`. Paths are relative to that file.
+
+```json
+[
+  {"id":"first-key", "title":"First key", "author":"Alex", "pack":"first-key.tater"},
+  {"id":"groove", "title":"Groove", "author":"Sam", "pack":"groove.tater"}
+]
+```
+
+```sh
+python3 -B port/collection.py my-course/collection.json my-course/mix.tater
+```
+
+Use Node.js 18 or newer. The builder keeps lesson order, renumbers the lessons and stores identical music once. The 63-lesson limit, 65,535-byte limit on the directory and lesson records, and 81,408-byte slot all apply. Large courses or songs can fill the slot first. Choose fewer lessons if necessary. Check assumptions about earlier lessons or song state. Text that mentions original lesson numbers stays unchanged.
+
+Use `mix.tater` instead of `first-key.tater` in the send command below. Collections require firmware with collection support. Keep the originals so you can send them again. Each transfer replaces the installed pack and its progress.
 
 ## Add a credits page
 

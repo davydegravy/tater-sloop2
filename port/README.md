@@ -6,6 +6,7 @@ This fit adds a lesson player to SLOOP on the M-VAVE FM-1. It can run a single l
 | --- | --- |
 | Make a tutorial, walkthrough, exercise or guided jam | [Make a lesson](CREATE-A-LESSON.md), [writing guidance](../docs/LESSONS.md) and [SLOOP lesson words](WORDS.md) |
 | Add music, a byline or a video | [Music and song setup](CREATE-A-LESSON.md#use-music-in-a-lesson) and [lesson credits](CREATE-A-LESSON.md#add-a-credits-page) |
+| Combine lessons with separate songs and credits | [Pack a collection](CREATE-A-LESSON.md#combine-lessons-from-several-creators) or [choose lessons in the installer](INSTALL-PAGE.md#choose-lessons) |
 | Install a pack or list work by another author | [Installer and catalog](INSTALL-PAGE.md) |
 | Read a worked course | [Learn How to Make a Song](COURSE-PORT.md), its [editable lessons](../lessons/) and [score](../songs/house-one.json) |
 | Understand a firmware binding | [Integration points](SEAMS.md), [pages and knobs](DIALS.md), [storage and budgets](ROOM.md) and [integration decisions](ANSWERS.md) |

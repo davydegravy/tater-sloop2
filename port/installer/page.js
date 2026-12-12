@@ -84,6 +84,11 @@ export function attachTater(api, spec) {
       const source=await fetchChecked("./collections.json",spec.collectionSHA);
       const catalog=JSON.parse(new TextDecoder().decode(source));
       list.replaceChildren();
+      if (catalog.length !== courses.length) {
+        const note=document.createElement("p");
+        note.textContent="Only compatible courses appear here. Send older courses separately.";
+        list.append(note);
+      }
       picker(list,fit,catalog,wrap,result=>{prepared=result; if (mix.checked) resetMixStatus();});
     } catch (e) {
       loaded=false; prepared=null;
