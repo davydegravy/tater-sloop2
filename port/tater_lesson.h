@@ -153,8 +153,11 @@ static void tater_local_step(unsigned lesson,unsigned step)
     else tater_install_view(TATER_STEP,tc_step(l,step));
     if (step==1) tater_remember(lesson);
 }
-/* The original trial starts its first exercise directly. A full course opens
- * at the remembered lesson, with all thirty reachable using SELECT. */
+#include "collection_menu.h"
+static tc_menu browse;
+
+/* Each page change rearms the octave buttons and discards old turn events.
+ * Only a lesson start commits progress or runs a setup. */
 static void tater4_menu(enum tater_start_view view,unsigned number)
 {
     tater_mode=1; tater_lesson_no=(uint8_t)number; tater_step_no=0;
@@ -174,9 +177,14 @@ static void tater4_select_turns(void)
         tater_event e=tater_events[tater_read_seq%TATER_HISTORY];
         irq_restore(flags);
         if (e.revision!=tater_revision) continue;
-        if (e.id==41) tater_lesson_no=(uint8_t)clamp(tater_lesson_no+e.change,1,tater_data[6]);
-        else if ((e.id==43 || e.id==44) && tater_bank())
-            tater_lesson_no=tc_bank_jump(tater_bank(),tater_data[6],tater_lesson_no,e.id-43,e.change);
+        const uint8_t *bank=tater_bank();
+        if (bank) {
+            if (e.id==41) tc_menu_turn(&browse,e.change);
+            else if ((e.id==43 || e.id==44) && browse.page==TC_MENU_LESSONS && !browse.tab)
+                browse.index=tc_bank_jump(bank,tater_data[6],tater_lesson_no,e.id-43,e.change)-1;
+            else continue;
+            tater_lesson_no=tc_menu_lesson(&browse,tater_lesson_no);
+        } else if (e.id==41) tater_lesson_no=(uint8_t)clamp(tater_lesson_no+e.change,1,tater_data[6]);
         else continue;
         tater_dirty_bands=3;
     }
@@ -253,6 +261,19 @@ static void tater_view_answer(uint32_t answer)
 {
     int left=(answer&(1u<<panel.btn[B_OCTDN]))!=0;
     if (tater_full_course_menu()) {
+        const uint8_t *bank=tater_bank();
+        if (bank) {
+            if ((tater_view==TATER_WELCOME && !left) || (tater_view==TATER_LESSON_OPENING && left)) {
+                tc_menu_init(&browse);
+                tater4_menu(TATER_LESSON_SELECT,tater_lesson_no?tater_lesson_no:tater_last_lesson?tater_last_lesson:1);
+                return;
+            }
+            if (tater_view==TATER_LESSON_SELECT &&
+                !tc_menu_press(&browse,bank,tater_data[6],tater_lesson_no,left)) {
+                tater4_menu(TATER_LESSON_SELECT,tc_menu_lesson(&browse,tater_lesson_no));
+                return;
+            }
+        }
         switch (tater_view) {
         case TATER_WELCOME:
             if (!left) {

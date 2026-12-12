@@ -194,7 +194,37 @@ static void tater_lesson_title(const char *title,int y)
     }
 }
 
-static void tater_draw_lesson(void)
+/* Three visible rows. Keep the cursor in the middle while scrolling. */
+UI_SMALL static void tater_browse(const uint8_t *bank)
+{
+    unsigned first=clamp((int)browse.index-1,0,browse.count>3?browse.count-3:0);
+    tater_center_line(13,1,tc_menu_title(&browse));
+    tater_select_hint(54);
+    for (unsigned i=first;i<browse.count && i<first+3;i++) {
+        int y=86+35*(i-first);
+        const char *s=tc_menu_label(&browse,bank,i);
+        if (i==browse.index) {
+            for (int j=0;j<9;j++) {
+                int d=(8-j)*3/4;
+                cv_rect(15+j,y+6-d,1,2*d+1,TATER_INK);
+            }
+        }
+        unsigned len=str_len(s);
+        const uint8_t *font=tater_font(0);
+        while (tater_text_width(font,s,len)>161) len--;
+        tater_font_line(34+tater_text_width(font,s,len)/2,y,0,s,len);
+        if (browse.page) {
+            char total[4];
+            fmt_int(total,browse.row[i].count);
+            unsigned n=str_len(total);
+            tater_font_line(222-(tater_text_width(font,total,n)+1)/2,y,0,total,n);
+        }
+    }
+    tater_choice(0,browse.page?"Back":"Home");
+    tater_choice(1,"Open");
+}
+
+UI_SMALL static void tater_draw_lesson(void)
 {
     if (tater_view==TATER_LAST_LESSON) {
         tater_center_line(57,1,"That was");
@@ -228,8 +258,12 @@ static void tater_draw_lesson(void)
                 tater_choice(0,"Replay"); tater_choice(1,"Next");
             } else {
                 int list=tater_view==TATER_LESSON_SELECT;
-                if (list) tater_select_hint(18);
                 const uint8_t *bank=tater_bank();
+                if (list && bank && browse.page!=TC_MENU_LESSONS) {
+                    tater_browse(bank);
+                    return;
+                }
+                if (list) tater_select_hint(18);
                 if (bank) {
                     const char *course=tc_bank_label(bank,tater_lesson_no,1);
                     const char *author=tc_bank_label(bank,tater_lesson_no,0);
@@ -249,7 +283,7 @@ static void tater_draw_lesson(void)
                     tater_heading(list?52:30,label);
                     tater_lesson_title(title,list?80:60);
                 }
-                tater_choice(0,list?"Home":"Lessons"); tater_choice(1,"Begin");
+                tater_choice(0,list?(bank?"Back":"Home"):"Lessons"); tater_choice(1,"Begin");
             }
         } else {
             tater_center_line(55,1,label);
