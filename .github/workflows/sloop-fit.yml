@@ -21,6 +21,7 @@ on:
       - 'port/prepare-fit.sh'
       - 'port/installer/**'
       - 'port/experiments/course4_schema_check.py'
+      - 'port/experiments/test_author_music.py'
       - 'port/experiments/credits_check.py'
       - 'port/experiments/course_scene_check.py'
       - 'port/experiments/course_state_host.*'
@@ -66,6 +67,7 @@ jobs:
           card-test/sequence
           python3 -B port/experiments/course_schema_check.py
           python3 -B port/experiments/course4_schema_check.py
+          python3 -B port/experiments/test_author_music.py
           python3 -B port/experiments/credits_check.py
           python3 port/experiments/stock_art.py fitted
           python3 port/experiments/course_room.py firmware --asan

@@ -4,6 +4,7 @@ Read `LOCAL.md` if present. It holds local tools, device information, backup loc
 
 | What the person wants | Where to start |
 | --- | --- |
+| Work from an idea, video or music export | [Lesson authoring](skills/tater-lesson/SKILL.md) and [SLOOP import and review](port/AUTHORING.md). |
 | Create a lesson or course | [Make a lesson](port/CREATE-A-LESSON.md), [SLOOP lesson words](port/WORDS.md) and the particular lesson source. A standalone tutorial, walkthrough, musical exercise or vibe session can be one lesson. |
 | Help with a confusing step | Read the exact lesson, step and notes. Confirm the visible page, control and expected result against the [SLOOP guide](https://github.com/isod89/sloop-fm1/blob/bac9c05ea7627449405aa10e48da21d75b6c8c56/GUIDE.md) or the relevant binding. Ask what the learner sees if you need it. |
 | Publish someone's work | [Install and publish](port/INSTALL-PAGE.md). Keep the submitted source, pack, approved author credit and music attribution together. The catalog can list independent contributors. |

@@ -99,10 +99,10 @@ class Schedule:
     revisions: dict
 
 
-def delay(text, tempo, anchor, now):
+def delay(text, tempo, anchor, now, bars=24):
     bar = 240000/tempo
     if text == 'until song ends':
-        return max(0, round(anchor + 24*bar - now))
+        return max(0, round(anchor + bars*bar - now))
     absolute = re.fullmatch(r'until bar (\d+)',text)
     if absolute:
         return max(0, round(anchor+(int(absolute[1])-1)*bar-now))
@@ -112,10 +112,11 @@ def delay(text, tempo, anchor, now):
     return round(float(m[1])*{'second':1000,'bar':bar,'beat':bar/4}[m[2]])
 
 
-def route(lesson, steps, overrides):
+def route(lesson, steps, overrides, reference=True):
     # Visit the manual hat entry and the capstone reference cards on the ordinary
     # run. Other choices can be exercised once and then return to the main path.
-    choices = {(3,15): 'left', (30,1): 'left', (30,3): 'left', **(overrides or {})}
+    choices = {(3,15): 'left', (30,1): 'left', (30,3): 'left'} if reference else {}
+    choices.update(overrides or {})
     index, visits = 1, 0
     while index <= len(steps):
         visits += 1
@@ -135,7 +136,7 @@ def route(lesson, steps, overrides):
         index = int(target[1]) if target else index+1
 
 
-def plan(lesson, phrases, steps, chooser, corrections, overrides=None):
+def plan(lesson, phrases, steps, chooser, corrections, overrides=None, *, music=None, wrong=None):
     panel = Panel(2400)
     panel.tap('OCTUP')
     if chooser:
@@ -143,21 +144,27 @@ def plan(lesson, phrases, steps, chooser, corrections, overrides=None):
         panel.tap('OCTUP')  # Course overview to the remembered lesson's opening card.
         panel.time += 400
         panel.tap('OCTUP')  # Begin the lesson.
-    tempo, song_start, cursor = 122, panel.time, 1
+    tempo, song_start, cursor = (122 if music is None else 90), panel.time, 1
+    bars = 24 if music is None else sum(music[0][5:5+2*music[0][0]:2])
+    wrong = dict(wrong or {})
     checks = []
     revisions = {}
     revision = 3 if chooser else 1
     panel.time += 850
     seen = set()
     prefilled_hats = False
-    for i,s,side in route(lesson,steps,overrides):
+    for i,s,side in route(lesson,steps,overrides,music is None):
         revision += 1
         panel.time += corrections.get(i, 0)
         panel.time += 275
         if 'Setup' in s:
             if re.search(r'(^|; )play($|;)',s['Setup']):
                 song_start=panel.time
-            panel.time += 1050 if s['Setup'].startswith('song HOUSE ONE') else 220
+            load = re.search(r'song (?:BACKING|HOUSE ONE) section ([A-D])', s['Setup'], re.I)
+            if load and music is not None:
+                raw = music[1]['ABCD'.index(load[1].upper())]
+                tempo = struct.unpack_from('<h',raw,8)[0]
+            panel.time += 1050 if load else 220
             continue
         if 'Play' in s:
             phrase=s['Play'].replace(',',' ').split()
@@ -165,23 +172,34 @@ def plan(lesson, phrases, steps, chooser, corrections, overrides=None):
             if phrase[-1].lower() in ('slow','fast'):phrase.pop()
             panel.time += len(piano(' '.join(phrase),phrases))*speed+150
         action = s.get('Robot',s.get('Do',''))
-        if lesson == 3 and i == 15:
+        if music is None and lesson == 3 and i == 15:
             prefilled_hats = side == 'OCT+'
-        if lesson == 3 and i == 16 and prefilled_hats:
+        if music is None and lesson == 3 and i == 16 and prefilled_hats:
             # The chosen Finish it effect already added these hats. Tapping
             # their keys again would remove them from the native drum track.
             action = ''
-        if lesson == 7 and i == 4 and i in seen:
+        if music is None and lesson == 7 and i == 4 and i in seen:
             action = 'tap box 7'
         seen.add(i)
         if 'Echo' in s:
             action = 'tap '+' '.join(piano(s['Echo'],phrases))
-        if lesson == 8 and ('Dial' in s or 'KNOB 1 says' in s.get('Until','')):
+        if music is None and lesson == 8 and ('Dial' in s or 'KNOB 1 says' in s.get('Until','')):
             target=int((s.get('Dial') or s['Until']).split()[-1])
             k=(target-cursor+8)%16-8
             direction='right' if k>0 else 'left'
             action=(f'turn KNOB 1 {direction} {abs(k)}' if k else '')+(', '+s['Do'] if 'Dial' in s else '')
             cursor=target%16+1 if 'Dial' in s else target
+        if (lesson,i) in wrong:
+            probe = wrong.pop((lesson,i))
+            if not action or side:
+                raise ValueError(f'Choose a gesture step for the wrong action at {i}')
+            checks.append((panel.time-70,i,'wrong',probe))
+            if chooser:revisions[panel.time-70] = revision
+            prior = len(panel.edges)
+            panel.play(probe,phrases)
+            if len(panel.edges) == prior:
+                raise ValueError('Wrong action must operate a physical control')
+            panel.time += 400  # the next poll must still be listening on this step
         if action and not action.startswith('answer') and action!='idle':
             checks.append((panel.time-70,i,'gesture',action))
             if chooser:revisions[panel.time-70] = revision
@@ -192,10 +210,12 @@ def plan(lesson, phrases, steps, chooser, corrections, overrides=None):
             panel.tap('OCTUP' if side=='OCT+' else 'OCTDN')
         if s.get('Until')=='playing':song_start=panel.time-230
         if 'Wait' in s:
-            panel.time+=delay(s['Wait'],tempo,song_start,panel.time)+140
+            panel.time+=delay(s['Wait'],tempo,song_start,panel.time,bars)+140
         if 'Reply' in s or 'Right' in s or 'Wrong' in s:panel.time+=1400
         if s.get('Until','').startswith('tempo '):
             tempo=122 if 'and' in s['Until'] else int(s['Until'].split()[-1])+(1 if 'above' in s['Until'] else -1)
+    if any(n==lesson for n,_ in wrong):
+        raise ValueError('Wrong action targets a step outside the tested route')
     return Schedule(panel.edges,checks,panel.time+1700,revisions)
 
 
@@ -223,7 +243,7 @@ def scratch_flash(seed,pack,lesson,destination):
     destination.write_bytes(data)
 
 
-def run_pass(args,n,base,schedule):
+def run_pass(args,n,base,schedule,*,preview=False):
     base.mkdir(parents=True)
     flash = base/'flash.bin'
     scratch_flash(args.seed,args.pack,n,flash)
@@ -240,7 +260,7 @@ def run_pass(args,n,base,schedule):
     usb.extend((t,guide(16,u21(rev))) for t,(_,rev) in phase_requests.items())
     scripted=','.join(f'{t}:{k}' for t,k in schedule.edges)
     shot=run_shot(args.emulator,args.firmware,base/'machine',duration=schedule.duration,
-                  usb=usb,flash=flash,keys=scripted)
+                  usb=usb,flash=flash,keys=scripted,record_usb_audio=preview)
     prefix=FL_HEADER+b'\x4e\x01\0'
     replies=[(t,guide_state(msg[len(FL_HEADER)+1:-1])) for t,msg in shot.messages if msg.startswith(prefix)]
     if len(replies)!=len(ms):
@@ -277,11 +297,13 @@ def walk(args,n,chooser):
     matches=list(source.parent.glob(source.name))
     if len(matches)!=1:raise ValueError(f'Expected one lesson at {source}')
     phrases,steps=lesson_source(matches[0])
+    if args.music is not None:
+        steps.extend({'OCT+':'Next'} for _ in range(args.extra_cards[n-1]))
     fixes={}
     for attempt in range(1,args.passes+1):
-        schedule=plan(n,phrases,steps,chooser,fixes,args.overrides)
+        schedule=plan(n,phrases,steps,chooser,fixes,args.overrides,music=args.music,wrong=args.wrong)
         root=args.output/f'lesson-{n:02}'/f'run-{attempt}'
-        samples,phases=run_pass(args,n,root,schedule)
+        samples,phases=run_pass(args,n,root,schedule,preview=args.preview)
         for t,step,kind,what in schedule.checks:
             state=samples[t]
             if state[:4]==(LOCAL,n,step,STEP):
@@ -313,6 +335,9 @@ def walk(args,n,chooser):
                            if index not in observed and 'Setup' not in step]
                 if missing:
                     raise ValueError(f'{root}: learner-facing steps absent from state polls: {missing}')
+            if args.preview or args.check_sections:
+                from author_review import review
+                review(args, n, root, schedule, samples, observed)
             print(f'{n:02} {matches[0].name} DONE ({len(steps)} authored steps, {len(observed)} observed in polls)',flush=True)
             gestures = sum(kind=='gesture' for _, _, kind, _ in schedule.checks)
             answers = len(schedule.checks) - gestures
@@ -332,7 +357,20 @@ def main():
     parser.add_argument('--passes',type=int,default=3)
     parser.add_argument('--answer', action='append', default=[], metavar='LESSON:STEP:left|right',
                         help='choose this answer on the first visit to the step')
+    parser.add_argument('--preview',action='store_true',help='capture screen images and virtual USB audio')
+    parser.add_argument('--check-sections',action='store_true',help='require final A-D and order to match the packed score')
+    parser.add_argument('--wrong',action='append',default=[],metavar='LESSON:STEP:GESTURE',
+                        help='try an incorrect panel gesture and check the lesson still waits')
     args=parser.parse_args()
+    probes = args.wrong
+    args.wrong = {}
+    for probe in probes:
+        item = re.fullmatch(r'(\d+):(\d+):(.+)',probe)
+        if not item or not item[3].strip(): parser.error('invalid wrong-action probe')
+        target = (int(item[1]),int(item[2]))
+        if target in args.wrong: parser.error('use one wrong action per step per run')
+        args.wrong[target] = item[3]
+    args.music = None
     args.overrides = {}
     for spec in args.answer:
         item = re.fullmatch(r'(\d+):(\d+):(left|right)',spec)
@@ -346,12 +384,27 @@ def main():
     if len(image)<44 or image[32:35]!=b'T2C':raise ValueError('Expected a TATER rich course file')
     lessons=args.lessons or list(range(1,image[38]+1))
     if any(n<1 or n>image[38] for n in lessons):raise ValueError('Lesson outside installed pack')
-    if image[35]==ord('4') and not args.lessons:
-        from house_one import encode_song
-        from tater_course4 import course_image
+    if any(n not in lessons for n,i in args.wrong):parser.error('--wrong lesson not selected')
+    custom = args.sources.resolve() != FIT/'lessons'
+    if custom and image[4] == 4:
+        parser.error('test individual source packs here, then verify the assembled collection separately')
+    if image[35]==ord('4') and (not args.lessons or custom or args.check_sections):
+        from house_one import decode_song, encode_song
+        from tater_course4 import course_image, parse_course
+        from tater_credits import read_credits
+        from tater_credit_cards import credit_steps
         files = sorted(args.sources.glob('[0-9][0-9]-*.md'))
-        if course_image(files,encode_song()) != image:
-            raise ValueError('The installed course differs from the compiled authored sources')
+        _, resource = parse_course(image)
+        sidecar = args.pack.with_suffix('.credits.json')
+        credits = read_credits(sidecar,len(files)) if sidecar.exists() else []
+        if not custom and resource != encode_song():
+            raise ValueError('Unexpected reference score')
+        if course_image(files,resource,credits=credits) != image:
+            raise ValueError('Pack differs from authored steps or credits')
+        if custom:
+            args.music = decode_song(resource)
+            args.extra_cards = [sum(1 for _ in credit_steps(credits,n,len(files))) for n in range(1,len(files)+1)]
+    if args.check_sections and args.music is None: parser.error('--check-sections needs a custom C4 course')
     (args.output/'artifacts.txt').write_text('\n'.join(f'{sha256(p.read_bytes()).hexdigest()}  {p.name}'
                                                      for p in (args.firmware,args.pack,args.seed))+'\n')
     failures = []

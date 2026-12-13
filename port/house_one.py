@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-"""Build HOUSE ONE's four native SLOOP 2.8.5 sections and pack their byte differences."""
+"""Validate native SLOOP 2.8.5 projects and delta-pack four sections and an order."""
 import argparse
 import base64
 import json
@@ -132,7 +132,7 @@ def changes(previous, current):
         yield first, current[first:last + 1]
 
 
-def import_song(spec):
+def read_projects(spec):
     """Read a 2.8.5 editor export entirely offline. Never contact the device."""
     if (spec.get("format") != "sloop-song" or spec.get("version") != 1 or
             spec.get("firmware") not in ("SLOOP 2.8.5","FELUCCA SLOOP 2.8.5")):
@@ -149,26 +149,62 @@ def import_song(spec):
         objects[key] = raw
     if 0 not in objects:
         raise ValueError("missing working loop")
-    if len(objects) == 1:
-        # A loop-only export becomes four copies and a single A entry.
-        order = bytes([1,0,0,0]) + bytes(v for i in range(16) for v in (i%4,4))
-        return order, [objects[0]]*4
-    if len(objects) != 5:
-        raise ValueError("save all four sections or export just a working loop")
+    return objects
+
+
+def read_order(spec):
     if not isinstance(spec.get('order'), str):
-        raise ValueError("save the section order in SLOOP before exporting the song")
+        raise ValueError("no saved order, select --song-source loop or a saved section")
     order = base64.b64decode(spec['order'], validate=True)
     check_order(order)
-    return order, [objects[i] for i in range(2,6)]
+    return order
 
 
-def encode_song(spec_path=SCORE):
+SOURCES = ('loop', *SECTIONS, 'arrangement', 'all')
+
+
+def import_song(spec, source=None):
+    """Choose the material explicitly whenever a working edit could be lost."""
+    objects = read_projects(spec)
+    if source is None:
+        if len(objects) == 1:
+            source = 'loop'
+        elif len(objects) == 5 and objects[0] in [objects[i] for i in range(2, 6)]:
+            source = 'all'  # Existing complete, saved score.
+        else:
+            raise ValueError("choose --song-source loop, A/B/C/D, arrangement or all before packing")
+    if source in ('loop', *SECTIONS):
+        key = 0 if source == 'loop' else SECTIONS.index(source) + 2
+        if key not in objects:
+            raise ValueError(f"section {source} is empty")
+        # The player stores four slots even for a single loop. No other music is copied.
+        order = bytes([1,0,0,0]) + bytes(v for i in range(16) for v in (i%4,4))
+        return order, [objects[key]] * 4
+    if source not in ('arrangement', 'all'):
+        raise ValueError("unknown music selection")
+    order = read_order(spec)
+    used = list(order[4:4+2*order[0]:2])
+    needed = range(4) if source == 'all' else used
+    for i in needed:
+        if i+2 not in objects:
+            raise ValueError(f"section {SECTIONS[i]} is missing, select the loop or a saved section")
+    # Preserve the original section letters, even when an order starts with C.
+    return order, [objects[(i if i in needed else used[0])+2] for i in range(4)]
+
+
+def encode_song(spec_path=SCORE, source=None):
     path = Path(spec_path)
     spec = json.loads(path.read_text(encoding="utf-8"))
     if path.suffix.lower() == ".sloopsong":
-        order, sections = import_song(spec)
+        order, sections = import_song(spec, source)
     else:
+        if source is not None:
+            raise ValueError("--song-source requires a .sloopsong export")
         order, sections = make_sections(spec)
+    return encode_sections(order, sections)
+
+
+def encode_sections(order, sections):
     data = bytearray(order)
     previous = bytes(PROJECT_SIZE)
     for current in sections:

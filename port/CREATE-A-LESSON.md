@@ -2,6 +2,8 @@
 
 A TATER lesson is a Markdown file. You write what the learner sees, which controls light up and what lets them move on. You can publish a single lesson, group several into a course, or make a guided jam where someone plays along with you. For this example you need Python 3 and a copy of this repository. To play it on an instrument, you also need TATER for SLOOP 2.8.5 installed on the FM-1. [Download the source](https://github.com/davydegravy/tater-sloop2/archive/refs/heads/main.zip) · [Installer instructions](INSTALL-PAGE.md)
 
+Want help turning an idea, narrated performance or exported song into a lesson? See [Make a lesson with a coding assistant](AUTHORING.md).
+
 ## Edit a short lesson
 
 From the repository root, create a folder with `mkdir -p my-course`. Save the complete example below as `my-course/01-my-lesson.md`. The commands here use a macOS or Linux shell.
@@ -44,10 +46,10 @@ To supply your own music, export a `.sloopsong` from the SLOOP 2.8.5 editor. Use
 ```
 
 ```sh
-python3 -B port/pack_course.py --song my-course/groove.sloopsong my-course/groove.tater my-course/01-groove.md
+python3 -B port/pack_course.py --song my-course/groove.sloopsong --song-source loop my-course/groove.tater my-course/01-groove.md
 ```
 
-The packer accepts the working loop alone, or a working loop plus all four saved sections and their order. For a loop alone it copies the loop into A–D and makes a single four-bar A entry. For a complete export it uses the saved sections and order. Save edits to the intended section before exporting. A partial set, another firmware version or a damaged export will fail validation. Explain any required custom kits and presets. Audio, video and MIDI files cannot be used as scores.
+The example takes only the working loop, copies it into A–D and makes a single four-bar A entry. Use [music selection](AUTHORING.md#inspect-and-select) to choose one saved section, the arrangement or all four saved sections instead. Without a selection, a loop alone and a complete saved song with a matching working loop retain their original behavior. Other exports need an explicit choice. The importer validates native SLOOP 2.8.5 FUN6 projects and checksums. Audio, video and MIDI files cannot be used directly as scores.
 
 You can also supply a JSON score following [this example](../songs/house-one.json). The JSON encoder uses its four track roles and voice template. Change the notes, tempo, sections and order within those limits. `BACKING` requires `--song`. Older `HOUSE ONE` instructions also use the supplied score. Review lesson wording if you change that music. Credit the people who made the music and sounds and check permission to share them.
 
