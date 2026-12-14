@@ -28,7 +28,7 @@ The installer includes a catalog of lessons and courses. Currently available:
 
 I'd love to see people contribute tutorials, walkthroughs, and lessons on specific firmware features.
 
-But I'm equally interested in vibe sessions. I really like watching people on YouTube make music on their FM-1s. It would be even better if I could have that same experience while twiddling knobs and pressing keys on my own FM-1. I think it would be pretty easy to convert YouTube videos into TATER lessons.
+But I'm equally interested in vibe sessions. I really like watching people on YouTube make music on their FM-1s. It would be even better if I could have that same experience while twiddling knobs and pressing keys on my own FM-1.
 
 New users can learn a lot about a firmware and about making music simply by following along with a more experienced musician doing their thing.
 
@@ -37,6 +37,26 @@ You don't need to be a teacher or a programmer. TATER is designed to work with A
 [Make a lesson for SLOOP](port/CREATE-A-LESSON.md)
 
 You can share a single lesson or a whole course. Use **Share your lesson** on the installer page to submit your work for inclusion in the lesson catalog.
+
+## Turn a video into an interactive lesson
+
+If you already make videos of yourself making music on your FM-1, you're most of the way to making a TATER lesson.
+
+1. Record yourself making music, talking through what you're doing.
+2. Export your music from your FM-1.
+3. Give the video and exported music to Claude Code or Codex.
+
+Then ask it something like this:
+
+> I made this song on my FM-1. Can you turn it into a TATER lesson? Walk someone through making the beat, include my sounds and give them a chance to play along with me.
+
+With the video-authoring tools, your coding assistant can transcribe your narration, examine the video, incorporate your music, write the lesson, add hints and test it in an emulator before you try it on your FM-1.
+
+You don't need to prepare a script, make a formal tutorial or know how to program. Just talk through what you're doing and why you're doing it.
+
+You don't even need to upload your video to YouTube. The video-authoring workflow uses tools for transcribing and processing videos locally. Video frame analysis is optional and enabled by default.
+
+This workflow has been tested with TATER for SLOOP 2.8.5. The new video-authoring tools and corresponding instructions have not yet been published in this checkout.
 
 ## Do you make YouTube videos?
 
