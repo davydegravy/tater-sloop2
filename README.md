@@ -40,21 +40,19 @@ You can share a single lesson or a whole course. Use **Share your lesson** on th
 
 ## Turn a video into an interactive lesson
 
-If you already make videos of yourself making music on your FM-1, you're most of the way to making a TATER lesson.
+Making a TATER lesson can be as simple as recording a quick video and exporting your music.
 
-1. Record yourself making music, talking through what you're doing.
+1. Make some music on your FM-1 and record a video, talking through what you're doing.
 2. Export your music from your FM-1.
-3. Give the video and exported music to Claude Code or Codex.
+3. Give both files to Claude Code or Codex and ask it to create a TATER lesson.
 
-Then ask it something like this:
+Using TATER's authoring tools, your coding assistant can transcribe your narration, analyze the video, incorporate your music, write the lesson, add hints and test it in an emulator.
 
-> I made this song on my FM-1. Can you turn it into a TATER lesson? Walk someone through making the beat, include my sounds and give them a chance to play along with me.
+You can then try the lesson on your FM-1, ask your assistant to make any changes, and share it with others.
 
-With the video-authoring tools, your coding assistant can transcribe your narration, examine the video, incorporate your music, write the lesson, add hints and test it in an emulator before you try it on your FM-1.
+You don't need to prepare a script, make a formal tutorial or know how to program. Just make music and talk through what you're doing.
 
-You don't need to prepare a script, make a formal tutorial or know how to program. Just talk through what you're doing and why you're doing it.
-
-You don't even need to upload your video to YouTube. The video-authoring workflow uses tools for transcribing and processing videos locally. Video frame analysis is optional and enabled by default.
+You don't even need to upload your video to YouTube. TATER includes tools for transcribing and processing videos locally.
 
 This workflow has been tested with TATER for SLOOP 2.8.5. The new video-authoring tools and corresponding instructions have not yet been published in this checkout.
 
