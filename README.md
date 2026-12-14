@@ -1,10 +1,6 @@
 # TATER for SLOOP 2.8.5
 
-**/ˈtuːtər/** — pronounced “tutor”
-
 **T**utorial **A**uthoring **T**oolkit and **E**xecution **R**untime
-
-*Spelled like a potato. Pronounced like a teacher.*
 
 ## What is TATER?
 
