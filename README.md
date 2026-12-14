@@ -1,10 +1,6 @@
 # TATER for SLOOP 2.8.5
 
-**/ˈtuːtər/** — pronounced “tutor”
-
 **T**utorial **A**uthoring **T**oolkit and **E**xecution **R**untime
-
-*Spelled like a potato. Pronounced like a teacher.*
 
 ## What is TATER?
 
@@ -32,7 +28,7 @@ The installer includes a catalog of lessons and courses. Currently available:
 
 I'd love to see people contribute tutorials, walkthroughs, and lessons on specific firmware features.
 
-But I'm equally interested in vibe sessions. I really like watching people on YouTube make music on their FM-1s. It would be even better if I could have that same experience while twiddling knobs and pressing keys on my own FM-1. I think it would be pretty easy to convert YouTube videos into TATER lessons.
+But I'm equally interested in vibe sessions. I really like watching people on YouTube make music on their FM-1s. It would be even better if I could have that same experience while twiddling knobs and pressing keys on my own FM-1.
 
 New users can learn a lot about a firmware and about making music simply by following along with a more experienced musician doing their thing.
 
@@ -41,6 +37,24 @@ You don't need to be a teacher or a programmer. TATER is designed to work with A
 [Make a lesson for SLOOP](port/CREATE-A-LESSON.md)
 
 You can share a single lesson or a whole course. Use **Share your lesson** on the installer page to submit your work for inclusion in the lesson catalog.
+
+## Turn a video into an interactive lesson
+
+Making a TATER lesson can be as simple as recording a quick video and exporting your music.
+
+1. Make some music on your FM-1 and record a video, talking through what you're doing.
+2. Export your music from your FM-1.
+3. Give both files to Claude Code or Codex and ask it to create a TATER lesson.
+
+Using TATER's authoring tools, your coding assistant can transcribe your narration, analyze the video, incorporate your music, write the lesson, add hints and test it in an emulator.
+
+You can then try the lesson on your FM-1, ask your assistant to make any changes, and share it with others.
+
+You don't need to prepare a script, make a formal tutorial or know how to program. Just make music and talk through what you're doing.
+
+You don't even need to upload your video to YouTube. TATER includes tools for transcribing and processing videos locally.
+
+This workflow has been tested with TATER for SLOOP 2.8.5. The video-authoring tools are available on the `feature/lesson-authoring` branch. [Make a lesson from a video](https://github.com/davydegravy/tater-sloop2/blob/feature/lesson-authoring/port/AUTHORING.md).
 
 ## Do you make YouTube videos?
 
