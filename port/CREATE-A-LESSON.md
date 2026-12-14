@@ -1,8 +1,20 @@
 # Make your first FM-1 lesson
 
-A TATER lesson is a Markdown file. You write what the learner sees, which controls light up and what lets them move on. You can publish a single lesson, group several into a course, or make a guided jam where someone plays along with you. For this example you need Python 3 and a copy of this repository. To play it on an instrument, you also need TATER for SLOOP 2.8.5 installed on the FM-1. [Download the source](https://github.com/davydegravy/tater-sloop2/archive/refs/heads/main.zip) · [Installer instructions](INSTALL-PAGE.md)
+You can make a tutorial, a walkthrough, a musical exercise or a jam for someone to play along with. A single lesson is enough. You can also group several into a course.
 
-Want help turning an idea, narrated performance or exported song into a lesson? See [Make a lesson with a coding assistant](AUTHORING.md).
+## Start with a performance
+
+Open this repository in Codex or Claude Code. Give it your narrated video and the `.sloopsong` you exported from SLOOP. Try asking in your own words.
+
+> Make a lesson from this video and my working loop. Play the finished groove first. Let someone build the beat or skip ahead and jam with it. Keep my sounds. Test both paths and let me hear a preview before we install anything.
+
+[Make a lesson with a coding assistant](AUTHORING.md) covers recording, exporting, captions, local transcription and reviewing your lesson. You can also start with just an idea or an export. No YouTube upload is required.
+
+## Write the steps yourself
+
+Each lesson is an editable Markdown file. You decide what the learner sees, which controls light up and what lets them move on. Try the one-key lesson below or go straight to [an example that plays your music](#use-music-in-a-lesson).
+
+You need Python 3 and a copy of this repository with the tools used below. To play the result on an instrument, you also need a compatible build of TATER for SLOOP 2.8.5. [Installer instructions](INSTALL-PAGE.md)
 
 ## Edit a short lesson
 
@@ -39,17 +51,51 @@ A lesson can give someone a band to play with. For example, a setup can load a s
 
 In [Hello](../lessons/01-hello.md), find `song HOUSE ONE section C` to see a working setup. The [SLOOP vocabulary](WORDS.md) describes track, playback and musical checks. By default the packer embeds the [four-track score](../songs/house-one.json) using the [SLOOP resource encoder](house_one.py), even in the one-key example. **Sending the pack stores the resource. Running a song setup loads it into SLOOP.** A setup can replace the working loop, saved sections A–D and their order. Tell learners before that happens and give them a chance to export their music in the SLOOP editor under **Song & sections → Export this song**.
 
-To supply your own music, export a `.sloopsong` from the SLOOP 2.8.5 editor. Use this setup in your numbered lesson. Warn learners before the setup and give them a chance to exit and export their work.
+### Try your own loop
 
-```md
-1. **Setup:** song BACKING section A
-```
+[Export your song](AUTHORING.md#give-the-assistant-your-music) and keep the original private. Run the commands below from the repository root in a macOS or Linux shell. Set `SONG` to your export’s path. Use a fresh folder under the ignored `build/` directory. Extraction won’t overwrite an existing file. If you want to try the example without an FM-1, [make a sample export](../docs/BUILDING-TATER.md#try-the-music-importer) first.
 
 ```sh
-python3 -B port/pack_course.py --song my-course/groove.sloopsong --song-source loop my-course/groove.tater my-course/01-groove.md
+SONG="/path/to/your/export.sloopsong"
+mkdir -p build/groove
+python3 -B port/inspect_song.py "$SONG"
+python3 -B port/inspect_song.py "$SONG" --source loop --extract build/groove/backing.sloopsong
 ```
 
-The example takes only the working loop, copies it into A–D and makes a single four-bar A entry. Use [music selection](AUTHORING.md#inspect-and-select) to choose one saved section, the arrangement or all four saved sections instead. Without a selection, a loop alone and a complete saved song with a matching working loop retain their original behavior. Other exports need an explicit choice. The importer validates native SLOOP 2.8.5 FUN6 projects and checksums. Audio, video and MIDI files cannot be used directly as scores.
+Save this as `build/groove/01-groove.md`. Change the listening cue to something in your loop. **Keep song** skips the setup entirely. **Load** replaces the learner’s working loop, saved sections A–D and song order. Leaving the lesson won’t bring the old song back.
+
+```markdown
+# Lesson 1: Hear the groove
+
+## Steps
+
+1. **Card:** _Hear the groove / Load replaces your / loop, sections A-D / and their order. // Export first to keep / your music.
+   - **OCT-:** Keep song → go to 5
+   - **OCT+:** Load
+2. **Setup:** song BACKING section A
+3. **Strip:** Press [PLAY]. / Listen for the bass.
+   - **Do:** press PLAY
+   - **Until:** playing
+   - **Wait:** 2 bars
+4. **Strip:** Tap [PLAY] to stop.
+   - **Do:** press PLAY
+   - **Until:** stopped
+5. **Card:** [PLAY] starts and / stops the loop.
+   - **OCT+:** Done
+```
+
+Pack just this lesson and check the music in the result against the original export.
+
+```sh
+python3 -B port/pack_course.py --song build/groove/backing.sloopsong build/groove/groove.tater build/groove/01-groove.md
+python3 -B port/inspect_song.py "$SONG" --source loop --verify build/groove/groove.tater
+```
+
+The selection copies your working loop into A–D and makes a single four-bar A entry. The example waits for two bars of playback before asking the learner to stop. It checks that playback starts and stops. It can’t tell whether a listener picked out the bass.
+
+If you only need a pack, you can skip extraction and replace `--song build/groove/backing.sloopsong` with `--song "$SONG" --song-source loop`. [Choose the source](AUTHORING.md#inspect-and-select) explicitly if you want a saved section or the arrangement. A complete saved song with a matching working loop can otherwise include all four sections. The importer checks native SLOOP 2.8.5 projects and checksums. Audio, video and MIDI files cannot be used directly as scores.
+
+[Review both choices in the emulator](AUTHORING.md#review-in-an-emulator) or follow [the transfer instructions](#play-it-on-the-fm-1) with `build/groove/groove.tater`. Keep a separate copy of your editable lesson and selected music before cleaning the build folder.
 
 You can also supply a JSON score following [this example](../songs/house-one.json). The JSON encoder uses its four track roles and voice template. Change the notes, tempo, sections and order within those limits. `BACKING` requires `--song`. Older `HOUSE ONE` instructions also use the supplied score. Review lesson wording if you change that music. Credit the people who made the music and sounds and check permission to share them.
 
@@ -62,17 +108,18 @@ The [installer](INSTALL-PAGE.md#choose-lessons) combines published lessons. To a
 ```json
 [
   {"id":"first-key", "title":"First key", "author":"Alex", "pack":"first-key.tater"},
-  {"id":"groove", "title":"Groove", "author":"Sam", "pack":"groove.tater"}
+  {"id":"groove", "title":"Groove", "author":"Sam", "pack":"../build/groove/groove.tater"}
 ]
 ```
 
 ```sh
-python3 -B port/collection.py my-course/collection.json my-course/mix.tater
+python3 -B port/collection.py my-course/collection.json build/mix.tater
+python3 -B port/inspect_song.py "$SONG" --source loop --verify build/mix.tater --lesson 2
 ```
 
-Use Node.js 18 or newer. The builder keeps lesson order, renumbers the lessons and stores identical music once. The 63-lesson limit, 65,535-byte limit on the directory and lesson records, and 81,408-byte slot all apply. Large courses or songs can fill the slot first. Choose fewer lessons if necessary. Check assumptions about earlier lessons or song state. Text that mentions original lesson numbers stays unchanged.
+Use Node.js 18 or newer. This example uses both packs above. The last command checks that lesson 2 in the combined pack still carries the selected working loop. The builder keeps lesson order, renumbers the lessons and stores identical music once. The 63-lesson limit, 65,535-byte limit on the directory and lesson records, and 81,408-byte slot all apply. Large courses or songs can fill the slot first. Choose fewer lessons if necessary. Check assumptions about earlier lessons or song state. Text that mentions original lesson numbers stays unchanged.
 
-Use `mix.tater` instead of `first-key.tater` in the send command below. Collections require firmware with collection support. Keep the originals so you can send them again. Each transfer replaces the installed pack and its progress.
+Use `build/mix.tater` instead of `my-course/first-key.tater` in the send command below. Collections require firmware with collection support. Keep the originals so you can send them again. Each transfer replaces the installed pack and its progress.
 
 ## Add a credits page
 
@@ -131,5 +178,7 @@ my-course/.venv/bin/python port/tater_midi.py lead my-course/first-key.tater \
 ## Test and share
 
 For this example, first tap another key and confirm that the strip stays up. Tap [1], read the cheat sheet and finish. Try Replay, then Just play. For work that uses a strip, turn the knob or play while the strip is visible, and check that the SLOOP value or drum name you need stays readable. Test any help, song setup or save choice in a disposable song. Power-cycle after selecting a lesson and check that the choice survives. Distinguish checks on an emulator from checks on a physical FM-1.
+
+For a video-based lesson, follow the [private review and sharing checklist](AUTHORING.md#prepare-to-share). A link to the finished video is optional. Keep your raw footage and full export out of the submission.
 
 To share, use **Share your lesson** on the installer. Send the editable source or its link, the compatible pack, title, description, music attribution and any credits sidecar. A maintainer can then [list the lesson or course](INSTALL-PAGE.md#list-a-contributed-lesson-or-course). Submitting the link does not publish it automatically.

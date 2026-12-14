@@ -1,14 +1,14 @@
 # Writing lessons
 
-You can make a TATER lesson without writing firmware code. This guide uses TATER for SLOOP 2.8.5. Start with [Make a lesson](../port/CREATE-A-LESSON.md) for the complete path from text file to FM-1. If you use Claude Code, Codex or another coding assistant, open this repository and ask it to help you make a lesson. The [SLOOP vocabulary](../port/WORDS.md) describes the supported gestures, setups and state checks.
+Open this repository in Claude Code, Codex or another coding assistant. You can start with a narrated video, an exported song, a description of a technique or a Markdown file. A tutorial, walkthrough, exercise or vibe session can stand on its own.
 
-A lesson can be a tutorial, a quick walkthrough, a musical exercise or a vibe session that lets someone follow along while you make music. You can use your own music, patterns, sounds or an existing video as the starting point. You don't need to make a course or explain every feature of the instrument.
+## Make a lesson from a video
 
-For example, you could ask your coding assistant:
+> Here’s my narrated SLOOP session and the song I exported. Let the learner hear my loop, build the rhythm one step at a time and then improvise over it. Use my sounds. Check the result against my export and show me the screens before we install it.
 
-> Help me turn this jam into a TATER lesson so someone can recreate it on their FM-1. Use this firmware's lesson format and check the steps against the actual controls.
+Follow [Make a lesson with a coding assistant](../port/AUTHORING.md) to record your session, export the working loop or saved sections and choose how closely to review the video. You can supply captions or have the assistant transcribe locally. Narration is required for the video route. You can make a lesson without a video or a song export.
 
-You can also write lessons directly in Markdown. Share an individual lesson or group several into a course using the [catalog instructions](../port/INSTALL-PAGE.md#list-a-contributed-lesson-or-course). Lessons that use existing runtime features do not need a firmware update.
+The assistant writes the same editable steps you can write yourself. [Make your first lesson](../port/CREATE-A-LESSON.md) includes a one-key example and [a lesson that plays your own loop](../port/CREATE-A-LESSON.md#use-music-in-a-lesson). Use the [SLOOP vocabulary](../port/WORDS.md) to check which gestures and musical results the player recognizes. Supported changes need only a new pack.
 
 ## A lesson file
 
@@ -42,11 +42,11 @@ mkdir -p build
 python3 -B port/pack_course.py build/one-key.tater 01-one-key.md
 ```
 
-Pass additional Markdown files in lesson order to build a course. Omitting all sources selects the supplied 30 lessons. The [SLOOP author guide](../port/CREATE-A-LESSON.md) explains music resources, optional credits, USB transfer and how to test without losing the learner's work.
+Pass additional Markdown files in lesson order to build a course. Omitting all sources selects the supplied 30 lessons. The [SLOOP author guide](../port/CREATE-A-LESSON.md) explains music resources, optional credits and USB transfer. For an imported song, [verify the backing](../port/AUTHORING.md#write-and-pack) and [check the sound and screens](../port/AUTHORING.md#review-in-an-emulator) before trying the pack on hardware. Check a [collection](../port/CREATE-A-LESSON.md#combine-lessons-from-several-creators) again after combining it.
 
 1. Pack locally. Review the rendered prompts on the target display or emulator, including held controls and space for answers. Check that the visible part of the native screen shows what the learner needs.
 2. Play the lesson from the pack. Try a wrong input, then the correct one. Check that it advances, releases sounding notes, finishes, and exits to normal play. For computer-led lessons, test the same pack using the SLOOP MIDI sender’s `lead` command.
-3. Install matching fitted firmware if needed, using the [SLOOP installation and backup instructions](../port/INSTALL-PAGE.md#firmware-and-course). With that firmware running normally, send the pack using its sender. Firmware installation and pack transfer are separate operations. On this fit, sending even a single lesson replaces the active pack and resets the selected lesson to 1. Keep the previous pack if you want to restore its lessons. An interrupted replacement may require resending the whole pack.
+3. With the owner’s permission, install matching fitted firmware if needed, using the [SLOOP installation and backup instructions](../port/INSTALL-PAGE.md#firmware-and-course). With that firmware running normally, send the pack using its sender. Firmware installation and pack transfer are separate operations. On this fit, sending even a single lesson replaces the active pack and resets the selected lesson to 1. Keep the previous pack if you want to restore its lessons. An interrupted replacement may require resending the whole pack.
 4. With the owner’s approval, try on hardware and report what was actually tested. Keep raw observations in ignored `port/HARDWARE-TEST-NOTES.md` and attachments under `build/`.
 
 ## What makes a lesson good

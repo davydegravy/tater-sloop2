@@ -1,36 +1,54 @@
 # Make a lesson with a coding assistant
 
-Open this repository in Codex or Claude Code. Ask for a TATER lesson in your own words. If your assistant does not pick up the workflow, ask it to read [the lesson instructions](../skills/tater-lesson/SKILL.md) and this page.
+You can turn a narrated FM-1 performance into a lesson without typing out the notes or learning the lesson format. Open TATER for SLOOP 2.8.5 in Codex, Claude Code or another coding assistant. Give it the paths to your recording and exported song on your computer.
 
-> I made this loop. Use the bass and drums from my export. Show the learner how to play the part I demonstrate, then give them time to improvise. Keep the lesson private and show me the screens first.
+> Here’s my video and the song I exported. Use the loop I was playing, including my sounds. Let someone hear it once. Give them a choice between building the beat with me and jumping straight to playing along. Show me the screens, let me hear the result and keep it private.
 
-You can also start with a musical idea, an export alone or a brief description of a technique. A single lesson is fine. A guided jam can have just a few cues.
+A short walkthrough, one musical exercise or a few cues for a jam can be a whole lesson. You can also start with an idea or just your music. If your assistant needs directions, point it to [the lesson workflow](../skills/tater-lesson/SKILL.md) and this guide.
 
 ## If you record a video
 
-Talk through your actions, even during an informal session. No script needed. Name the track or page, the controls you touch, any important values and what you want the listener to hear. Leave a little room for the music. Keep your voice clear above it. A steady view of the screen and controls makes small details easier to check.
+1. **Talk as you play.** Video lessons need narration. You can record a voiceover afterward. Name the track or page, the controls you touch and any important values. A script is optional.
+2. **Explain what you’re listening for.** “I moved the kick one step earlier so it leads into the bass” tells the assistant what to help someone hear. Let the music play for a few bars. Keep your voice audible above it.
+3. **Keep the display and controls visible.** A steady shot makes it easier to check a knob label or see which key you used.
 
-Give your assistant the local recording and, if available, timed captions. You can add a voiceover to an existing performance. YouTube is optional. Ask for “no frames” to use narration alone, or “take a closer look” for difficult passages. Standard checks a few moments selected from the narration. Local transcription needs FFmpeg and whisper.cpp with a downloaded model. Existing captions skip Whisper. Review any uncertain words with the assistant.
+No YouTube upload is needed. If you already have captions of your narration, include an SRT, VTT or SBV file or a copied transcript with timestamps that match this cut of the video. Otherwise the assistant can use FFmpeg and whisper.cpp on your computer. It may need your permission to install tools or download a speech model. No transcription API key is needed.
+
+| Ask the assistant | What happens |
+| --- | --- |
+| “Make a lesson from this take.” | **Standard**, the default, checks a frame at selected moments in the narration. |
+| “Skip the frames.” | **Off** uses the narration, your music and the SLOOP controls. An untimed transcript works here too. |
+| “Take a closer look at the effect change.” | **Detailed** checks up to three frames per selected cue. A close crop can help read the display. |
+
+The tools process media locally. Your coding assistant may send the excerpts it reads to its model provider. Decide what you’re comfortable sharing before giving it access. You can give it a transcript and an export without a video.
 
 ## Give the assistant your music
 
-With SLOOP 2.8.5 running normally, stop playback. Open the SLOOP editor and choose **Song & sections → Export this song**. Leave the music on the instrument as you want it heard. The first export is usually enough. Another export can document an earlier stage of a complex performance.
+1. Leave SLOOP 2.8.5 running normally. If you’re using TATER, choose **Just play**. Stop playback and connect by USB. You don’t need m-bootloader for a song export.
+2. In the SLOOP editor choose **Song & sections → Export this song**. Keep the original `.sloopsong` private. It can contain other songs saved in A–D.
+3. Say which music to use. **“Use the loop I’m hearing now”** includes the current edit, even if you never saved it to a section. **“Use section C”** takes that saved version. **“Use the arrangement”** follows the saved order and leaves out the working edit.
 
-The file can include other music saved in A–D. Tell the assistant whether you want the current loop, a particular section or the arrangement. You do not need to fill empty sections to share a loop. Keep your original export private. Check any custom sounds with the assistant. A song file alone cannot provide the audio in a personal sample slot.
+One export is usually enough. A second can help if you want to teach an earlier pattern or sound that you changed during the performance. The file can’t tell us how you moved a knob live or supply the audio in a personal sample slot.
+
+## Review the result
+
+Ask to see the lesson screens and hear a preview. Does the bass come in where you expected? Is there room to play? Tell the assistant about any change in ordinary words, such as “Leave my drums in and let me make the bassline.” It can reuse the transcript, pictures and notes for another pass.
+
+When you’re ready, [send your private pack](CREATE-A-LESSON.md#play-it-on-the-fm-1) with compatible TATER firmware running normally. Sending replaces the installed lessons and resets their position. **Choosing Load in the example also replaces your loop, sections A–D and their order.** Export first if you want them back. Try the exit and each musical path on your FM-1 before sharing.
 
 ## For the assistant
 
-Use an ignored build directory for private work. Keep originals untouched. For video, follow [local media processing](../skills/tater-lesson/references/media.md). Useful vocabulary includes SLOOP, FM-1, press PLAY, SEQ, pluck and the verified names of the sounds. A vocabulary prompt can bias transcription. Never treat that prompt as evidence.
+Work in a fresh ignored folder under `build/`. Keep the originals intact. Follow [local media processing](../skills/tater-lesson/references/media.md) for preparation, cue selection, cropping, caching and reporting. Use supplied captions first. For English narration start with a local `base.en` model when available. A vocabulary prompt can help with names like SLOOP or FM-1, but can also bias transcription.
+
+Keep short notes linking each important cue to what the creator said, what the export contains and what you verified in the [SLOOP controls](WORDS.md) or a frame. A final pattern gives you the notes. It doesn’t establish which gestures made them. If an uncertainty changes what you’ll teach, ask the creator. Never turn a guess about an earlier state into a required step.
 
 ### Inspect and select
 
-Run from the repository root. Set SONG to the creator's export. The inspector reads files offline. It never opens a device port.
+Run from the repository root. For a complete example, use [Try your own loop](CREATE-A-LESSON.md#try-your-own-loop) to set `SONG`, extract the selected backing and save the five-step lesson. The inspector reads files offline. Start with a summary and request individual tracks only when useful.
 
 ```sh
 python3 -B port/inspect_song.py "$SONG"
 python3 -B port/inspect_song.py "$SONG" --source loop --track 1
-mkdir -p build/draft
-python3 -B port/inspect_song.py "$SONG" --source loop --extract build/draft/backing.sloopsong
 ```
 
 The summary lists tempo, swing, track lengths, divisions, stored preset indices, mix levels, onset counts, known dependencies and order. Preset labels come from the pinned firmware submodule when present. A label identifies the base sound. The track can contain edits. Use `--track 1` through `4` for individual pitches, chords, step spans, hit levels, repeats, timing, parameter locks and raw named track parameters. Use `--track all` only when needed. Step spans describe programmed length. The engine, gate, transposition and envelopes also affect what is heard. Inspect only the selected project if the creator already specified it.
@@ -48,33 +66,46 @@ A missing custom sample, drum kit or FM6 bank patch can change playback. The pac
 
 ### Write and pack
 
-Follow [Make a lesson](CREATE-A-LESSON.md) and [SLOOP words](WORDS.md). For a selected loop use `song BACKING section A`. For an arrangement use the intended letter. Track aliases are positional. Bass, lead, chords and drums refer to tracks 1–4, regardless of their actual sounds. Use `Do` for guidance and a supported `Until` when the state matters. An onset check can accept the wrong pitch. Include a warning and a chance to decline before any setup replaces music. Check how to exit on the current player.
+Start with [the five-step example](CREATE-A-LESSON.md#try-your-own-loop). Use its pack and verification commands. For a single loop or section, `song BACKING section A` opens the copy in A. For an arrangement choose the intended starting letter. Track aliases are positional. Bass, lead, chords and drums refer to tracks 1–4, whatever sounds are on them.
 
-```sh
-python3 -B port/pack_course.py --song build/draft/backing.sloopsong build/draft/demo.tater build/draft/01-*.md
-python3 -B port/inspect_song.py "$SONG" --source loop --verify build/draft/demo.tater
-```
+For a longer lesson, let the learner hear the groove before choosing a path. A **Build** path can clear just the part they’ll recreate using supported [setups](WORDS.md). A **Jam** path can keep the backing and leave space to improvise. Put the warning and a **Keep song** exit before the first destructive setup on every path. Use `Do` for guidance and a supported `Until` for a result. A note-start check can accept the wrong pitch. Offer a listening cue when the player can’t verify what matters.
 
-Supply all numbered files in order for a course. The matching demo.credits.json adds the approved author and optional channel and video cards. A source pack has one backing. Build separate packs for distinct songs, then [assemble a collection](CREATE-A-LESSON.md#combine-lessons-from-several-creators). Verify the selected music again with `--verify build/mix.tater --lesson 2` for the second collection entry. Check creator, course and order in the browser.
+Pass all numbered files in order for a course. An optional [credits file](CREATE-A-LESSON.md#add-a-credits-page) beside the output, such as `groove.credits.json`, supplies approved names and links. A source pack has one backing. Build separate packs for distinct songs, then [assemble a collection](CREATE-A-LESSON.md#combine-lessons-from-several-creators). Run `--verify` again with `--lesson` and the new one-based position for each imported song. This checks the decoded projects and order. Check creator, course and lesson order separately in the browser.
 
 ### Review in an emulator
 
-Use a matching firmware package, fm1-live and the test dependencies in [the fit guide](README.md). Set EMU and FW to the executable and firmware package. Use a fresh output path. Include a wrong gesture suitable for the actual task. In this example step 5 expects another key. Omit `--check-sections` if the lesson intentionally edits saved sections or never loads music.
+Use Python 3 with Pillow, `fm1-live` 0.4.0 and a matching [packaged firmware build](../docs/BUILDING-TATER.md#check-this-fit). The harness imports `firmware/tools/fm1pkg_make.py`. In a Git checkout, run `git submodule update --init firmware` if that file is missing. Set `EMU` to the executable and `FW` to the verified `.fwsc`. Use fresh output directories. These commands use disposable virtual flash and the five-step example above. No FM-1 needs to be connected.
 
 ```sh
-python3 -B port/experiments/course_walk.py "$EMU" "$FW" build/draft/demo.tater build/review \
-  --sources build/draft --preview --check-sections --wrong '1:5:tap box 3'
+python3 -B port/experiments/course_walk.py "$EMU" "$FW" build/groove/groove.tater build/review/load \
+  --sources build/groove --preview --check-sections --wrong '1:4:tap box 3'
+python3 -B port/experiments/course_walk.py "$EMU" "$FW" build/groove/groove.tater build/review/keep \
+  --sources build/groove --preview --answer '1:1:left'
 ```
 
-This exercises a source pack in disposable virtual flash. Use one numbered file per lesson. The harness follows the scripted route, including generated credit cards. It cannot judge improvisation. Use supported Robot actions for a test performance. Inspect the final successful run under build/review/lesson-01/run-1 or the later retry. Review the step PNGs, panel trace, preview.wav and review.json. Look for covered labels, clipping, accidental advances and stuck waits. Check hints and alternate routes separately. A few special timings and branching lessons can need dedicated tests.
+- **Load** starts playback. Tapping [3] at step 4 must leave the learner on that step until they stop playback with [PLAY]. `--check-sections` compares the final saved sections and order with the pack. It doesn’t check the working mix.
+- **Keep song** takes the left answer at step 1, skips the load and goes to step 5. Omit `--check-sections` for this route. Compare the starting and final song in disposable flash when verifying preservation.
+- **Review** the successful run under `build/review/load/lesson-01/run-1/` or the later retry. Check the step PNGs, `panel.tsv`, `preview.wav` and `review.json`. Look for hidden controls, clipped text, accidental advances and stuck waits. Check the other route under `keep/`.
+
+For your own lesson, adapt the step numbers, answers, wrong inputs and expected musical state. Keep only the corresponding numbered `01-*.md`, `02-*.md` and subsequent sources in the source folder. The harness rebuilds the source pack with its credit cards. Test individual packs before combining them. Exercise hints and other branches separately. Scripted input can test a route through a jam, but a musician needs to judge how it feels.
 
 For a lesson that starts an unaltered working loop with [PLAY], compare a stretch before any learner edits or other input. The command below independently loads the input loop via the virtual editor. It needs a preview with three uninterrupted seconds of music and audible sound near the start.
 
 ```sh
 python3 -B port/experiments/compare_loop.py "$EMU" "$FW" "$SONG" \
-  build/review/lesson-01/run-1 build/comparison --seconds 3
+  build/review/load/lesson-01/run-1 build/comparison --seconds 3
 ```
 
-Review direct.wav and the preview as well as onset, level difference and waveform correlation. Different initial phases or effects can change samples. No correlation threshold proves musical equivalence. For deliberate differences such as an empty lead track, compare the expected setup and listen to the changed part independently. A saved-section check does not verify the working mix.
+Review `direct.wav` and the preview as well as onset, level difference and waveform correlation. Different initial phases or effects can change samples. No correlation threshold proves musical equivalence. For deliberate differences such as an empty lead track, compare the expected setup and listen to the changed part independently. A saved-section check does not verify the working mix.
 
-Prepare an editable private candidate with the selected backing, sources, pack, credits and [catalog information](INSTALL-PAGE.md). Include tested version, hashes, evidence, known limitations and attribution. Keep the original recording, unrelated music and raw reports local. Follow [installation precautions](INSTALL-PAGE.md#firmware-and-course) before asking the owner to try it. Get explicit approval before transfer or publication.
+## Prepare to share
+
+Keep a private, editable copy outside the temporary build tree. Prepare a separate folder containing only the files the creator wants to distribute.
+
+- Numbered lesson sources, the selected backing and a verified `.tater` pack.
+- A title, a short description, approved credits and any music or sound attribution. YouTube channel and original video links are optional.
+- The firmware version, pack digest, tests performed and remaining limitations. Distinguish file checks, emulator results and what someone actually tried on an FM-1.
+
+Keep footage, full exports, backups, transcripts, extracted frames and review logs private. Get approval before a transfer and separately before publishing. Follow the [installation precautions and catalog instructions](INSTALL-PAGE.md).
+
+For the assistant’s private review record, count questions and revisions. Use the media tool’s `report` for local processing time and recorded frame views. Add human time and model tokens only when measured. Keep packing and emulator time separate.

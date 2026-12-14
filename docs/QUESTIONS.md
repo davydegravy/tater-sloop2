@@ -74,6 +74,8 @@ If adapting existing lessons: which ones, and may their steps change where the f
 **11. What music do the lessons use?**
 Music supplied by the author, an existing jam, a demo, or the learner's own music? A test lesson may not need any musical resource. Ask before creating or changing the author's music.
 
+If the goal includes [lessons from performances](LESSONS.md#make-a-lesson-from-a-video), check how to read a song safely, which working edits and saved parts an export contains, and which sounds live elsewhere. Establish whether the author wants learners to rebuild a part or play over it. A narrated walkthrough can use existing controls even if this firmware has no song importer.
+
 **12. What may a lesson do to the learner's own music?**
 *Homework:* find where the firmware keeps a person's work (a working loop, sections, projects), what a lesson's setup
 would replace, and what survives switching off. *Ask:* may a lesson replace it, with a warning on the start card and

@@ -17,6 +17,12 @@ Use the firmware's printed controls. In learner-facing text put every knob, butt
 
 Check [the supported vocabulary](port/WORDS.md) before proposing a setup, action, hint or completion condition. If it cannot express a lesson, explain the limitation and the implications of changing the runtime. An ordinary lesson or credit edit only requires repacking and sending. The included course is an example. Do not silently add new entries to it or assume the author wants to build a whole course.
 
+## Working from a performance
+
+Start with the [creator guide](port/AUTHORING.md) and [local media instructions](skills/tater-lesson/references/media.md). Require narration for video, including a voiceover or the creator’s transcript of their explanation. Accept an idea or an export on its own. Prefer existing captions. Default to Standard, use Off for no frames and Detailed for difficult moments. Review selected cues only and reuse the cache. Verify narrated control names and values. Ask about consequential gaps.
+
+Inspect the export offline with `port/inspect_song.py`. Resolve the working loop versus saved music, missing sounds and intended selection before packing. [Check the music](port/AUTHORING.md#write-and-pack) in both the source pack and any collection. Test the decline route as well as playback. Keep recordings, original exports, cues and review output private. Obtain the author’s approval for the exact material to publish.
+
 ## Hardware, privacy and source
 
 - Confirm authorization before installing tools, committing, pushing or writing to the instrument. Firmware installation needs an explicit request, a full flash backup, a separate export of the owner's music and a known, tested recovery route. The owner presses Install. See [physical testing](docs/FITTING.md#on-the-real-fm-1).

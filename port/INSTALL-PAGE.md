@@ -4,6 +4,8 @@ The generated site includes the TATER installer, the SLOOP editor, the fitted fi
 
 The installer introduces TATER as a framework for taking and creating lessons on an FM-1. The catalog shows each lesson or course with its optional author credit and links to the matching transfer. Authors can follow the [SLOOP lesson guide](CREATE-A-LESSON.md) and share their work through the GitHub issue link when they have repository access. The TATER kit link is for people making builds for other firmware. Use Chrome or Edge with Web MIDI on HTTPS or localhost. Allow MIDI access when prompted. The matching checksums are included in the build artifacts.
 
+For a [lesson made from a performance](AUTHORING.md), the video, captions and song export are authoring inputs. The installer sends the compiled pack. For a private draft, use the [local sender](CREATE-A-LESSON.md#play-it-on-the-fm-1) without submitting it to the catalog.
+
 ## Choose lessons
 
 In step 2, send a whole course as supplied or check **Choose individual lessons or combine courses**. Use **All lessons** or browse by course, creator or lesson. Search narrows the list. Group checkboxes select visible matches in that group. **All lessons** includes the full compatible catalog. The installer keeps catalog and lesson order, shows remaining storage and prevents sending empty or oversized collections. Older formats remain available through the ordinary course selector.
@@ -15,6 +17,8 @@ In **All lessons**, [KNOB1] and [KNOB2] still jump between consecutive groups by
 Collections require the updated firmware once. The sender checks for support before asking to replace the installed lessons. The FM-1 stores one pack at a time. Export your music before running a lesson that loads a song. [Build a collection offline](CREATE-A-LESSON.md#combine-lessons-from-several-creators) if you have local packs.
 
 ## List a contributed lesson or course
+
+Before listing a contribution, review [what the creator approved for release](AUTHORING.md#prepare-to-share). Check the backing, including muted tracks, and warn in the description if loading it replaces music. Keep private recordings, original exports and backups out of the installer. Link to a public video through [lesson credits](#lesson-credits) if the creator wants one.
 
 Add a record to [the catalog](installer/catalog.json) with a unique ID, title and short description. To show a byline, add the author’s display name and optionally an HTTPS author link. The first entry uses the build’s release pack. For another entry, put its compatible `.tater` file in `port/installer/packs/`. Set `pack` to the filename and `sha256` to the file’s SHA-256 digest. The site builder reads the lesson count from the file and publishes the pack with its own fingerprint. The site lists all authors’ entries and offers the selected pack to the FM-1. Ordinary 30-lesson packs display the original course’s four-part overview. Custom collections always use a generic overview, even with 30 lessons. The FM-1 keeps one active pack at a time.
 

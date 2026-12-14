@@ -12,6 +12,7 @@ This fit includes reusable C player code in [player/](../player/), Python author
 
 | Shared framework | Supplied by each firmware integration |
 | --- | --- |
+| [Lesson workflow](../skills/tater-lesson/SKILL.md), caption import, local transcription, selected frames and review notes | Read-only music export, selection of the intended parts, validation of the packed music and playback checks |
 | Reading numbered steps, hints and replies from Markdown | Names and meanings of the instrument's tracks, pages, dials, effects and musical actions |
 | Layout of cards, strips and outlined controls using the bundled [lesson font](../tools/assets/fonts/) | Drawing the result on its display, reading controls and setting panel lights |
 | Course records, scene bounds, gesture matching and sequencing | Playing notes, observing the musical clock, checking a lesson's conditions and setting up its song |
@@ -40,10 +41,30 @@ python3 -B port/pack_course.py build/example-course.tater
 python3 -B port/experiments/course_schema_check.py
 python3 -B port/experiments/course4_schema_check.py
 python3 -B port/experiments/credits_check.py
+python3 -B port/experiments/test_author_music.py
 ```
 
-[Make a lesson](../port/CREATE-A-LESSON.md) gives the single-lesson command. The [C4 schema regression](../port/experiments/course4_schema_check.py) expects the 30 supplied lessons. The [scene check](../port/experiments/course_scene_check.py) compares the shipped course to its 30 numbered sources. The [panel walk](../port/experiments/course_walk.py) and [unplugged replay](../port/experiments/course_unplugged.py) exercise routes designed for that material. An independent author must test their own prompts and completion conditions.
+[Make a lesson](../port/CREATE-A-LESSON.md) gives the single-lesson command. The [C4 schema regression](../port/experiments/course4_schema_check.py) expects the 30 supplied lessons. The [scene check](../port/experiments/course_scene_check.py) compares the shipped course to its 30 numbered sources. For a new lesson, use [the panel walk with your own sources](../port/AUTHORING.md#review-in-an-emulator). The [unplugged replay](../port/experiments/course_unplugged.py) exercises routes designed for the supplied course.
 
 For a target build, initialize the pinned source with `git submodule update --init firmware`. Follow the [SLOOP fit workflow](../.github/workflows/sloop-fit.yml) for tool versions, dependencies, the patched build, native harnesses, size checks, packaged files and simulated browser installation. Use the [recorded emulator results](../port/COURSE-RESULTS.md) to identify which behavior was exercised on which build. Follow the [physical test procedure](../port/HARDWARE-TRIAL.md) for real USB, panel, sound and persistence checks.
 
-For a change to shared formats, also run `python3 -B -m unittest discover -s tests` **in the main TATER kit**. That suite is maintained there.
+For a change to shared formats, also run `python3 -B -m unittest discover -s tests` **in the main TATER kit**. That suite is maintained there, including the caption, cache and frame-selection tests for [the shared media tool](../tools/tater_media.py).
+
+## Try the music importer
+
+The [music tests](../port/experiments/test_author_music.py) check selections with a separate working edit, missing sections, corrupt data, sound dependencies and an export round trip. To follow the [groove example](../port/CREATE-A-LESSON.md#try-your-own-loop) without connecting an instrument or using a private export, generate an editor-format fixture from the included score. Run from the repository root.
+
+```sh
+mkdir -p build
+python3 -B port/house_one.py build/example-score.bin --editor-song build/example.sloopsong
+SONG=build/example.sloopsong
+python3 -B port/inspect_song.py "$SONG"
+```
+
+Keep that value of `SONG` in place of the example path in the lesson guide. Verify the packed loop, then [try Load and Keep song](../port/AUTHORING.md#review-in-an-emulator) in separate emulator runs. Check the selected music in the [combined pack](../port/CREATE-A-LESSON.md#combine-lessons-from-several-creators) too. This fixture exercises import without testing editor USB export, speech recognition or physical playback.
+
+### Verification scope
+
+With the authoring tools at `c2a2fd8` and firmware from `7fc91d2`, both paths through the five-step example finished in fm1-live 0.4.0. The incorrect key at step 4 did not advance the lesson. **Load** preserved the packed sections and order byte for byte. **Keep song** left the starting loop, sections and order unchanged. The first three seconds of the loaded loop and direct virtual editor playback had the same onset. Their audio samples differed slightly. These are emulator results.
+
+The separate media check used a short narrated test clip with local whisper.cpp and the English Base model. It produced timed cues, reused the transcript on a second pass and recorded a selected frame. For another recording, verify its own controls, sound and timing.

@@ -98,6 +98,17 @@ Provide reproducible build, test, pack and send instructions in the fit, plus it
 Then a person, on a real FM-1. The robot always turns exactly the clicks written and never overshoots, so it does
 not find what a hand finds.
 
+## Enable assisted lesson authoring
+
+One small test lesson can be enough for a new fit. The [video workflow](LESSONS.md#make-a-lesson-from-a-video) runs on the author’s computer. It adds no video decoder or transcription model to the FM-1.
+
+1. **Reuse the shared files.** Keep [the lesson instructions](../skills/tater-lesson/SKILL.md), [media reference](../skills/tater-lesson/references/media.md) and [media tool](../tools/tater_media.py) together. Preserve the `.agents/skills/tater-lesson` and `.claude/skills/tater-lesson` links. Point assistants directly to the instructions if a checkout loses the links. Keep `build/` ignored.
+2. **Describe the fit in `port/AUTHORING.md`.** Link the author guide, vocabulary, packer, checks and safe installation path. State which musical results the player can detect. If it cannot load an export, teach a supported gesture from narration and explain the limitation.
+3. **If you support exported music**, document a read-only export path. Inspect files offline, distinguish working edits from saved material, isolate the requested music and report missing sounds. Check the decoded pack against that selection. Explain what a setup overwrites and give the learner a way to decline before it runs.
+4. **Try a short narrated example.** Start with supplied captions, then test local transcription if available. Check prompt fit, an incorrect action, success and a safe exit. Compare the actual musical result separately. For collections, verify the correct backing after reordering lessons. Record the limits of the checks and keep raw recordings and evidence private.
+
+For SLOOP, follow [the fitted workflow](../port/AUTHORING.md) and [offline music checks](BUILDING-TATER.md#try-the-music-importer).
+
 ## When the firmware's next version comes
 
 1. Update the pinned submodule and reapply the patches, or update the recorded snapshot and its manifest. Review the marked changes and rebuild the stock baseline for the new version.

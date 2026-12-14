@@ -13,6 +13,7 @@ See [Building TATER](BUILDING-TATER.md#implementation-and-verification) for the 
 | Component | Shared framework | Firmware integration |
 | --- | --- | --- |
 | Player | [C readers and input helpers](../player/) validate records and scenes, match gestures and interpret sequence data. | The runtime owns the lesson lifecycle, rendering, panel routing, observations of musical state, audio and persistent storage. |
+| From performance to lesson | The [authoring workflow](../skills/tater-lesson/SKILL.md) guides a coding assistant. The [media tool](../tools/tater_media.py) prepares local transcripts and selected frames for review on the computer. | The integration defines how to export and inspect music, resolve sound dependencies and verify what plays. The FM-1 receives the compiled lesson and supported resources. |
 | Lesson source | [Python tools](../tools/) read numbered Markdown steps, lay out text and controls, and encode course data. | The packer defines accepted words, checks and resources and writes the wire format the device accepts. |
 | Teaching and verification | The kit includes host-side gesture and sequence interpreters and [shared format tests](https://github.com/davydegravy/tater-fm1/tree/main/tests) for the shared formats. | Computer-led lessons, simulated panel actions, display captures, and the means of sending lessons depend on the fit. |
 
