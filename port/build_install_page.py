@@ -17,6 +17,7 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 PORT = ROOT / "port"
 STOCK = ROOT / "firmware"
+INSTALLER_URL = "https://davydegravy.github.io/tater-sloop2/webapp/installer/"
 sys.path[:0] = [str(ROOT / "tools"), str(PORT), str(STOCK / "tools")]
 from fm1pkg_make import enc, crc16, KEY, FLASH_SIZE
 from house_one import validate_song
@@ -270,6 +271,9 @@ def build(firmware, course, sums, output):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ffcba4">
 <title>Install TATER for SLOOP 2.8.5</title>
+<meta name="description" content="Install TATER for SLOOP 2.8.5 on the M-VAVE FM-1. Learn to make a song in 30 interactive lessons, available in English and French.">
+<meta name="google-site-verification" content="mZYUYP5fG5a_k2BRipwNVD2dK45-sv5BWDoRkb3FX6A">
+<link rel="canonical" href="{INSTALLER_URL}">
 <link rel="icon" type="image/png" sizes="64x64" href="tater-icon.png">
 <link rel="stylesheet" href="installer.css">
 </head>
@@ -291,6 +295,11 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.register("../sw.js").c
         if credit not in html:
             raise ValueError(f"required upstream credit missing: {credit}")
     page.write_text(html)
+    (page.parent / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        f'  <url><loc>{INSTALLER_URL}</loc></url>\n'
+        '</urlset>\n')
     # Keep old author-page bookmarks working without linking from the installer.
     credits = (assets / "credits.html").read_text()
     (page.parent / "credits.html").write_text(replace_one(credits, "__AUTHOR_CREDITS__", "\n".join(map(credits_section, courses))))
