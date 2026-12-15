@@ -4,7 +4,7 @@
 // https, so Web MIDI asks as usual (a downloaded file on Android opens as content://, where Chrome refuses MIDI).
 // Online the network always wins (the page as published, never an old one); the copy is only the fallback.
 // A new site (any file changed) is a new sw.js: the new copy replaces the old one.
-const STAMP = "9bf3d80439a9cb00576e";                          // version + a hash of the files
+const STAMP = "18ec8e389d3cf087f745";                          // version + a hash of the files
 const CACHE = "tater-sloop2-site-" + STAMP;
 const FILES = ["editor/", "editor/FUKIAI-LICENSE.txt", "editor/fukiai.ttf", "editor/preview-worklet.js", "editor/preview.js", "editor/sloop-preview.wasm", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "installer/", "sloop.webmanifest", "../firmware/tater-f290b1121f04.fwsc", "../firmware/lessons-a6aa3607a4c0.tater", "../firmware/lessons-419ff6884203.tater", "../firmware/SHA256SUMS", "editor/sloop-editor.html", "installer/boot.js", "installer/course.js", "installer/page.js", "installer/runtime.js", "installer/installer.css", "installer/tater.png", "installer/tater-icon.png", "installer/lesson-sans.woff", "installer/credits.html", "installer/screens/melody.png", "installer/screens/drums.png", "installer/screens/notes.png", "installer/screens/effects.png"];                          // relative to this file
 const KEEP = new Set(FILES.map((f) => new URL(f, self.location).href));
