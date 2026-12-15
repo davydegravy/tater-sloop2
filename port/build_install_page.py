@@ -192,8 +192,6 @@ def pack_choice(course, *, checked):
 def catalog_article(course):
     title_id = "catalog-" + course["id"]
     author = escape(course["author"])
-    if course["authorUrl"]:
-        author = f'<a href="{escape(course["authorUrl"])}">{author}</a>'
     byline = f'<p class="catalog-meta">By {author}</p>' if author else ""
     outline = course_outline(course)
     if outline:
@@ -202,10 +200,7 @@ def catalog_article(course):
   <p class="pack-details">{escape(course["details"])}</p>
   <h3 id="{title_id}">{escape(course["title"])}</h3>{byline}
   <p>{escape(course["description"])}</p>
-  <div class="pack-actions">
-    <a class="action" href="?pack={course["id"]}#tater-course" data-course-id="{course["id"]}" aria-describedby="{title_id}">Choose pack</a>
-    <a class="course-credits" href="credits.html#credits-{course["id"]}" aria-describedby="{title_id}">Lesson credits</a>
-  </div>{outline}
+  <a class="action" href="?pack={course["id"]}#tater-course" data-course-id="{course["id"]}" aria-describedby="{title_id}">Choose pack</a>{outline}
 </article>'''
 
 
@@ -279,7 +274,6 @@ def build(firmware, course, sums, output):
     body = replace_one(body, "__PACK_CHOICES__", "\n".join(
         pack_choice(c, checked=(i == 0)) for i, c in enumerate(courses)))
     body = replace_one(body, "__SELECTED_DESCRIPTION__", escape(default_course["description"]))
-    body = replace_one(body, "__SELECTED_CREDITS__", f'credits.html#credits-{default_course["id"]}')
     body = replace_one(body, "__COURSE_OUTLINES__", "\n".join(
         course_outline(c, selectable=True, hidden=(i != 0)) for i, c in enumerate(courses)))
     commit = os.environ.get("GITHUB_SHA", "")
@@ -320,6 +314,7 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.register("../sw.js").c
         if credit not in html:
             raise ValueError(f"required upstream credit missing: {credit}")
     page.write_text(html)
+    # Keep old author-page bookmarks working without linking from the installer.
     credits = (assets / "credits.html").read_text()
     (page.parent / "credits.html").write_text(replace_one(credits, "__AUTHOR_CREDITS__", "\n".join(map(credits_section, courses))))
     installer_files = ["boot.js", "course.js", "page.js", "runtime.js", "installer.css", "tater.png", "tater-icon.png", "lesson-sans.woff"]

@@ -214,29 +214,35 @@
                "named part, lesson range and short description in " + where + ": " + item.textContent);
       });
     }
+    const authorOnly = () => !document.querySelector('a[href*="credits.html"], [data-lesson-action="credits"]') &&
+      !/\bcredits?\b/i.test(document.body.innerText);
+    assert(authorOnly() && !decodeURIComponent(authoring.querySelector('[data-lesson-action="share"]').href).includes("credits"),
+           "plain author names without lesson credit links or submission prompts");
+    // Old bookmarks should still work without a link from the installer.
     const creditsFile = await nativeFetch("credits.html");
-    assert(creditsFile.ok, "credits page available from installer");
+    assert(creditsFile.ok, "previous author page URL still works");
     const credits = new DOMParser().parseFromString(await creditsFile.text(), "text/html");
     assert(credits.querySelector('a[href="./#tater-course"]'), "credits page returns to step 2");
     const offline = await (await nativeFetch("../sw.js")).text();
     assert(JSON.parse(offline.match(/^const FILES = (\[[^\n]+?\]);/m)[1]).includes("installer/credits.html"),
            "credits page is available offline");
-    const creditsHref = c => "credits.html#credits-" + c.id;
+    assert(credits.querySelector("h1").textContent === "Lesson authors", "bookmarked author page title");
     for (const [i, course] of courses.entries()) {
       const link = courseLinks[i], article = link.closest("article"), option = choices.elements[i];
       const metadata = article.querySelector(".catalog-meta");
       const details = article.querySelector(".pack-details").textContent;
       assert(link.dataset.courseId === course.id && link.hash === "#tater-course" && link.search === "?pack=" + course.id &&
              article.querySelector("h3").innerText === course.title && details.startsWith(countLabel(course)) &&
-             (!course.author || metadata?.innerText === "By " + course.author),
+             (!course.author || (metadata?.innerText === "By " + course.author && !metadata.querySelector("a"))) &&
+             article.querySelectorAll("a").length === 1,
              "pack listing and attribution: " + course.title);
       assert(option.type === "radio" && option.value === course.id && option.getClientRects().length &&
              option.labels[0].querySelector("strong").textContent === course.title &&
-             option.labels[0].textContent.includes(details) && option.labels[0].textContent.includes(course.author),
+             option.labels[0].textContent.includes(details) && !option.labels[0].querySelector("a") &&
+             (!course.author || option.labels[0].querySelector(".pack-name span")?.textContent === "By " + course.author),
              "visible pack choice: " + course.title);
       const section = credits.getElementById("credits-" + course.id);
-      assert(article.querySelector("a.course-credits")?.getAttribute("href") === creditsHref(course) &&
-             section?.querySelector("h2")?.textContent.startsWith(course.title + " · " + details) &&
+      assert(section?.querySelector("h2")?.textContent.startsWith(course.title + " · " + details) &&
              section.querySelector('a[href="./?pack=' + course.id + '#tater-course"]'), "pack credits for " + course.title);
       assert(offline.includes(course.course.slice(3)), "offline pack: " + course.title);
       if ([first, one, french].includes(course)) {
@@ -272,8 +278,7 @@
       if (course === first) checkParts(overview, "selected starter course");
       else if (course === french) checkParts(overview, "French selection");
       else if (overview) return false;
-      return checkedId() === course.id && summary.innerText === course.description &&
-             el("selected-credits").getAttribute("href") === creditsHref(course);
+      return checkedId() === course.id && summary.innerText === course.description && authorOnly();
     };
     assert(document.documentElement.scrollWidth <= innerWidth + 1, "pack choices fit on screen");
     if (location.search.startsWith("?pack=")) {
@@ -408,9 +413,7 @@
         link.addEventListener("click", e => e.preventDefault(), {once:true});
         link.click();
       };
-      clickOnly(el("selected-credits"));
-      assert(events().includes("tater-lessons:sloop2/credits/browser-fixture"), "selected lesson credits");
-      for (const action of ["lesson-guide", "video-guide", "authoring-tools", "share", "credits"]) {
+      for (const action of ["lesson-guide", "video-guide", "authoring-tools", "share"]) {
         clickOnly(document.querySelector(`[data-lesson-action="${action}"]`));
         assert(events().includes("tater-lessons:sloop2/" + action), "link count for " + action);
       }

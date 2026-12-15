@@ -2,13 +2,13 @@
 
 [Open the TATER installer](https://davydegravy.github.io/tater-sloop2/webapp/installer/) · [Read the backup and recovery steps first](#firmware-and-course)
 
-The generated site includes the TATER installer, the SLOOP editor, the fitted firmware, its lesson packs, licences and credits. The firmware and each lesson pack have SHA-256 fingerprints. The page keeps each file with its own fingerprinted name, including in the offline cache. CI links the page to the source commit that built it.
+The generated site includes the TATER installer, the SLOOP editor, the fitted firmware, its lesson packs, licences and attribution. The firmware and each lesson pack have SHA-256 fingerprints. The page keeps each file with its own fingerprinted name, including in the offline cache. CI links the page to the source commit that built it.
 
-The installer introduces TATER as a framework for taking and creating lessons on an FM-1. The catalog shows each lesson or course with its optional author credit and links to the matching transfer. Authors can follow the [SLOOP lesson guide](CREATE-A-LESSON.md) and share their work through the GitHub issue link when they have repository access. The TATER kit link is for people making builds for other firmware. Use Chrome or Edge with Web MIDI on HTTPS or localhost. Allow MIDI access when prompted. The matching checksums are included in the build artifacts.
+The installer introduces TATER as a framework for taking and creating lessons on an FM-1. The catalog shows each lesson or course with its author’s name when supplied and links to the matching transfer. Authors can follow the [SLOOP lesson guide](CREATE-A-LESSON.md) and share their work through the GitHub issue link when they have repository access. The TATER kit link is for people making builds for other firmware. Use Chrome or Edge with Web MIDI on HTTPS or localhost. Allow MIDI access when prompted. The matching checksums are included in the build artifacts.
 
 ## Choose a lesson pack
 
-Step 2 lists three separate packs by Davy DeGravy. The installer stays in English. Select a pack to see its description, credits and any course outline. You can share the resulting address. Opening a link selects the pack without sending it.
+Step 2 lists three separate packs by Davy DeGravy. The installer stays in English. Select a pack to see its description and any course outline. You can share the resulting address. Opening a link selects the pack without sending it.
 
 | Pack | Contents |
 | --- | --- |
@@ -22,7 +22,7 @@ If your FM-1 already runs this version of TATER for SLOOP 2.8.5, use step 2 alon
 
 ## List a contributed lesson or course
 
-Keep the submitted lesson source, music attribution and permission to publish with the contribution. Add a record to [the catalog](installer/catalog.json) with a unique ID, title and short description. Use `author` for the approved public name and optionally `authorUrl` for an HTTPS link. The optional `language` is a display name. These fields apply only to that pack. The catalog generates the step 2 choices, browse entries, credits and direct links in the same order. A new submission needs no HTML or JavaScript changes.
+Keep the submitted lesson source, music attribution and permission to publish with the contribution. Add a record to [the catalog](installer/catalog.json) with a unique ID, title and short description. Use `author` for the approved public name. The installer shows it as plain text in both step 2 and the catalog. The optional `language` is a display name. These fields apply only to that pack. The catalog generates the step 2 choices, browse entries and direct links in the same order. A new submission needs no HTML or JavaScript changes.
 
 The first entry uses the build’s release pack. For another entry, put its compatible `.tater` file in `port/installer/packs/`. Set `pack` to the filename and `sha256` to the file’s SHA-256 digest. The site builder reads the lesson count from the file and publishes the pack with its own fingerprint. The site lists all authors’ entries and offers the selected pack to the FM-1. On the current firmware, packs with exactly 30 lessons display the original course’s four-part overview. Other pack sizes use the generic overview. The FM-1 keeps one active pack at a time.
 
@@ -40,15 +40,15 @@ For example, to list the [one-key lesson](CREATE-A-LESSON.md), copy `first-key.t
 }
 ```
 
-Replace the example name with the credit supplied by the contributor. Rebuild the site as described below. The resulting link ends in `?pack=first-key#tater-course`. Check that this entry shows one lesson, that any author and video links open the right pages, and that selecting it offers its own pack. When you revise it, replace the file and update the digest.
+Replace the example name with the contributor’s chosen name. Rebuild the site as described below. The resulting link ends in `?pack=first-key#tater-course`. Check that the entry shows the author’s name and one lesson, and that selecting it offers its own pack. When you revise it, replace the file and update the digest.
 
 A catalog entry can also include a `series` name, shown in parentheses after the lesson count, and a `parts` list. Each part has a `title`, a one-sentence `description`, and the number of `lessons` in that part. The builder uses those counts to show ranges and checks that they add up to the number of lessons in the pack. The catalog and setup page both display the outline.
 
-## Lesson credits
+## Author names and existing bookmarks
 
 For a contributed pack such as `my-course.tater`, place its matching `my-course.credits.json` beside it in `port/installer/packs/`. For the release pack, put the matching credits file beside the release binary passed to the site builder. [Create a lesson](CREATE-A-LESSON.md) explains how to write the credits and build both files.
 
-The selected course and each catalog listing link to their own section of the **Lesson credits** page. A contributor can introduce themselves, credit specific lesson numbers or the whole course, and link their YouTube channel or individual videos. The credits page can be read offline. Opening YouTube requires an internet connection. A catalog entry may include a short `origin` note about where the lessons came from, even if no individual author is listed.
+The installer shows just the author’s name so there’s no suggestion that a lesson requires payment. Earlier bookmarks still open the **Lesson authors** page. It preserves the pack’s `origin` note, optional `authorUrl`, contributor introductions and video links. The installer has no links to that page.
 
 ## Firmware and course
 
@@ -66,10 +66,10 @@ If a lesson needs a feature missing from the installed firmware, the installer d
 
 On the SLOOP dashboard, `firmware-download` counts clicks on either the installer’s own firmware file or the GitHub mirror. It does not confirm that the file was saved or installed. GitHub counts only requests for its release asset, including ones started directly on GitHub. For a new firmware build, update the release URL and SHA-256 in `port/build_install_page.py` together. Unmatched builds link only to their own packaged file.
 
-Only the public installer at `https://davydegravy.github.io/tater-sloop2/webapp/installer/` and its `index.html` address send counts. Local copies, the editor and the credits page send none.
+Only the public installer at `https://davydegravy.github.io/tater-sloop2/webapp/installer/` and its `index.html` address send counts. Local copies, the editor and the author page send none.
 
 - In [TATER for SLOOP 2.8.5](https://tater-sloop2.goatcounter.com/), look for the installer path to see visits. Filter for `install-done` to see completed firmware transfers. Filter for `lessons-sent/` to see successful sends by catalog ID. Sending all 30 lessons of Learn How to Make a Song gives one `lessons-sent/make-a-song` event.
-- In [TATER Lessons](https://tater-lessons.goatcounter.com/), filter for `sloop2/` to see which sections people reached, which packs they chose and which links they followed for credits, writing and sharing. Each section counts once per page load. The default selection counts only if someone explicitly chooses it. Filter for `sloop2/send-done/` to see completed sends. Both dashboards show the same successful transfers, so use either total on its own.
+- In [TATER Lessons](https://tater-lessons.goatcounter.com/), filter for `sloop2/` to see which sections people reached, which packs they chose and which links they followed for writing and sharing. Each section counts once per page load. The default selection counts only if someone explicitly chooses it. Filter for `sloop2/send-done/` to see completed sends. Both dashboards show the same successful transfers, so use either total on its own.
 
 The `install-` and `send-` events distinguish a button press (`attempt`), approval in the dialog (`confirmed`), cancellation (`cancelled`), an error (`failed`) and success (`done`). An attempt can fail before the dialog opens. A retry is a new attempt. Firmware success means the loader finished the transfer. Lesson success means the FM-1 confirmed the save. The page cannot tell whether a learner later started or finished a lesson.
 

@@ -44,7 +44,7 @@ def build_guest_site(site, temporary):
     ]}))
     catalog = assets / "catalog.json"
     entries = json.loads(catalog.read_text())
-    entries.append(dict(id=GUEST_ID, title="Playing a phrase", author="Guest author",
+    entries.append(dict(id=GUEST_ID, title="Playing a phrase", author="Guest author", authorUrl="https://example.org/author",
                         description="One lesson for the private browser test.",
                         pack="browser-fixture.tater", sha256=builder.digest(guest)))
     catalog.write_text(json.dumps(entries))
@@ -164,7 +164,7 @@ def main():
         run_browser(build_guest_site(site, Path(temporary)), args.chrome, "?guest")
     print("Chrome fake MIDI passed: both supported m-bootloader chips, incompatible device refusal,"
           " in-page confirmation and cancellation, marker-free firmware reads, verified lesson status after restart,"
-          " responsive next-step handoff, four-part course overview, optional lesson-specific author and video credits, exact English, One Step Early, French and guest transfers, wrong file rejection, existing progress and interrupted transfer retry,"
+          " responsive next-step handoff, four-part course overview, plain bylines and bookmarked author pages, exact English, One Step Early, French and guest transfers, wrong file rejection, existing progress and interrupted transfer retry,"
           " intercepted GoatCounter visits and outcomes, local exclusion and blocked analytics.")
 
 

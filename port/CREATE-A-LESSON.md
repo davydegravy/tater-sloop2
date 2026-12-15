@@ -43,7 +43,7 @@ python3 -B port/experiments/course_scene_check.py --french port/installer/packs/
 shasum -a 256 port/installer/packs/make-a-song-fr.tater
 ```
 
-The French pack carries its own [accented font](french_font.py), derived from the bundled [lesson font](../tools/assets/fonts/). The firmware accepts 95 printable positions per face. This edition uses spare punctuation positions for **é è ê à â î ù ç É À Ç**. Type the accented letters directly. The packer rejects unsupported characters and displaced punctuation. Generated contributor cards use the default font, so the French course keeps its credits on the install page. The regular pack command still builds the original English course.
+The French pack carries its own [accented font](french_font.py), derived from the bundled [lesson font](../tools/assets/fonts/). The firmware accepts 95 printable positions per face. This edition uses spare punctuation positions for **é è ê à â î ù ç É À Ç**. Type the accented letters directly. The packer rejects unsupported characters and displaced punctuation. Generated contributor cards use the default font, so the installer shows the French course author’s name. The regular pack command still builds the original English course.
 
 ## Use music in a lesson
 
@@ -74,7 +74,7 @@ Add one entry to the `credits` array for each contributor. Only `name` is requir
 | `channel` | An optional YouTube channel link, such as `https://www.youtube.com/@your-handle`. |
 | `videos` | An optional list of objects, each with a `title` and a direct YouTube video `url`. |
 
-The FM-1 shows these pages after your authored steps, including any cheat sheet. The learner presses **[OCT+]** to read each page and continue to the usual lesson-complete screen. Video cards show a short YouTube address a learner can type on another device. The FM-1 does not play videos. Published course credits on the installer have clickable links and keep the original introduction and video titles when their lettering is unavailable on the FM-1.
+The FM-1 shows these pages after your authored steps, including any cheat sheet. The learner presses **[OCT+]** to read each page and continue to the usual lesson-complete screen. Video cards show a short YouTube address a learner can type on another device. The FM-1 does not play videos. The installer lists the author’s name beside the pack.
 
 ## Play it on the FM-1
 

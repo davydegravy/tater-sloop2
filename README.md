@@ -64,7 +64,7 @@ You can make an interactive companion lesson for your videos and put an installa
 
 Your viewers can watch you make something, then pick up their FM-1 and learn how to make it themselves.
 
-Your lesson can include your name, credits and a short address for your original video on the FM-1. The installer can display clickable links to your videos and YouTube channel.
+The installer shows your name alongside your pack. On the FM-1, your lesson can include a short address for your original video.
 
 ## Under the potato
 
