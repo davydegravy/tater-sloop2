@@ -4,11 +4,11 @@
 
 The generated site includes the TATER installer, the SLOOP editor, the fitted firmware, its lesson packs, licences and attribution. The firmware and each lesson pack have SHA-256 fingerprints. The page keeps each file with its own fingerprinted name, including in the offline cache. CI links the page to the source commit that built it.
 
-The installer introduces TATER as a framework for taking and creating lessons on an FM-1. The catalog shows each lesson or course with its author’s name when supplied and links to the matching transfer. Authors can follow the [SLOOP lesson guide](CREATE-A-LESSON.md) and share their work through the GitHub issue link when they have repository access. The TATER kit link is for people making builds for other firmware. Use Chrome or Edge with Web MIDI on HTTPS or localhost. Allow MIDI access when prompted. The matching checksums are included in the build artifacts.
+The installer introduces TATER as a framework for taking and creating lessons on an FM-1. Step 2 brings browsing and sending together in a single list. Older `#lesson-catalog` bookmarks land on the same choices. Authors can follow the [SLOOP lesson guide](CREATE-A-LESSON.md) and share their work through the GitHub issue link when they have repository access. The TATER kit link is for people making builds for other firmware. Use Chrome or Edge with Web MIDI on HTTPS or localhost. Allow MIDI access when prompted. The matching checksums are included in the build artifacts.
 
 ## Choose a lesson pack
 
-Step 2 lists three separate packs by Davy DeGravy. The installer stays in English. Select a pack to see its description and any course outline. You can share the resulting address. Opening a link selects the pack without sending it.
+Step 2 lists three separate packs by Davy DeGravy. The installer stays in English. Select a pack to read its description. If it has a **Course outline**, expand it to see the lesson ranges and topics. You can share the resulting address. Opening a link selects the pack without sending it.
 
 | Pack | Contents |
 | --- | --- |
@@ -22,7 +22,7 @@ If your FM-1 already runs this version of TATER for SLOOP 2.8.5, use step 2 alon
 
 ## List a contributed lesson or course
 
-Keep the submitted lesson source, music attribution and permission to publish with the contribution. Add a record to [the catalog](installer/catalog.json) with a unique ID, title and short description. Use `author` for the approved public name. The installer shows it as plain text in both step 2 and the catalog. The optional `language` is a display name. These fields apply only to that pack. The catalog generates the step 2 choices, browse entries and direct links in the same order. A new submission needs no HTML or JavaScript changes.
+Keep the submitted lesson source, music attribution and permission to publish with the contribution. Add a record to [the catalog](installer/catalog.json) with a unique ID, title and short description. Use `author` for the approved public name. The installer shows it as plain text in step 2. The optional `language` is a display name. These fields apply only to that pack. The choices in step 2 follow the order of the catalog. A new submission needs no HTML or JavaScript changes.
 
 The first entry uses the build’s release pack. For another entry, put its compatible `.tater` file in `port/installer/packs/`. Set `pack` to the filename and `sha256` to the file’s SHA-256 digest. The site builder reads the lesson count from the file and publishes the pack with its own fingerprint. The site lists all authors’ entries and offers the selected pack to the FM-1. On the current firmware, packs with exactly 30 lessons display the original course’s four-part overview. Other pack sizes use the generic overview. The FM-1 keeps one active pack at a time.
 
@@ -42,7 +42,7 @@ For example, to list the [one-key lesson](CREATE-A-LESSON.md), copy `first-key.t
 
 Replace the example name with the contributor’s chosen name. Rebuild the site as described below. The resulting link ends in `?pack=first-key#tater-course`. Check that the entry shows the author’s name and one lesson, and that selecting it offers its own pack. When you revise it, replace the file and update the digest.
 
-A catalog entry can also include a `series` name, shown in parentheses after the lesson count, and a `parts` list. Each part has a `title`, a one-sentence `description`, and the number of `lessons` in that part. The builder uses those counts to show ranges and checks that they add up to the number of lessons in the pack. The catalog and setup page both display the outline.
+A catalog entry can also include a `series` name, shown in parentheses after the lesson count, and a `parts` list. Each part has a `title`, a one-sentence `description`, and the number of `lessons` in that part. The builder uses those counts to show ranges and checks that they add up to the number of lessons in the pack. The outline appears below the selected pack’s description.
 
 ## Author names and existing bookmarks
 

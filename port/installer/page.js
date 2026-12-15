@@ -106,16 +106,6 @@ export function attachTater(api, spec) {
     const course = courses.find(c => c.id === event.target.value);
     if (course && !api.busy()) selectCourse(course, true);
   });
-  for (const link of document.querySelectorAll("a[data-course-id]")) {
-    link.addEventListener("click", event => {
-      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      if (api.busy()) return;
-      selectCourse(courses.find(c => c.id === link.dataset.courseId), true);
-      courseStep.scrollIntoView({block: "start"});
-      courseTitle.focus({preventScroll: true});
-    });
-  }
   installCount();
   for (const id of ["firmware-download", "firmware-mirror"])
     el(id)?.addEventListener("click", () => installCount("firmware-download"));
@@ -128,7 +118,7 @@ export function attachTater(api, spec) {
         lessonCount("view/" + target.id);
       }
     });
-    for (const id of ["tater-course", "lesson-catalog", "create-lessons"]) {
+    for (const id of ["tater-course", "create-lessons"]) {
       if (el(id)) views.observe(el(id));
     }
   }

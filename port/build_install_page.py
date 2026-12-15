@@ -165,10 +165,9 @@ def load_catalog(assets, release_image, *, release_path=None):
     return courses, images
 
 
-def course_outline(course, *, selectable=False, hidden=False):
+def course_outline(course, *, hidden):
     if not course["parts"]:
         return ""
-    attrs = f' data-parts-for="{course["id"]}"' if selectable else ""
     items, start = [], 1
     for part in course["parts"]:
         end = start + part["lessons"] - 1
@@ -176,8 +175,9 @@ def course_outline(course, *, selectable=False, hidden=False):
         items.append(f'<li><strong>{escape(part["title"])}</strong> <small>({span})</small>'
                      f'<span>{escape(part["description"])}</span></li>')
         start = end + 1
-    return (f'<ol class="course-parts" aria-label="Course outline"{attrs}{" hidden" if hidden else ""}>'
-            + "".join(items) + "</ol>")
+    return (f'<details data-parts-for="{course["id"]}"{" hidden" if hidden else ""}>'
+            '<summary>Course outline</summary><ol class="course-parts">'
+            + "".join(items) + "</ol></details>")
 
 
 def pack_choice(course, *, checked):
@@ -187,21 +187,6 @@ def pack_choice(course, *, checked):
     <span class="pack-name"><strong>{escape(course["title"])}</strong>{byline}</span>
     <span class="pack-details">{escape(course["details"])}</span>
   </label>'''
-
-
-def catalog_article(course):
-    title_id = "catalog-" + course["id"]
-    author = escape(course["author"])
-    byline = f'<p class="catalog-meta">By {author}</p>' if author else ""
-    outline = course_outline(course)
-    if outline:
-        outline = f'<details><summary>Course outline</summary>{outline}</details>'
-    return f'''<article class="catalog-entry" aria-labelledby="{title_id}">
-  <p class="pack-details">{escape(course["details"])}</p>
-  <h3 id="{title_id}">{escape(course["title"])}</h3>{byline}
-  <p>{escape(course["description"])}</p>
-  <a class="action" href="?pack={course["id"]}#tater-course" data-course-id="{course["id"]}" aria-describedby="{title_id}">Choose pack</a>{outline}
-</article>'''
 
 
 def credits_section(course):
@@ -270,12 +255,11 @@ def build(firmware, course, sums, output):
     mirror = (f' · <a id="firmware-mirror" href="{RELEASE_URL}" download rel="noreferrer">GitHub mirror</a>'
               if digest(pkg) == RELEASE_SHA256 else "")
     body = replace_one(body, "__FIRMWARE_MIRROR__", mirror)
-    body = replace_one(body, "__COURSE_CATALOG__", "\n".join(catalog_article(c) for c in courses))
     body = replace_one(body, "__PACK_CHOICES__", "\n".join(
         pack_choice(c, checked=(i == 0)) for i, c in enumerate(courses)))
     body = replace_one(body, "__SELECTED_DESCRIPTION__", escape(default_course["description"]))
     body = replace_one(body, "__COURSE_OUTLINES__", "\n".join(
-        course_outline(c, selectable=True, hidden=(i != 0)) for i, c in enumerate(courses)))
+        course_outline(c, hidden=(i != 0)) for i, c in enumerate(courses)))
     commit = os.environ.get("GITHUB_SHA", "")
     if re.fullmatch("[0-9a-f]{40}", commit):
         source = 'href="https://github.com/davydegravy/tater-sloop2"'

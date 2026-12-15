@@ -125,7 +125,7 @@
     const q = visits[0].url.searchParams;
     assert([...q.keys()].sort().join() === "p,r,rnd,t" && q.get("p") === publicPath &&
            q.get("t") === document.title && q.get("r") === "https://example.org", "no private URLs in visit");
-    for (const id of ["tater-course", "lesson-catalog", "create-lessons"])
+    for (const id of ["tater-course", "create-lessons"])
       assert(events().filter(e => e === "tater-lessons:sloop2/view/" + id).length <= 1, "one view per section");
   }
   async function check() {
@@ -188,10 +188,12 @@
            "live CoralFlower installer");
     assert(document.querySelector('a[href="https://github.com/davydegravy/tater-fm1"]'), "TATER toolkit");
     assert(authoring.querySelector('a[href^="https://github.com/davydegravy/tater-sloop2/issues/new"]'), "submit a lesson");
-    const catalog = el("lesson-catalog"), choices = el("pack-choices"), summary = el("selected-description");
+    const choices = el("pack-choices"), summary = el("selected-description");
     assert(!events().some(e => e.includes("/selected/")), "default pack is not an explicit choice");
     assert(document.querySelector("footer").textContent.includes("GoatCounter"), "counter disclosure");
-    assert(catalog && document.querySelector('a[href="#lesson-catalog"]'), "browse published lessons");
+    assert(el("tater-course").contains(choices) && choices.contains(el("lesson-catalog")) &&
+           document.querySelector('.section-links a[href="#tater-course"]') &&
+           !document.querySelector(".catalog-list, a[data-course-id]"), "one pack list, including the old bookmark");
     assert(choices instanceof HTMLFieldSetElement && !document.querySelector('input[type="file"]'), "published pack selection");
     const one = courses.find(c => c.id === "one-step-early");
     const french = courses.find(c => c.id === "make-a-song-fr");
@@ -200,11 +202,9 @@
     assert(one?.title === "One Step Early" && one.count === 1 && one.author === first.author, "standalone groove");
     assert(french?.count === 30 && french.author === first.author, "French course");
     assert(new Set([first.courseSHA, one.courseSHA, french.courseSHA]).size === 3, "three independent packs");
-    const courseLinks = [...catalog.querySelectorAll('a[data-course-id]')];
-    assert(courseLinks.length === courses.length && choices.elements.length === courses.length, "all published packs");
+    assert(choices.elements.length === courses.length, "all published packs");
     const countLabel = course => course.count + (course.count === 1 ? " lesson" : " lessons");
     const parts = ["your first beat", "notes and chords", "effects and sound", "make a song"];
-    const partList = container => [...container.querySelectorAll("ol.course-parts")].find(list => list.getClientRects().length);
     function checkParts(list, where) {
       assert(list && list.children.length === 4, "four course parts in " + where);
       [...list.children].forEach((item,i) => {
@@ -228,18 +228,12 @@
            "credits page is available offline");
     assert(credits.querySelector("h1").textContent === "Lesson authors", "bookmarked author page title");
     for (const [i, course] of courses.entries()) {
-      const link = courseLinks[i], article = link.closest("article"), option = choices.elements[i];
-      const metadata = article.querySelector(".catalog-meta");
-      const details = article.querySelector(".pack-details").textContent;
-      assert(link.dataset.courseId === course.id && link.hash === "#tater-course" && link.search === "?pack=" + course.id &&
-             article.querySelector("h3").innerText === course.title && details.startsWith(countLabel(course)) &&
-             (!course.author || (metadata?.innerText === "By " + course.author && !metadata.querySelector("a"))) &&
-             article.querySelectorAll("a").length === 1,
-             "pack listing and attribution: " + course.title);
+      const option = choices.elements[i], label = option.labels[0];
+      const details = label.querySelector(".pack-details").textContent;
+      assert(details.startsWith(countLabel(course)), "lesson count for " + course.title);
       assert(option.type === "radio" && option.value === course.id && option.getClientRects().length &&
-             option.labels[0].querySelector("strong").textContent === course.title &&
-             option.labels[0].textContent.includes(details) && !option.labels[0].querySelector("a") &&
-             (!course.author || option.labels[0].querySelector(".pack-name span")?.textContent === "By " + course.author),
+             label.querySelector("strong").textContent === course.title && !label.querySelector("a") &&
+             (!course.author || label.querySelector(".pack-name span")?.textContent === "By " + course.author),
              "visible pack choice: " + course.title);
       const section = credits.getElementById("credits-" + course.id);
       assert(section?.querySelector("h2")?.textContent.startsWith(course.title + " · " + details) &&
@@ -250,16 +244,10 @@
                section.querySelector(".credit-scope")?.textContent === (course === one ? "Lesson 1" : "All 30 lessons"),
                "Davy DeGravy credited for every lesson");
         assert(details.includes(course === french ? "French (Français)" : "English"), "language for " + course.title);
-        if (course === one) assert(!article.querySelector(".course-parts"), "single lesson has no course outline");
-        else article.querySelector("summary").click();
       }
-      if (course === french) checkParts(partList(article), "French catalogue entry");
-      if (course === first) {
-        checkParts(partList(article), "course catalogue");
-        assert(section.textContent.includes("Teachie Beachie"), "origin of the starter series");
-      }
+      if (course === first) assert(section.textContent.includes("Teachie Beachie"), "origin of the starter series");
       if (course.id === "browser-fixture") {
-        assert(!partList(article) && !article.textContent.includes("Teachie Beachie"), "guest listing has its own identity");
+        assert(!label.textContent.includes("Teachie Beachie"), "guest listing has its own identity");
         const byName = name => [...section.querySelectorAll(".author-credit")].find(card => card.querySelector("h3")?.textContent === name);
         const one = byName("Guest <em>One</em>"), two = byName("Guest Two");
         assert(byName("Guest author"), "catalog byline is preserved in credits");
@@ -274,10 +262,15 @@
       }
     }
     const selectionIs = course => {
-      const overview = partList(el("tater-course"));
-      if (course === first) checkParts(overview, "selected starter course");
-      else if (course === french) checkParts(overview, "French selection");
-      else if (overview) return false;
+      const outlines = el("tater-course").querySelectorAll("details[data-parts-for]:not([hidden])");
+      if (course === first || course === french) {
+        assert(outlines.length === 1 && outlines[0].dataset.partsFor === course.id, "only the selected outline");
+        const outline = outlines[0], toggle = outline.querySelector("summary");
+        assert(!outline.open && toggle.getClientRects().length, "compact outline for " + course.title);
+        toggle.click();
+        checkParts(outline.querySelector("ol.course-parts"), course.title);
+        toggle.click();
+      } else if (outlines.length) return false;
       return checkedId() === course.id && summary.innerText === course.description && authorOnly();
     };
     assert(document.documentElement.scrollWidth <= innerWidth + 1, "pack choices fit on screen");
@@ -388,8 +381,8 @@
     assert(selectionIs(first), "switch to English");
     choose(french.id).click();
     assert(selectionIs(french) && document.documentElement.scrollWidth <= innerWidth + 1, "French fits on screen");
-    courseLinks.find(link => link.dataset.courseId === french.id).click();
-    assert(selectionIs(french) && sendButton.innerText === "Send lessons to my FM-1", "French catalog selection");
+    assert(new URLSearchParams(location.search).get("pack") === french.id &&
+           sendButton.innerText === "Send lessons to my FM-1", "shareable French selection");
     courseBytes = await fetchPack(french);
     assert(courseBytes[4] === 3 && courseBytes.length !== firstBytes.length, "distinct French transfer");
     reset(); slot[1] = 1; approve = false;
@@ -399,15 +392,15 @@
     approve = true;
     await press("tater-send", "Your lessons are ready");
     assert(requests.includes(5) && !el("learn-next").hidden && selectionIs(french), "French byte-for-byte transfer");
-    courseLinks[0].click();
+    choose(first.id).click();
     assert(selectionIs(first) && el("learn-next").hidden, "return to English");
     courseBytes = firstBytes;
     reset(); slot[1] = 1; await press("tater-send", "Your lessons are ready");
     assert(prompts[0].includes(first.title) && !prompts[0].includes(french.title), "restore English pack");
     const guest = courses.find(c => c.id === "browser-fixture");
     if (guest) {
-      courseLinks.find(link => link.dataset.courseId === guest.id).click();
-      assert(selectionIs(guest) && location.hash === "#tater-course", "choose guest lesson from catalogue");
+      choose(guest.id).click();
+      assert(selectionIs(guest) && location.hash === "#tater-course", "choose guest lesson in step 2");
       assert(events().includes("tater-lessons:sloop2/selected/browser-fixture"), "guest catalog selection");
       const clickOnly = link => {
         link.addEventListener("click", e => e.preventDefault(), {once:true});
@@ -516,14 +509,14 @@
     assert(upgrades === 1 && !replies && stage() === "firmware", "refused firmware stays on the firmware step");
     refuseFirmware = false; await press("tater-boot", "Firmware sent");
     assert(upgrades === 2 && replies === 3 && stage() === "lessons", "firmware retry");
-    for (const id of ["tater-course", "lesson-catalog", "create-lessons"]) {
+    for (const id of ["tater-course", "create-lessons"]) {
       el(id).scrollIntoView();
       await until(() => events().includes("tater-lessons:sloop2/view/" + id), "first view of " + id);
     }
     const total = counts.length;
     Object.defineProperty(navigator, "onLine", {value: false});
-    courseLinks[0].click();
-    assert(counts.length === total, "offline browsing is not counted");
+    choose(one.id).click();
+    assert(selectionIs(one) && counts.length === total, "offline browsing is not counted");
   }
   window.addEventListener("load", async () => {
     let verdict = "PASS";

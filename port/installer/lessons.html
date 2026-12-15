@@ -4,12 +4,12 @@
     <div id="course-status-area"></div>
     <p class="course-intro">When your FM-1 shows <strong>TATER</strong> or <strong>No lessons loaded</strong>, keep USB connected.</p>
     <fieldset id="pack-choices">
-      <legend>Choose a lesson pack</legend>
+      <legend id="lesson-catalog">Choose a lesson pack</legend>
       <div class="pack-list">
         __PACK_CHOICES__
       </div>
     </fieldset>
-    <p class="pack-info" id="selected-description">__SELECTED_DESCRIPTION__</p>
+    <p class="pack-info" id="selected-description" aria-live="polite">__SELECTED_DESCRIPTION__</p>
     <p class="pack-note">Your FM-1 holds one pack. Sending a pack replaces your lessons and resets your progress.</p>
     <p><button type="button" id="tater-send">Send lessons to my FM-1</button></p>
     <progress id="tater-bar" aria-label="Lesson transfer" max="100" value="0"></progress>
@@ -30,14 +30,6 @@
     <button type="button" id="dialog-proceed">Continue</button>
   </div>
 </dialog>
-
-<section class="about" id="lesson-catalog" aria-labelledby="catalog-title">
-  <h2 id="catalog-title">Lesson packs for SLOOP 2.8.5</h2>
-  <p>Choose a pack to open it in step 2. Once you’ve sent it to your FM-1, you can unplug and play.</p>
-  <div class="catalog-list">
-    __COURSE_CATALOG__
-  </div>
-</section>
 
 <section class="about" id="create-lessons" aria-labelledby="create-title">
   <h2 id="create-title">Create a lesson for SLOOP 2.8.5</h2>
