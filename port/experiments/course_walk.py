@@ -325,7 +325,8 @@ def walk(args,n,chooser):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     for name in ('emulator','firmware','pack','output'):parser.add_argument(name,type=Path)
-    parser.add_argument('--sources',type=Path,default=FIT/'lessons')
+    parser.add_argument('--sources',type=Path)
+    parser.add_argument('--french', action='store_true', help='use the French sources and font')
     parser.add_argument('--seed',type=Path,help='a disposable emulator flash already installed by the stock sender')
     parser.add_argument('--lessons',type=int,nargs='+')
     parser.add_argument('--jobs',type=int,default=2)
@@ -333,6 +334,12 @@ def main():
     parser.add_argument('--answer', action='append', default=[], metavar='LESSON:STEP:left|right',
                         help='choose this answer on the first visit to the step')
     args=parser.parse_args()
+    font = None
+    if args.french:
+        from french_font import french_font
+        font = french_font()
+    if not args.sources:
+        args.sources = FIT/'lessons'/'fr' if args.french else FIT/'lessons'
     args.overrides = {}
     for spec in args.answer:
         item = re.fullmatch(r'(\d+):(\d+):(left|right)',spec)
@@ -350,7 +357,7 @@ def main():
         from house_one import encode_song
         from tater_course4 import course_image
         files = sorted(args.sources.glob('[0-9][0-9]-*.md'))
-        if course_image(files,encode_song()) != image:
+        if course_image(files,encode_song(),font=font) != image:
             raise ValueError('The installed course differs from the compiled authored sources')
     (args.output/'artifacts.txt').write_text('\n'.join(f'{sha256(p.read_bytes()).hexdigest()}  {p.name}'
                                                      for p in (args.firmware,args.pack,args.seed))+'\n')

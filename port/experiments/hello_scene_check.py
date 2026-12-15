@@ -34,7 +34,7 @@ def rgb565(image):
     return bytes(raw)
 
 
-def host_renderer(work):
+def host_renderer(work, font=FONT):
     subprocess.run([sys.executable, FIT/"firmware/tools/gen_font.py", work/"felucca_font.h"],
                    check=True, stdout=subprocess.DEVNULL)
     exe = work/"render"
@@ -46,7 +46,7 @@ def host_renderer(work):
         packed = work/"scene"
         packed.write_bytes(scene)
         dial = [] if encoder is None else [str(encoder), str(fill)]
-        return subprocess.check_output([exe, FONT, packed, str(held), *dial])
+        return subprocess.check_output([exe, font, packed, str(held), *dial])
     return render
 
 

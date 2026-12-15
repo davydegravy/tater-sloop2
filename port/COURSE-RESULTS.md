@@ -16,6 +16,21 @@ Install the firmware in step 1 for the text-only startup screen. Send the lesson
 
 The [contributor example](fixtures/credits/example.credits.json) adds an artist introduction and a YouTube video after the cheat sheet. The [credits test](experiments/credits_emulator.py) exercised the example through both the standalone and computer-led players. The cards matched their expected images in both modes, and replay and completion remained available. [How to credit a lesson](CREATE-A-LESSON.md#add-a-credits-page)
 
+## French edition, 15 December 2026
+
+Local verification used SLOOP 2.8.5 at `bac9c05`, the fitted source based on `f3ba608` and the unchanged packaged firmware from build `49436969138`. Both courses use T2C4 with transfer version 3. The English file still matches that release byte for byte. The [French course](installer/packs/make-a-song-fr.tater) occupies 76,309 of 81,408 slot bytes including the progress reserve.
+
+| File | SHA-256 |
+| --- | --- |
+| Firmware | `f290b1121f042825d2777762942ffc08c6d4326989db5f0da5ca714e01cf4963` |
+| English | `a6aa3607a4c0dde56c7392f883ba30e941b51efa9a70bb1cb821e6cbd0816540` |
+| French | `419ff68842034c7ec4cd62e93711f0d7ed427508aa366045f74a218e2c6a34dc` |
+
+- The [native display check](experiments/course_scene_check.py) rendered 563 screens in each language. All 284 French strips and their hints fit within the original bounds. All 544 steps match the original actions, lights, timing, checks, branch effects and framed controls. Both courses use the same song.
+- In fm1-live 0.4.0 the packaged firmware received the French course over simulated USB. The [panel walk](experiments/course_walk.py) with `--french` reached **Done** in all 30 lessons. Polls observed 523 steps, including every learner-facing step. The [unplugged replay](experiments/course_unplugged.py) matched all 30 completion screens pixel for pixel. The wrong-drum check waited for the correct hit. The navigation check passed all 70 assertions, including exit, replay and restart.
+- Chrome with simulated MIDI checked the language switch, the French shortcut, narrow screens, cancellation, replacement warnings, both complete transfers and the return to English. The installer includes both packs in its offline file list.
+- No physical FM-1 was used. The firmware menus and automatic notices remain in English.
+
 ## Earlier full-course playthrough
 
 [Build 48192175077](https://github.com/davydegravy/tater-sloop2/actions/runs/48192175077) used an earlier version of lesson 6 with one extra kick. The panel test followed all 550 numbered steps. It observed 532 directly, including every learner-facing step. The other 18 were automatic setups that finished between polls. A second run replayed every lesson with virtual USB disconnected. All 30 final screens matched the connected runs pixel for pixel. A placement review on that build moved 34 instruction strips across 16 lessons. [Per-lesson results](evidence/full-course/panel-walk.tsv) · [Disconnected results](evidence/full-course/unplugged.tsv) · [Artifact checksums](evidence/full-course/artifacts.txt)

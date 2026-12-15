@@ -3,11 +3,17 @@
     <h3 id="course-title" tabindex="-1">2. Send your lessons</h3>
     <div id="course-status-area"></div>
     <p class="course-intro">When your FM-1 shows <strong>TATER</strong> or <strong>No lessons loaded</strong>, leave USB connected and send the lessons below.</p>
+    <fieldset class="languages" id="lesson-languages" hidden>
+      <legend>Lesson language</legend>
+      <label><input type="radio" name="language" value="make-a-song"> English</label>
+      <label><input type="radio" name="language" value="make-a-song-fr"> French <span lang="fr">(Français)</span></label>
+    </fieldset>
     <div id="course-picker" hidden>
       <label for="course-choice">Lesson or course to send</label>
       <select id="course-choice"></select>
     </div>
     <p><strong id="selected-course">__SELECTED_COURSE__</strong> <a class="course-credits" id="selected-credits" href="__SELECTED_CREDITS__">Lesson credits</a></p>
+    <p class="pack-note">Sending lessons replaces the current course and resets your progress. The FM-1 menus stay in English.</p>
     <p><button type="button" id="tater-send">Send lessons to my FM-1</button></p>
     <progress id="tater-bar" aria-label="Lesson transfer" max="100" value="0"></progress>
     <p id="tater-status" class="status" role="status"></p>
@@ -30,7 +36,7 @@
 
 <section class="about" id="lesson-catalog" aria-labelledby="catalog-title">
   <h2 id="catalog-title">Lessons for SLOOP 2.8.5</h2>
-  <p>These are the first lessons you can try. Pick a lesson or course below to send it to your FM-1. Once it’s on the instrument, you can unplug and play.</p>
+  <p>Choose a course below, then send it to your FM-1 in step 2. Once it’s on the instrument, you can unplug and play.</p>
   <div class="catalog-list">
     __COURSE_CATALOG__
   </div>

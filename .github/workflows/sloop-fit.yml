@@ -110,6 +110,7 @@ jobs:
       - name: Render all course screens and construct the installer
         run: |
           python3 -B port/experiments/course_scene_check.py artifact/tater-sloop-2.8.5.tater
+          python3 -B port/experiments/course_scene_check.py --french port/installer/packs/make-a-song-fr.tater
           python3 -B port/build_install_page.py artifact/tater-sloop-2.8.5.fwsc artifact/tater-sloop-2.8.5.tater artifact/SHA256SUMS install-site
           python3 -B port/experiments/installer_browser.py install-site
       - name: Keep the install page and its verified files

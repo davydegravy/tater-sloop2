@@ -76,6 +76,7 @@ export function attachTater(api, spec) {
   // A cached installer from before the catalogue contains just the default pack.
   const courses = spec.courses ?? [{id: "default", title: "the lessons", course: spec.course, courseSHA: spec.courseSHA}];
   const choice = el("course-choice");
+  const languages = el("lesson-languages");
   const courseName = course => course.author ? `${course.title} by ${course.author}` : course.title;
   const courseLabel = course => {
     const count = Number.isInteger(course.count) ? ` · ${course.count} ${course.count === 1 ? "lesson" : "lessons"}` : "";
@@ -97,6 +98,9 @@ export function attachTater(api, spec) {
     selected = course;
     if (explicit) lessonCount("selected", course);
     if (choice) choice.value = course.id;
+    if (languages) {
+      for (const input of languages.elements) input.checked = input.value === course.id;
+    }
     const summary = el("selected-course");
     if (summary) summary.textContent = courseLabel(course);
     const credits = el("selected-credits");
@@ -106,10 +110,19 @@ export function attachTater(api, spec) {
   }
   if (choice) {
     choice.replaceChildren(...courses.map(course => new Option(courseLabel(course), course.id)));
-    el("course-picker").hidden = courses.length < 2;
+    // Offer both languages at a glance. Keep the full picker for other courses.
+    const pair = languages && courses.length === 2 &&
+      [...languages.elements].every(input => courses.some(c => c.id === input.value));
+    if (languages) {
+      languages.hidden = !pair;
+      languages.addEventListener("change", event => selectCourse(event.target.value, true));
+    }
+    el("course-picker").hidden = courses.length < 2 || pair;
     choice.addEventListener("change", () => selectCourse(choice.value, true));
   }
-  selectCourse(selected.id);
+  const requested = new URLSearchParams(location.search).get("lang");
+  const initial = requested === "fr" && courses.find(c => c.id === "make-a-song-fr");
+  selectCourse(initial ? initial.id : selected.id);
   for (const link of document.querySelectorAll("a[data-course-id]")) {
     link.addEventListener("click", event => {
       if (api.busy()) event.preventDefault();
@@ -250,6 +263,7 @@ export function attachTater(api, spec) {
     const checkStage = prefix === "boot" ? "firmware" : "lessons";
     stage(checkStage, checkingMessage);
     if (choice) choice.disabled = true;
+    if (languages) languages.disabled = true;
     try {
       if (!navigator.requestMIDIAccess || !window.isSecureContext)
         throw new Error("Open this page over HTTPS or localhost in Chrome or Edge to use MIDI.");
@@ -270,6 +284,7 @@ export function attachTater(api, spec) {
       api.lock(false);
       boot.disabled = send.disabled = false;
       if (choice) choice.disabled = false;
+      if (languages) languages.disabled = false;
       // Only the firmware action should move the learner to step 2. A background
       // inventory check (or the learner browsing another part of the page) never does.
       const focus = document.activeElement;

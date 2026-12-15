@@ -9,7 +9,8 @@ import struct
 import zlib
 
 from tater_course2 import HEADER, RESERVE
-from tater_pack import FONT, validate_fonts
+from tater_pack import validate_fonts
+from tater_scene import default_font
 
 
 FIELD = dict(TEXT=1, LEFT=2, RIGHT=3, DO=4, UNTIL=5, HINT=6, PLAY=7, ECHO=8,
@@ -31,13 +32,14 @@ class Step:
         return [data for ident,data in self.fields if ident==FIELD[tag]]
 
 
-def write_transfer(lessons,resource,fit,*,header_version=1):
+def write_transfer(lessons,resource,fit,*,header_version=1,font=None):
     """Pack (number,title,steps) lessons after their fit has validated each step."""
     if not 1<=len(lessons)<=63:
         raise ValueError('course needs 1–63 lessons')
+    font=font or default_font()
     payload=bytearray(10+2*len(lessons))
     for index,(number,title,steps) in enumerate(lessons,1):
-        title=title.encode('ascii')
+        title=font.encode(title)
         if number!=index or not 1<=len(steps)<=127 or not printable(title):
             raise ValueError('invalid lesson number, title or step count')
         if len(payload)>65535:
@@ -49,7 +51,7 @@ def write_transfer(lessons,resource,fit,*,header_version=1):
             payload.extend(struct.pack('<H',len(body)+2)+body)
     if len(payload)>65535:
         raise ValueError('lesson directory exceeds 65535 bytes')
-    font=FONT.read_bytes()
+    font=font.data
     struct.pack_into('<4sHBBH',payload,0,b'T2C4',len(payload),len(lessons),0,len(font))
     payload.extend(font+resource)
     at=len(payload)

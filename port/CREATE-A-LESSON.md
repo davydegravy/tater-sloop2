@@ -31,6 +31,20 @@ The packer checks the instructions, lays out the screens and reports **3 steps**
 
 With no source arguments the packer builds the included 30-lesson course. You can leave those files untouched. The format accepts 1–63 numbered lessons with printable ASCII titles, subject to the space available. Each lesson can have up to 127 steps including generated credit pages. All lessons, screen layouts, fonts, the song resource and reserved progress space must fit the 81,408-byte slot payload. The packer reports the total.
 
+## Edit the French edition
+
+The 30 [French sources](../lessons/fr/) use the same lesson numbers, instructions, checks, music and answer effects as the [English originals](../lessons/). Edit the title, words on screen, answers before the arrow and hints in the French files. Keep printed control names, SLOOP page labels and the text after each arrow as written. Each file links to its original notes.
+
+Run these commands at the fit root to repack and check every screen. Then update the SHA-256 for `make-a-song-fr` in [catalog.json](installer/catalog.json) and rebuild the [installer](INSTALL-PAGE.md#rebuild-and-test).
+
+```sh
+python3 -B port/pack_course.py --french port/installer/packs/make-a-song-fr.tater
+python3 -B port/experiments/course_scene_check.py --french port/installer/packs/make-a-song-fr.tater
+shasum -a 256 port/installer/packs/make-a-song-fr.tater
+```
+
+The French pack carries its own [accented font](french_font.py), derived from the bundled [lesson font](../tools/assets/fonts/). The firmware accepts 95 printable positions per face. This edition uses spare punctuation positions for **é è ê à â î ù ç É À Ç**. Type the accented letters directly. The packer rejects unsupported characters and displaced punctuation. Generated contributor cards use the default font, so the French course keeps its credits on the install page. The regular pack command still builds the original English course.
+
 ## Use music in a lesson
 
 A lesson can give someone a band to play with. For example, a setup can load a section, mute a part and let the learner supply it on the FM-1. A walkthrough can instead leave the current song alone and ask someone to play their own pattern. For a vibe session, give a short musical cue, leave room to explore, then offer a deliberate way to continue.

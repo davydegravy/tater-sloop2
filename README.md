@@ -16,9 +16,10 @@ When the lesson is over, you can keep playing, experiment with what you've learn
 
 Install TATER for SLOOP 2.8.5, then add compatible lessons over USB without reflashing. A lesson that requires new runtime features may need a firmware update. Unplug your FM-1 and take your lessons wherever you go.
 
-The installer includes a catalog of lessons and courses. Currently available:
+The installer offers two editions of the same 30-lesson course. Choose **English** or [**French (Français)**](https://davydegravy.github.io/tater-sloop2/webapp/installer/?lang=fr#tater-course) in step 2.
 
-- **Learn How to Make a Song** (Teachie Beachie) — a 30-lesson course covering beats, basslines, chords, effects and song arrangement.
+- [**Learn How to Make a Song**](lessons/) (Teachie Beachie) covers beats, bass lines, chords, effects and song arrangement.
+- [**Crée ton premier morceau**](lessons/fr/) (Teachie Beachie) propose les 30 mêmes leçons en français. Les menus du FM-1 et les noms des réglages restent en anglais. Choisis **French (Français)** à l’étape 2. L’envoi remplace les leçons et remet ta progression à zéro.
 
 [Install TATER for SLOOP 2.8.5 and add lessons](port/INSTALL-PAGE.md)
 

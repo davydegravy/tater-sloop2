@@ -32,9 +32,9 @@ static unsigned tc_u16(const uint8_t *p) { return p[0] | (unsigned)p[1] << 8; }
 int main(int argc, char **argv)
 {
     assert(argc == 4 || argc == 6);
-    uint8_t font[16000] = {0}, scene[1024];
+    uint8_t font[65536+8] = {0}, scene[1024];
     FILE *fp = fopen(argv[1], "rb");
-    assert(fp && fread(font+8, 1, sizeof font-8, fp) == 14910);
+    assert(fp && fread(font+8, 1, sizeof font-8, fp) > 8 && feof(fp));
     fclose(fp);
     memcpy(font, "T2C2", 4);
     if (argc == 6) {

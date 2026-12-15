@@ -12,9 +12,10 @@ from PIL import Image
 
 from hello_scene_check import FIT, host_renderer, rgb565
 from tater_author import Lesson
-from tater_course4 import parse_course
+from tater_course4 import TAG, DISPLAYS, course_image, parse_course
+from house_one import encode_song
 from tater_course_scenes import course_scenes
-from tater_scene import BUTTONS, CORNER, ENCODERS, FONT, FRAME, RECT, TOP_STRIP, control_tag, validate_scene, width, wrap
+from tater_scene import BUTTONS, CORNER, ENCODERS, FRAME, RECT, TOP_STRIP, control_tag, validate_scene, width, wrap
 
 
 # Names such as FX also identify stock pages. Check physical actions without
@@ -50,7 +51,7 @@ def check_geometry(scene, text, choices, font, where):
             n, large = tag & 63, tag >> 6
             label = scene[at+3:at+3+n].decode('ascii')
             face, = struct.unpack_from('<H', font, 4 + large*2)
-            advance = width(label, large)
+            advance = sum(font[face+10+8*(ord(c)-32)] for c in label)
             left = x - advance//2
             pen = left
             for char in label:
@@ -77,11 +78,79 @@ def check_geometry(scene, text, choices, font, where):
     assert framed == expected + choices, (where, 'controls', expected + choices, framed)
 
 
-def check(pack, original_sheet=None):
-    lessons, _ = parse_course(pack.read_bytes())
-    sources = [Lesson(path) for path in sorted((FIT/'lessons').glob('[0-9][0-9]-*.md'))]
+def controls(data):
+    """Read the outlined labels, including knob direction and frame type."""
+    pos = 3 if data[0] == CORNER else 2 if data[0] == TOP_STRIP else 1
+    labels = []
+    label = None
+    while pos < len(data):
+        tag = data[pos]
+        if tag < RECT:
+            label = data[pos+3:pos+3+(tag & 63)]
+            pos += 3 + (tag & 63)
+        else:
+            if tag >= FRAME:
+                labels.append((tag, label))
+            pos += 5
+    return sorted(labels)
+
+
+def check_translation(lessons, originals):
+    """Allow new words, preserving every gesture, light, setup and answer effect."""
+    displays = {TAG[name] for name in DISPLAYS}
+
+    def behavior(step):
+        fields = []
+        for tag, value in step.fields:
+            if tag in displays:
+                value = None
+            if tag in (TAG['LEFT'], TAG['RIGHT']):
+                value = value.split(b'\0', 1)[1]
+            fields.append((tag, value))
+        return step.kind, step.flags, fields
+
+    assert len(lessons) == len(originals) == 30
+    for n, (lesson, original) in enumerate(zip(lessons, originals), 1):
+        assert len(lesson) == len(original), n
+        for i, (step, expected) in enumerate(zip(lesson, original), 1):
+            assert behavior(step) == behavior(expected), (n, i, 'behavior')
+            for name in DISPLAYS:
+                for scene, ref in zip(step.all(name), expected.all(name)):
+                    assert controls(scene) == controls(ref), (n, i, name, 'controls')
+                    x, y, w, h = bounds(scene)
+                    a, b, c, d = bounds(ref)
+                    assert x >= a and y >= b and w <= c and h <= d, (n, i, name, 'larger overlay')
+
+
+def check(pack, original_sheet=None, *, french=False, screens=None):
+    image = pack.read_bytes()
+    lessons, song = parse_course(image)
+    folder = FIT/'lessons'
+    layout_font = None
+    if french:
+        from french_font import french_font
+        layout_font = french_font()
+        original = course_image(sorted(folder.glob('[0-9][0-9]-*.md')), encode_song())
+        originals, music = parse_course(original)
+        assert song == music and original[4] == image[4]
+        check_translation(lessons, originals)
+        folder = folder/'fr'
+    paths = sorted(folder.glob('[0-9][0-9]-*.md'))
+    assert course_image(paths, encode_song(), font=layout_font) == image, 'pack differs from sources'
+    sources = [Lesson(path) for path in paths]
     assert len(lessons) == len(sources) == 30
-    font = FONT.read_bytes()
+    start, _, _, size = struct.unpack_from('<HBBH', image, 36)
+    font = image[32+start:32+start+size]
+    if screens:
+        screens.mkdir(parents=True, exist_ok=True)
+    if french:
+        for lesson in sources:
+            assert width(lesson.title, False, layout_font) <= 212, lesson.title
+            assert len(wrap(lesson.title, True, 212, font=layout_font)) <= 3, lesson.title
+            for step in lesson.steps:
+                labels = [v.partition('→')[0].strip() for k,v in step.subs if k in ('OCT-', 'OCT+')]
+                assert sum(width(v, False, layout_font) for v in labels) <= 208, (lesson.number, step.n)
+
     # All the words and the framed black-key glyph fit on the stock strip.
     assert wrap('Pick the low tom: tap [@7].', False, 220) == ['Pick the low tom: tap [@7].']
     assert wrap('Hold [EDIT] and press [OCT-].', False, 220) == ['Hold [EDIT] and', 'press [OCT-].']
@@ -105,7 +174,9 @@ def check(pack, original_sheet=None):
 
     counts = Counter()
     with tempfile.TemporaryDirectory() as tmp:
-        render = host_renderer(Path(tmp))
+        packed_font = Path(tmp)/'font.bin'
+        packed_font.write_bytes(font)
+        render = host_renderer(Path(tmp), packed_font)
         paper = Image.new('RGB', (240,240), (255,202,164))
         if original_sheet:
             sample = Image.frombytes('RGB', (240,240), render(corner, encoder=0), 'raw', 'BGR;16')
@@ -141,6 +212,8 @@ def check(pack, original_sheet=None):
                         paper_copy = paper.copy()
                         paper_copy.paste(ink, rect)
                         assert paper_copy.tobytes() == lcd.tobytes(), (lesson_number, number, field)
+                        if screens:
+                            ink.save(screens/f'{lesson_number:02}-{number:02}-{field}-{index}.png')
                         counts[field] += 1
     print(f'{len(lessons)} lessons, {sum(map(len,lessons))} steps, {sum(counts.values())} native scenes. '
           f'{dict(counts)}. All ink inside its clip.')
@@ -151,5 +224,7 @@ if __name__ == '__main__':
     parser.add_argument('pack', type=Path)
     parser.add_argument('--original-final-sheet', type=Path,
                         help='optional original 30-the-final-test.png for a pixel comparison of the corner')
+    parser.add_argument('--french', action='store_true')
+    parser.add_argument('--screens', type=Path, help='write the rendered cards and strips for review')
     a = parser.parse_args()
-    check(a.pack, a.original_final_sheet)
+    check(a.pack, a.original_final_sheet, french=a.french, screens=a.screens)

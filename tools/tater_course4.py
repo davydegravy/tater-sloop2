@@ -8,7 +8,7 @@ import sys
 
 from tater_course2 import HEADER
 from tater_course_stream import FIELD as TAG, Step, read_transfer, read_content, write_transfer, printable
-from tater_scene import validate_scene
+from tater_scene import default_font, validate_scene
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'port'))
@@ -162,9 +162,9 @@ def performance(text, phrases, *, timed):
     return bytes((speed,))+keys if timed else keys
 
 
-def compile_step(compiler, lesson, step, render):
+def compile_step(compiler, lesson, step, render, *, font=None):
     subs=step.subs
-    scenes=render(step.kind, step.text, subs)
+    scenes=render(step.kind, step.text, subs, font=font)
     if set(scenes)-DISPLAYS:
         raise ValueError('unknown scene variant')
     unused = {k:list(v) for k,v in scenes.items()}
@@ -188,7 +188,7 @@ def compile_step(compiler, lesson, step, render):
     for key, text in subs:
         if key in ('OCT-','OCT+'):
             label,_,effect = text.partition('→')
-            field('LEFT' if key=='OCT-' else 'RIGHT', source.s0(label.strip())+compiler.effect(effect.strip(),'house-one'))
+            field('LEFT' if key=='OCT-' else 'RIGHT', (font or default_font()).encode(label.strip())+b'\0'+compiler.effect(effect.strip(),'house-one'))
         elif key in ('Do','Robot'):
             field(key.upper(), moves(text,lesson.phrases))
         elif key == 'Until':
@@ -237,10 +237,12 @@ def transfer_version(lessons):
     return version
 
 
-def course_image(paths, song, fit='sloop-2.8.5', *, credits=()):
+def course_image(paths, song, fit='sloop-2.8.5', *, credits=(), font=None):
     from tater_credit_cards import credit_steps
     paths = list(paths)
     from tater_course_scenes import course_scenes
+    if credits and font is not None:
+        raise ValueError("credit cards require the default font")
     compiler = Compiler()
     lessons=[]
     for path in paths:
@@ -248,7 +250,7 @@ def course_image(paths, song, fit='sloop-2.8.5', *, credits=()):
         steps=[]
         for s in lesson.steps:
             try:
-                step = compile_step(compiler, lesson, s, course_scenes)
+                step = compile_step(compiler, lesson, s, course_scenes, font=font)
                 validate_step(step,len(lesson.steps))
                 steps.append(step)
             except (ValueError, KeyError, IndexError, TypeError, AttributeError, struct.error, source.Cant, source.Bad) as error:
@@ -257,7 +259,7 @@ def course_image(paths, song, fit='sloop-2.8.5', *, credits=()):
         if len(steps) > 127:
             raise ValueError(f'{path}: lesson including credit pages exceeds 127 steps')
         lessons.append((lesson.number,lesson.title,steps))
-    image=write_transfer(lessons,song,fit,header_version=transfer_version(steps for _,_,steps in lessons))
+    image=write_transfer(lessons,song,fit,font=font,header_version=transfer_version(steps for _,_,steps in lessons))
     parse_course(image)
     return image
 

@@ -14,12 +14,14 @@ from tater_credits import read_credits
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--french', action='store_true', help='pack the French course with its accented font')
     parser.add_argument('--credits', type=Path, help='optional contributor .credits.json file')
     parser.add_argument('output',type=Path)
     parser.add_argument('lessons',nargs='*',type=Path)
     args=parser.parse_args()
     full=not args.lessons
-    paths=args.lessons or sorted((ROOT/'lessons').glob('[0-9][0-9]-*.md'))
+    folder = ROOT/'lessons'/'fr' if args.french else ROOT/'lessons'
+    paths=args.lessons or sorted(folder.glob('[0-9][0-9]-*.md'))
     if full and [path.name[:2] for path in paths] != [f'{i:02d}' for i in range(1,31)]:
         raise ValueError('the full course must have one numbered source for each lesson from 1 to 30')
     song=encode_song()
@@ -29,7 +31,11 @@ def main():
     if args.output.resolve() == sidecar.resolve() or (metadata and args.output.resolve() == metadata.resolve()):
         parser.error('use a separate .tater output path')
     credits = read_credits(metadata, len(paths)) if metadata else []
-    image=course_image(paths,song,credits=credits)
+    font = None
+    if args.french:
+        from french_font import french_font
+        font = french_font()
+    image=course_image(paths,song,credits=credits,font=font)
     programs,restored=parse_course(image)
     count=sum(map(len,programs))
     assert restored==song

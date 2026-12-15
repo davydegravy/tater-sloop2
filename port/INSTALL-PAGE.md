@@ -2,9 +2,17 @@
 
 [Open the TATER installer](https://davydegravy.github.io/tater-sloop2/webapp/installer/) · [Read the backup and recovery steps first](#firmware-and-course)
 
-The generated site includes the TATER installer, the SLOOP editor, the fitted firmware, its matching lesson file, licences and credits. Both binaries have SHA-256 fingerprints. The page keeps each file with its own fingerprinted name, including in the offline cache. CI links the page to the source commit that built it.
+The generated site includes the TATER installer, the SLOOP editor, the fitted firmware, its English and French lesson files, licences and credits. The firmware and both courses have SHA-256 fingerprints. The page keeps each file with its own fingerprinted name, including in the offline cache. CI links the page to the source commit that built it.
 
 The installer introduces TATER as a framework for taking and creating lessons on an FM-1. The catalog shows each lesson or course with its optional author credit and links to the matching transfer. Authors can follow the [SLOOP lesson guide](CREATE-A-LESSON.md) and share their work through the GitHub issue link when they have repository access. The TATER kit link is for people making builds for other firmware. Use Chrome or Edge with Web MIDI on HTTPS or localhost. Allow MIDI access when prompted. The matching checksums are included in the build artifacts.
+
+## English and French
+
+The English course is selected by default. The [French lessons](https://davydegravy.github.io/tater-sloop2/webapp/installer/?lang=fr#tater-course) shortcut selects **Learn How to Make a Song (French)** in step 2. The installer stays in English. With more courses in the catalog, the full course picker lists both editions. Each has its own outline, credits, file, checksum and transfer count.
+
+On an FM-1 already running the matching TATER for SLOOP 2.8.5, use step 2 alone. Only one edition can be on the instrument at a time. Sending either edition resets the selected lesson to 1. To return to English, choose **English** and send again. Lesson titles, prompts, hints, replies and answers come from the selected pack. The start menu, four-part overview, automatic help, completion menu and SLOOP controls stay in English.
+
+**Pour jouer en français**, choisis **French (Français)** puis **Send lessons to my FM-1**. L’envoi remplace le cours et remet ta progression à zéro. Avant de commencer, exporte ta musique dans l’éditeur SLOOP avec **Song & sections → Export this song**. Certaines leçons remplacent ta boucle, les sections A à D et leur ordre. Sur l’écran TATER, appuie sur **[OCT+]** pour **Start lesson**, puis pour **Begin** sur les deux écrans suivants.
 
 ## List a contributed lesson or course
 

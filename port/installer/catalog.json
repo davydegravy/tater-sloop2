@@ -28,5 +28,35 @@
         "description": "Arrange an intro, verse and chorus, then make and save a song of your own."
       }
     ]
+  },
+  {
+    "id": "make-a-song-fr",
+    "title": "Learn How to Make a Song (French)",
+    "description": "All 30 Teachie Beachie lessons in French, with the same music and exercises. The FM-1 menus and control names stay in English.",
+    "pack": "make-a-song-fr.tater",
+    "sha256": "419ff68842034c7ec4cd62e93711f0d7ed427508aa366045f74a218e2c6a34dc",
+    "origin": "Crée ton premier morceau is the French edition of Teachie Beachie, originally created for SLOOP 3 and adapted for SLOOP 2.8.5.",
+    "parts": [
+      {
+        "title": "Your first beat",
+        "lessons": 7,
+        "description": "Program a 16-step beat with kick, snare and hi-hat."
+      },
+      {
+        "title": "Notes and chords",
+        "lessons": 8,
+        "description": "Play bass, chords and a melody, then mix the tracks."
+      },
+      {
+        "title": "Effects and sound",
+        "lessons": 8,
+        "description": "Perform live with fills, echo and filters."
+      },
+      {
+        "title": "Make a song",
+        "lessons": 7,
+        "description": "Arrange, play and save your own song."
+      }
+    ]
   }
 ]
