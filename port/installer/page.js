@@ -130,6 +130,7 @@ export function attachTater(api, spec) {
     });
   }
   installCount();
+  el("firmware-download")?.addEventListener("click", () => installCount("firmware-download"));
   // A direct link or a scroll can reach a section without a navigation click.
   if (typeof IntersectionObserver === "function") {
     const views = new IntersectionObserver(entries => {

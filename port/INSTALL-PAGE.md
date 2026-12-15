@@ -42,6 +42,8 @@ The selected course and each catalog listing link to their own section of the **
 
 ## Firmware and course
 
+For manual installation, [download the TATER for SLOOP 2.8.5 firmware (.fwsc)](https://github.com/davydegravy/tater-sloop2/releases/download/tater-sloop-2.8.5/tater-sloop-2.8.5.fwsc). [GitHub Releases](https://github.com/davydegravy/tater-sloop2/releases) also has the SHA-256 checksum, source and licensing information. Both languages use the same firmware. Once TATER is running, [send a course in step 2](https://davydegravy.github.io/tater-sloop2/webapp/installer/#tater-course).
+
 **Save your music first.** With SLOOP running normally, open its editor and choose **Song & sections → Export this song** to keep the working loop, four saved sections and their order. For an instrument running a different firmware, use its own export tool. Before changing firmware, also make a full flash backup and confirm the recovery route for that unit. A song export and a full flash backup serve different purposes. Keep USB connected throughout each transfer.
 
 The installer has two steps. For the first, connect the FM-1 by USB, start m-bootloader by holding **[PLAY]** at power-on, select **MIDI MODE** with the octave buttons, then press **[PLAY]**. Units that still use the factory bootloader need [m-bootloader installed first](https://github.com/jvitkauskas/m-bootloader#install). The page checks the device identity, protocol, board key, capacity and supported flash model before offering to install. Its confirmation uses the TATER title and refers to the device as an FM-1.
@@ -51,6 +53,8 @@ After the firmware transfer, keep USB connected and wait for the TATER title. Th
 If a lesson needs a feature missing from the installed firmware, the installer directs you to step 1. This includes recognizing an echo throw, starting with genuinely empty sections, and confirming section loads during free composition. The compatibility check runs before an existing lesson or its saved position can be erased. Packs that use only the earlier instructions can still be sent to the older firmware.
 
 ## Read the installer counts
+
+On the SLOOP dashboard, `firmware-download` counts clicks on the manual download link. It does not confirm that the file was saved or installed. Downloads started directly on GitHub appear only in GitHub's release asset count. For a new firmware build, update the release URL and SHA-256 in `port/build_install_page.py` together. Unmatched builds link to their own packaged file.
 
 Only the public installer at `https://davydegravy.github.io/tater-sloop2/webapp/installer/` and its `index.html` address send counts. Local copies, the editor and the credits page send none.
 

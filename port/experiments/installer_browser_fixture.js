@@ -160,6 +160,16 @@
     const installLabel = "Install TATER for SLOOP 2.8.5";
     assert(document.querySelector(".hero h1").innerText.trim() === "TATER for SLOOP 2.8.5", "firmware title");
     assert(document.querySelector('.hero a[href="#install"]').innerText.trim() === installLabel, "firmware install link");
+    const download = document.getElementById("firmware-download");
+    assert(download && download.hasAttribute("download") && download.getClientRects().length, "visible manual download");
+    const pinned = spec.firmwareSHA === "f290b1121f042825d2777762942ffc08c6d4326989db5f0da5ca714e01cf4963";
+    assert(download.href === (pinned ? "https://github.com/davydegravy/tater-sloop2/releases/download/tater-sloop-2.8.5/tater-sloop-2.8.5.fwsc" :
+      new URL(spec.firmware, location.href).href), "manual download matches installed build");
+    const beforeDownload = counts.length;
+    download.addEventListener("click", event => event.preventDefault(), {once:true});
+    download.click();
+    assert(counts.length === beforeDownload + (local ? 0 : 1) &&
+           (local || events().at(-1) === "tater-sloop2:firmware-download"), "one manual download click, none locally");
     assert(el("tater-boot").innerText.trim() === installLabel && !el("go"), "one firmware install route");
     assert(!/Teachie\s+Beachie/i.test(document.querySelector(".hero").innerText), "framework hero stays separate from the Teachie Beachie course");
     const authoring = el("create-lessons");
