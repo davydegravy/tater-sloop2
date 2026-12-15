@@ -251,8 +251,10 @@ def build(firmware, course, sums, output):
     (files / "SHA256SUMS").write_text("".join(sums_text))
     page = app / "installer/index.html"
     body = (assets / "panel.html").read_text() + "\n" + (assets / "lessons.html").read_text()
-    download = RELEASE_URL if digest(pkg) == RELEASE_SHA256 else "../../firmware/" + fw_name
-    body = replace_one(body, "__FIRMWARE_DOWNLOAD__", download)
+    body = replace_one(body, "__FIRMWARE_DOWNLOAD__", "../../firmware/" + fw_name)
+    mirror = (f' · <a id="firmware-mirror" href="{RELEASE_URL}" download rel="noreferrer">GitHub mirror</a>'
+              if digest(pkg) == RELEASE_SHA256 else "")
+    body = replace_one(body, "__FIRMWARE_MIRROR__", mirror)
     body = replace_one(body, "__COURSE_CATALOG__", "\n".join(catalog_article(c) for c in courses))
     initial_label = default_course["label"] + (" by " + default_course["author"] if default_course["author"] else "")
     body = replace_one(body, "__SELECTED_COURSE__", escape(initial_label))

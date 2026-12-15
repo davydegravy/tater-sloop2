@@ -54,7 +54,7 @@ If a lesson needs a feature missing from the installed firmware, the installer d
 
 ## Read the installer counts
 
-On the SLOOP dashboard, `firmware-download` counts clicks on the manual download link. It does not confirm that the file was saved or installed. Downloads started directly on GitHub appear only in GitHub's release asset count. For a new firmware build, update the release URL and SHA-256 in `port/build_install_page.py` together. Unmatched builds link to their own packaged file.
+On the SLOOP dashboard, `firmware-download` counts clicks on either the installer’s own firmware file or the GitHub mirror. It does not confirm that the file was saved or installed. GitHub counts only requests for its release asset, including ones started directly on GitHub. For a new firmware build, update the release URL and SHA-256 in `port/build_install_page.py` together. Unmatched builds link only to their own packaged file.
 
 Only the public installer at `https://davydegravy.github.io/tater-sloop2/webapp/installer/` and its `index.html` address send counts. Local copies, the editor and the credits page send none.
 
