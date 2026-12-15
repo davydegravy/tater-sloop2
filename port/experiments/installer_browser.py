@@ -159,11 +159,12 @@ def main():
     run_browser(site, args.chrome)
     run_browser(site, args.chrome, "?compact", width=420)
     run_browser(site, args.chrome, "?lang=fr", width=420)
+    run_browser(site, args.chrome, "?pack=one-step-early#tater-course", width=420)
     with tempfile.TemporaryDirectory() as temporary:
         run_browser(build_guest_site(site, Path(temporary)), args.chrome, "?guest")
     print("Chrome fake MIDI passed: both supported m-bootloader chips, incompatible device refusal,"
           " in-page confirmation and cancellation, marker-free firmware reads, verified lesson status after restart,"
-          " responsive next-step handoff, four-part course overview, optional lesson-specific author and video credits, exact English, French and guest transfers, wrong file rejection, existing progress and interrupted transfer retry,"
+          " responsive next-step handoff, four-part course overview, optional lesson-specific author and video credits, exact English, One Step Early, French and guest transfers, wrong file rejection, existing progress and interrupted transfer retry,"
           " intercepted GoatCounter visits and outcomes, local exclusion and blocked analytics.")
 
 

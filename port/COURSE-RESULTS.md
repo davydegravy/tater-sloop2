@@ -16,6 +16,14 @@ Install the firmware in step 1 for the text-only startup screen. Send the lesson
 
 The [contributor example](fixtures/credits/example.credits.json) adds an artist introduction and a YouTube video after the cheat sheet. The [credits test](experiments/credits_emulator.py) exercised the example through both the standalone and computer-led players. The cards matched their expected images in both modes, and replay and completion remained available. [How to credit a lesson](CREATE-A-LESSON.md#add-a-credits-page)
 
+## One Step Early
+
+The [standalone lesson](../lessons/one-step-early/) by Davy DeGravy uses SLOOP 2.8.5 at `bac9c05`, the fit based on `5d6a1ee` and the same packaged firmware as the English and French courses below. Repacking the 68 steps and exported loop with the authoring tools at `15c4077` produced the same T2C4 transfer v1 file, SHA-256 `f3490d43b3cee74034693441c9bf76532da6082175ee7119500325bb3a4b6cb0`.
+
+- In fm1-live 0.4.0, **Build** and **Jam** reached completion. The scripted performances reproduced the 3,816-byte working loop exactly, with matching saved sections and order. **Keep song** left the previous music intact.
+- The lesson waited after a wrong tempo, wrong bass pitch, incomplete chord, two misplaced kick changes and a turn in the wrong swing direction. Exit, replay and restart passed 14 navigation checks.
+- Headless Chrome with simulated MIDI compared every transmitted byte for the English course, One Step Early, the French course and an additional test contributor. The public byline and lesson counts appear on the installer and credits page. Neither 30-lesson pack changed. No physical FM-1 was used.
+
 ## French edition, 15 December 2026
 
 Local verification used SLOOP 2.8.5 at `bac9c05`, the fitted source based on `f3ba608` and the unchanged packaged firmware from build `49436969138`. Both courses use T2C4 with transfer version 3. The English file still matches that release byte for byte. The [French course](installer/packs/make-a-song-fr.tater) occupies 76,309 of 81,408 slot bytes including the progress reserve.

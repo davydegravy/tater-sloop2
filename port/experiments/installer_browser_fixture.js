@@ -44,7 +44,7 @@
       if (op === 2) answer = (changes && requests.filter(v => v === 2).length > 1) ? [3,3,3,3] : slot;
       if (op === 3) {
         assert(document.getElementById("course-title").textContent === "Sending your lessons", "lesson write shows progress");
-        assert(document.getElementById("lesson-languages").disabled, "language locked during transfer");
+        assert(document.getElementById("pack-choices").disabled, "pack locked during transfer");
         assert(args[0] === 1, "unexpected destination"); written = unpackEditor(args.slice(1)); slot[1] = 2;
       }
       if (op === 4) {
@@ -135,7 +135,7 @@
     assert(courses.map(c => c.id).join() === window.expectedCourseIds.join(), "expected published catalogue");
     const first = courses[0];
     assert(first.id === "make-a-song" && first.title === "Learn How to Make a Song" &&
-           first.author === "" && first.count === 30, "starter course without a byline");
+           first.author === "Davy DeGravy" && first.count === 30, "credited English course");
     const fetchPack = async course => {
       const response = await nativeFetch(course.course);
       assert(response.ok, "course file available: " + course.title);
@@ -183,28 +183,27 @@
     assert(authoringHeading && /lesson/i.test(authoringHeading.innerText) && authoringLink &&
            /lesson/i.test(authoringLink.innerText) && /SLOOP/i.test(authoring.innerText), "SLOOP lesson authoring");
     const builds = el("tater-builds");
-    assert(document.querySelector('a[href="#tater-builds"]') && builds && /considering CoralFlower/i.test(builds.innerText),
-           "firmware builds and prospective CoralFlower support");
+    assert(document.querySelector('a[href="#tater-builds"]') && builds &&
+           builds.querySelector('a[href="https://davydegravy.github.io/tater-coralflower-8.0.1-fm1/"]')?.textContent.includes("CoralFlower 8.0.1"),
+           "live CoralFlower installer");
     assert(document.querySelector('a[href="https://github.com/davydegravy/tater-fm1"]'), "TATER toolkit");
     assert(authoring.querySelector('a[href^="https://github.com/davydegravy/tater-sloop2/issues/new"]'), "submit a lesson");
-    const catalog = el("lesson-catalog"), choice = el("course-choice"), summary = el("selected-course");
+    const catalog = el("lesson-catalog"), choices = el("pack-choices"), summary = el("selected-description");
     assert(!events().some(e => e.includes("/selected/")), "default pack is not an explicit choice");
     assert(document.querySelector("footer").textContent.includes("GoatCounter"), "counter disclosure");
     assert(catalog && document.querySelector('a[href="#lesson-catalog"]'), "browse published lessons");
-    assert(choice instanceof HTMLSelectElement && !document.querySelector('input[type="file"]'), "published pack selection");
+    assert(choices instanceof HTMLFieldSetElement && !document.querySelector('input[type="file"]'), "published pack selection");
+    const one = courses.find(c => c.id === "one-step-early");
     const french = courses.find(c => c.id === "make-a-song-fr");
-    const pair = courses.length === 2;
-    const languages = el("lesson-languages");
-    const choose = code => languages.querySelector('[value="' + code + '"]');
-    assert(french?.title.includes("French") && french.count === 30 && french.courseSHA !== first.courseSHA, "French course");
-    assert(el("course-picker").hidden === pair && languages.hidden !== pair, "language pair or expanded catalog");
+    const choose = id => choices.querySelector('input[value="' + id + '"]');
+    const checkedId = () => choices.querySelector("input:checked")?.value;
+    assert(one?.title === "One Step Early" && one.count === 1 && one.author === first.author, "standalone groove");
+    assert(french?.count === 30 && french.author === first.author, "French course");
+    assert(new Set([first.courseSHA, one.courseSHA, french.courseSHA]).size === 3, "three independent packs");
     const courseLinks = [...catalog.querySelectorAll('a[data-course-id]')];
-    assert(courseLinks.length === courses.length && choice.options.length === courses.length, "all published courses");
+    assert(courseLinks.length === courses.length && choices.elements.length === courses.length, "all published packs");
     const countLabel = course => course.count + (course.count === 1 ? " lesson" : " lessons");
-    const starterTitle = "Learn How to Make a Song · 30 lessons (Teachie Beachie)";
     const parts = ["your first beat", "notes and chords", "effects and sound", "make a song"];
-    const displayTitle = course => course.id === first.id ? starterTitle : course.title + " · " + countLabel(course);
-    const pickerTitle = course => displayTitle(course) + (course.author ? " by " + course.author : "");
     const partList = container => [...container.querySelectorAll("ol.course-parts")].find(list => list.getClientRects().length);
     function checkParts(list, where) {
       assert(list && list.children.length === 4, "four course parts in " + where);
@@ -224,21 +223,31 @@
            "credits page is available offline");
     const creditsHref = c => "credits.html#credits-" + c.id;
     for (const [i, course] of courses.entries()) {
-      const link = courseLinks[i], article = link.closest("article"), option = choice.options[i];
+      const link = courseLinks[i], article = link.closest("article"), option = choices.elements[i];
       const metadata = article.querySelector(".catalog-meta");
-      assert(link.dataset.courseId === course.id && link.hash === "#tater-course" &&
-             article.querySelector("h3").innerText === displayTitle(course) &&
+      const details = article.querySelector(".pack-details").textContent;
+      assert(link.dataset.courseId === course.id && link.hash === "#tater-course" && link.search === "?pack=" + course.id &&
+             article.querySelector("h3").innerText === course.title && details.startsWith(countLabel(course)) &&
              (!course.author || metadata?.innerText === "By " + course.author),
-             "course listing and attribution: " + course.title);
-      assert(option.value === course.id && option.text === pickerTitle(course),
-             "course picker label: " + course.title);
+             "pack listing and attribution: " + course.title);
+      assert(option.type === "radio" && option.value === course.id && option.getClientRects().length &&
+             option.labels[0].querySelector("strong").textContent === course.title &&
+             option.labels[0].textContent.includes(details) && option.labels[0].textContent.includes(course.author),
+             "visible pack choice: " + course.title);
       const section = credits.getElementById("credits-" + course.id);
       assert(article.querySelector("a.course-credits")?.getAttribute("href") === creditsHref(course) &&
-             section?.querySelector("h2")?.textContent === displayTitle(course), "catalog credits for " + course.title);
-      if (course === french) {
-        checkParts(partList(article), "French catalogue entry");
-        assert(offline.includes(course.course.slice(3)), "French course cached for offline use");
+             section?.querySelector("h2")?.textContent.startsWith(course.title + " · " + details) &&
+             section.querySelector('a[href="./?pack=' + course.id + '#tater-course"]'), "pack credits for " + course.title);
+      assert(offline.includes(course.course.slice(3)), "offline pack: " + course.title);
+      if ([first, one, french].includes(course)) {
+        assert(section.querySelector(".author-credit h3")?.textContent === "Davy DeGravy" &&
+               section.querySelector(".credit-scope")?.textContent === (course === one ? "Lesson 1" : "All 30 lessons"),
+               "Davy DeGravy credited for every lesson");
+        assert(details.includes(course === french ? "French (Français)" : "English"), "language for " + course.title);
+        if (course === one) assert(!article.querySelector(".course-parts"), "single lesson has no course outline");
+        else article.querySelector("summary").click();
       }
+      if (course === french) checkParts(partList(article), "French catalogue entry");
       if (course === first) {
         checkParts(partList(article), "course catalogue");
         assert(section.textContent.includes("Teachie Beachie"), "origin of the starter series");
@@ -253,7 +262,7 @@
         assert(one.querySelector("a.author-video")?.textContent === "Watch <em>this</em>" &&
                one.querySelector("a.author-video")?.getAttribute("href") === "https://youtu.be/abcdefghijk" &&
                !one.querySelector(".author-channel"), "optional named YouTube video without a channel");
-        assert(two && two.querySelector(".credit-scope")?.textContent === "Whole course" &&
+        assert(two && two.querySelector(".credit-scope")?.textContent === "Lesson 1" &&
                two.querySelector(".author-channel")?.getAttribute("href") === "https://www.youtube.com/@guest" &&
                !two.querySelector(".author-video"), "course-wide author with a channel and no video");
       }
@@ -262,11 +271,15 @@
       const overview = partList(el("tater-course"));
       if (course === first) checkParts(overview, "selected starter course");
       else if (course === french) checkParts(overview, "French selection");
-      else if (course.id === "browser-fixture" && overview) return false;
-      return choice.value === course.id && summary.innerText === pickerTitle(course) &&
+      else if (overview) return false;
+      return checkedId() === course.id && summary.innerText === course.description &&
              el("selected-credits").getAttribute("href") === creditsHref(course);
     };
-    assert(Number(getComputedStyle(summary).fontWeight) >= 600, "selected course label is bold");
+    assert(document.documentElement.scrollWidth <= innerWidth + 1, "pack choices fit on screen");
+    if (location.search.startsWith("?pack=")) {
+      assert(selectionIs(one) && !requests?.length && !prompts?.length, "shared link selects the standalone lesson without a transfer");
+      return;
+    }
     if (location.search === "?lang=fr") {
       assert(selectionIs(french) && choose(french.id).checked && el("course-title").textContent === "2. Send your lessons" &&
              el("tater-send").textContent === "Send lessons to my FM-1", "French lessons, English installer");
@@ -303,7 +316,7 @@
     const press=async(id,expected)=>{
       visibleMessages.length = 0;
       const transfers = () => events().filter(e => e.startsWith("tater-sloop2:") || e.includes("/send-"));
-      const before = transfers().length, dialogs = prompts.length, pack = choice.value;
+      const before = transfers().length, dialogs = prompts.length, pack = checkedId();
       // A real pointer or keyboard activation focuses its control before a modal opens.
       el(id).focus(); el(id).click();
       await until(() => {
@@ -357,16 +370,21 @@
            !prompts[0].includes("USR") && stage() === "complete" && !el("learn-next").hidden,
            "complete only after saving the selected course");
     assert(nextTitle.textContent === "Your lessons are ready", "completed transfer no longer asks for the next step");
-    document.querySelector(".hero [data-course-id='make-a-song-fr']").click();
-    assert(selectionIs(french) && location.hash === "#tater-course" && choose(french.id).checked &&
-           sendButton.innerText === "Send lessons to my FM-1", "shortcut selects only the French pack");
-    if (pair) {
-      choose(first.id).click();
-      assert(selectionIs(first), "switch to English");
-      choose(french.id).click();
-      assert(selectionIs(french) && document.documentElement.scrollWidth <= innerWidth + 1, "French fits on screen");
-    }
+    choose(one.id).click();
+    assert(selectionIs(one) && el("learn-next").hidden && location.hash === "#tater-course" &&
+           new URLSearchParams(location.search).get("pack") === one.id, "shareable standalone pack selection");
+    courseBytes = await fetchPack(one);
+    assert(courseBytes[4] === 1 && courseBytes[38] === 1, "single lesson transfer");
+    reset(); slot[1] = 1;
+    await press("tater-send", "Your lessons are ready");
+    assert(requests.includes(5) && prompts[0].includes(one.title) && prompts[0].includes(one.author) &&
+           prompts[0].includes("reset"), "One Step Early byte-for-byte transfer with author and warning");
+    choose(first.id).click();
+    assert(selectionIs(first), "switch to English");
+    choose(french.id).click();
+    assert(selectionIs(french) && document.documentElement.scrollWidth <= innerWidth + 1, "French fits on screen");
     courseLinks.find(link => link.dataset.courseId === french.id).click();
+    assert(selectionIs(french) && sendButton.innerText === "Send lessons to my FM-1", "French catalog selection");
     courseBytes = await fetchPack(french);
     assert(courseBytes[4] === 3 && courseBytes.length !== firstBytes.length, "distinct French transfer");
     reset(); slot[1] = 1; approve = false;
@@ -379,10 +397,8 @@
     courseLinks[0].click();
     assert(selectionIs(first) && el("learn-next").hidden, "return to English");
     courseBytes = firstBytes;
-    if (pair) {
-      reset(); slot[1] = 1; await press("tater-send", "Your lessons are ready");
-      assert(prompts[0].includes(first.title) && !prompts[0].includes("French"), "restore English pack");
-    }
+    reset(); slot[1] = 1; await press("tater-send", "Your lessons are ready");
+    assert(prompts[0].includes(first.title) && !prompts[0].includes(french.title), "restore English pack");
     const guest = courses.find(c => c.id === "browser-fixture");
     if (guest) {
       courseLinks.find(link => link.dataset.courseId === guest.id).click();
@@ -415,9 +431,8 @@
       await press("tater-send", "does not match this release");
       substitute = null;
       assert(!requests.length && !prompts.length, "refuse a valid but different pack before MIDI");
-      choice.value = first.id;
-      choice.dispatchEvent(new Event("change", {bubbles:true}));
-      assert(events().includes("tater-lessons:sloop2/selected/make-a-song"), "dropdown selection");
+      choose(first.id).click();
+      assert(events().includes("tater-lessons:sloop2/selected/make-a-song"), "pack selection");
       assert(selectionIs(first) && !el("tater-status").textContent && el("tater-bar").value === 0,
              "change packs using the selector");
       courseBytes = firstBytes;
@@ -426,7 +441,7 @@
       assert(requests.includes(5), "transferred the release course again");
       return;
     }
-    if (location.search === "?compact") {
+    if (local) {
       assert(matchMedia("(max-width: 660px)").matches, "testing the narrow installer layout");
       reset("boot"); await press("tater-boot", "Firmware sent"); assertHandoff();
       reset(); await press("tater-send", "Your lessons are ready");
@@ -470,7 +485,7 @@
       reset(); if (existing) slot[1] = 1;
       connection("connected");
       await until(() => requests.includes(2), "read-only lesson check on reconnection");
-      await until(() => existing ? /course is already installed/i.test(setup()) : emptyLessons(),
+      await until(() => existing ? /pack is already installed/i.test(setup()) : emptyLessons(),
                   "lesson status after restart");
       assert(!requests.some(op => op >= 3 && op <= 5) && stage() === "lessons" && el("learn-next").hidden,
              "verified lesson status without writing a course");

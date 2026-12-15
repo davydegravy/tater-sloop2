@@ -16,10 +16,11 @@ When the lesson is over, you can keep playing, experiment with what you've learn
 
 Install TATER for SLOOP 2.8.5, then add compatible lessons over USB without reflashing. A lesson that requires new runtime features may need a firmware update. Unplug your FM-1 and take your lessons wherever you go.
 
-The installer offers two editions of the same 30-lesson course. Choose **English** or [**French (Français)**](https://davydegravy.github.io/tater-sloop2/webapp/installer/?lang=fr#tater-course) in step 2.
+The [lesson catalog](https://davydegravy.github.io/tater-sloop2/webapp/installer/#lesson-catalog) has three independent packs by **Davy DeGravy**. Choose one in step 2.
 
-- [**Learn How to Make a Song**](lessons/) (Teachie Beachie) covers beats, bass lines, chords, effects and song arrangement.
-- [**Crée ton premier morceau**](lessons/fr/) (Teachie Beachie) propose les 30 mêmes leçons en français. Les menus du FM-1 et les noms des réglages restent en anglais. Choisis **French (Français)** à l’étape 2. L’envoi remplace les leçons et remet ta progression à zéro.
+- [**Learn How to Make a Song**](https://davydegravy.github.io/tater-sloop2/webapp/installer/?pack=make-a-song#tater-course) covers beats, bass lines, chords, effects and arranging in 30 English lessons. [Teachie Beachie sources](lessons/)
+- [**One Step Early**](https://davydegravy.github.io/tater-sloop2/webapp/installer/?pack=one-step-early#tater-course) is a single lesson from a video walkthrough. Build a 96 BPM hip-hop beat or jam on flute over the finished loop. [Lesson and backing loop](lessons/one-step-early/)
+- [**Crée ton premier morceau**](https://davydegravy.github.io/tater-sloop2/webapp/installer/?pack=make-a-song-fr#tater-course) propose les 30 leçons de Teachie Beachie en français. Les menus du FM-1 et les noms des réglages restent en anglais. L’envoi remplace les leçons et remet ta progression à zéro. [Sources en français](lessons/fr/)
 
 [Install TATER for SLOOP 2.8.5 and add lessons](port/INSTALL-PAGE.md)
 

@@ -2,21 +2,29 @@
 
 [Open the TATER installer](https://davydegravy.github.io/tater-sloop2/webapp/installer/) · [Read the backup and recovery steps first](#firmware-and-course)
 
-The generated site includes the TATER installer, the SLOOP editor, the fitted firmware, its English and French lesson files, licences and credits. The firmware and both courses have SHA-256 fingerprints. The page keeps each file with its own fingerprinted name, including in the offline cache. CI links the page to the source commit that built it.
+The generated site includes the TATER installer, the SLOOP editor, the fitted firmware, its lesson packs, licences and credits. The firmware and each lesson pack have SHA-256 fingerprints. The page keeps each file with its own fingerprinted name, including in the offline cache. CI links the page to the source commit that built it.
 
 The installer introduces TATER as a framework for taking and creating lessons on an FM-1. The catalog shows each lesson or course with its optional author credit and links to the matching transfer. Authors can follow the [SLOOP lesson guide](CREATE-A-LESSON.md) and share their work through the GitHub issue link when they have repository access. The TATER kit link is for people making builds for other firmware. Use Chrome or Edge with Web MIDI on HTTPS or localhost. Allow MIDI access when prompted. The matching checksums are included in the build artifacts.
 
-## English and French
+## Choose a lesson pack
 
-The English course is selected by default. The [French lessons](https://davydegravy.github.io/tater-sloop2/webapp/installer/?lang=fr#tater-course) shortcut selects **Learn How to Make a Song (French)** in step 2. The installer stays in English. With more courses in the catalog, the full course picker lists both editions. Each has its own outline, credits, file, checksum and transfer count.
+Step 2 lists three separate packs by Davy DeGravy. The installer stays in English. Select a pack to see its description, credits and any course outline. You can share the resulting address. Opening a link selects the pack without sending it.
 
-On an FM-1 already running the matching TATER for SLOOP 2.8.5, use step 2 alone. Only one edition can be on the instrument at a time. Sending either edition resets the selected lesson to 1. To return to English, choose **English** and send again. Lesson titles, prompts, hints, replies and answers come from the selected pack. The start menu, four-part overview, automatic help, completion menu and SLOOP controls stay in English.
+| Pack | Contents |
+| --- | --- |
+| [Learn How to Make a Song](https://davydegravy.github.io/tater-sloop2/webapp/installer/?pack=make-a-song#tater-course) | The original 30 English lessons, selected by default |
+| [One Step Early](https://davydegravy.github.io/tater-sloop2/webapp/installer/?pack=one-step-early#tater-course) | One English lesson from a video walkthrough with its own backing loop. [Source and music](../lessons/one-step-early/) |
+| [Crée ton premier morceau](https://davydegravy.github.io/tater-sloop2/webapp/installer/?pack=make-a-song-fr#tater-course) | All 30 lessons in French. The [original French link](https://davydegravy.github.io/tater-sloop2/webapp/installer/?lang=fr#tater-course) still works. |
 
-**Pour jouer en français**, choisis **French (Français)** puis **Send lessons to my FM-1**. L’envoi remplace le cours et remet ta progression à zéro. Avant de commencer, exporte ta musique dans l’éditeur SLOOP avec **Song & sections → Export this song**. Certaines leçons remplacent ta boucle, les sections A à D et leur ordre. Sur l’écran TATER, appuie sur **[OCT+]** pour **Start lesson**, puis pour **Begin** sur les deux écrans suivants.
+If your FM-1 already runs this version of TATER for SLOOP 2.8.5, use step 2 alone. The instrument holds one pack. Sending a pack replaces the previous lessons and resets the selected lesson to 1. To return to the English course, choose **Learn How to Make a Song** and send it again.
+
+**Pour jouer en français**, choisis **Crée ton premier morceau** puis **Send lessons to my FM-1**. L’envoi remplace le cours et remet ta progression à zéro. Les menus et les commandes du FM-1 restent en anglais. Avant de commencer, exporte ta musique dans l’éditeur SLOOP avec **Song & sections → Export this song**. Certaines leçons remplacent ta boucle, les sections A à D et leur ordre. Sur l’écran TATER, appuie sur **[OCT+]** pour **Start lesson**, puis pour **Begin** sur les deux écrans suivants.
 
 ## List a contributed lesson or course
 
-Add a record to [the catalog](installer/catalog.json) with a unique ID, title and short description. To show a byline, add the author’s display name and optionally an HTTPS author link. The first entry uses the build’s release pack. For another entry, put its compatible `.tater` file in `port/installer/packs/`. Set `pack` to the filename and `sha256` to the file’s SHA-256 digest. The site builder reads the lesson count from the file and publishes the pack with its own fingerprint. The site lists all authors’ entries and offers the selected pack to the FM-1. On the current firmware, packs with exactly 30 lessons display the original course’s four-part overview. Other pack sizes use the generic overview. The FM-1 keeps one active pack at a time.
+Keep the submitted lesson source, music attribution and permission to publish with the contribution. Add a record to [the catalog](installer/catalog.json) with a unique ID, title and short description. Use `author` for the approved public name and optionally `authorUrl` for an HTTPS link. The optional `language` is a display name. These fields apply only to that pack. The catalog generates the step 2 choices, browse entries, credits and direct links in the same order. A new submission needs no HTML or JavaScript changes.
+
+The first entry uses the build’s release pack. For another entry, put its compatible `.tater` file in `port/installer/packs/`. Set `pack` to the filename and `sha256` to the file’s SHA-256 digest. The site builder reads the lesson count from the file and publishes the pack with its own fingerprint. The site lists all authors’ entries and offers the selected pack to the FM-1. On the current firmware, packs with exactly 30 lessons display the original course’s four-part overview. Other pack sizes use the generic overview. The FM-1 keeps one active pack at a time.
 
 For example, to list the [one-key lesson](CREATE-A-LESSON.md), copy `first-key.tater` into `port/installer/packs/` (create the directory if needed). Copy its credits sidecar alongside it if one was used. Run `shasum -a 256 port/installer/packs/first-key.tater` and add this object **after** the release entry in the JSON array. Replace the digest placeholder with the 64 hexadecimal characters printed by the command. Use lowercase letters, digits and single hyphens for the ID.
 
@@ -24,13 +32,15 @@ For example, to list the [one-key lesson](CREATE-A-LESSON.md), copy `first-key.t
 {
   "id": "first-key",
   "title": "Play the first key",
+  "author": "Example author",
+  "language": "English",
   "description": "Find the first white key and play it.",
   "pack": "first-key.tater",
   "sha256": "REPLACE_WITH_THE_PACK_DIGEST"
 }
 ```
 
-Rebuild the site as described below. Check that this entry shows one lesson, that any author and video links open the right pages, and that selecting it offers its own pack. When you revise it, replace the file and update the digest.
+Replace the example name with the credit supplied by the contributor. Rebuild the site as described below. The resulting link ends in `?pack=first-key#tater-course`. Check that this entry shows one lesson, that any author and video links open the right pages, and that selecting it offers its own pack. When you revise it, replace the file and update the digest.
 
 A catalog entry can also include a `series` name, shown in parentheses after the lesson count, and a `parts` list. Each part has a `title`, a one-sentence `description`, and the number of `lessons` in that part. The builder uses those counts to show ranges and checks that they add up to the number of lessons in the pack. The catalog and setup page both display the outline.
 
@@ -42,7 +52,7 @@ The selected course and each catalog listing link to their own section of the **
 
 ## Firmware and course
 
-For manual installation, [download the TATER for SLOOP 2.8.5 firmware (.fwsc)](https://github.com/davydegravy/tater-sloop2/releases/download/tater-sloop-2.8.5/tater-sloop-2.8.5.fwsc). [GitHub Releases](https://github.com/davydegravy/tater-sloop2/releases) also has the SHA-256 checksum, source and licensing information. Both languages use the same firmware. Once TATER is running, [send a course in step 2](https://davydegravy.github.io/tater-sloop2/webapp/installer/#tater-course).
+For manual installation, [download the TATER for SLOOP 2.8.5 firmware (.fwsc)](https://github.com/davydegravy/tater-sloop2/releases/download/tater-sloop-2.8.5/tater-sloop-2.8.5.fwsc). [GitHub Releases](https://github.com/davydegravy/tater-sloop2/releases) also has the SHA-256 checksum, source and licensing information. All three packs use the same firmware. Once TATER is running, [send a course in step 2](https://davydegravy.github.io/tater-sloop2/webapp/installer/#tater-course).
 
 **Save your music first.** With SLOOP running normally, open its editor and choose **Song & sections → Export this song** to keep the working loop, four saved sections and their order. For an instrument running a different firmware, use its own export tool. Before changing firmware, also make a full flash backup and confirm the recovery route for that unit. A song export and a full flash backup serve different purposes. Keep USB connected throughout each transfer.
 

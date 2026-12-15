@@ -105,6 +105,9 @@ def load_catalog(assets, release_image, *, release_path=None):
         ids.add(course_id)
         if not all(isinstance(entry.get(k), str) and entry[k].strip() for k in ("title", "description")):
             raise ValueError(f"{course_id}: supply a title and description")
+        language = entry.get("language", "")
+        if not isinstance(language, str):
+            raise ValueError(f"{course_id}: language must be text")
         author = entry.get("author", "")
         if not isinstance(author, str):
             raise ValueError(f"{course_id}: author must be a name")
@@ -136,7 +139,9 @@ def load_catalog(assets, release_image, *, release_path=None):
         series = entry.get("series", "")
         if not isinstance(series, str):
             raise ValueError(f"{course_id}: series must be text")
-        label = f'{entry["title"]} · {count} {"lesson" if count == 1 else "lessons"}'
+        size = f'{count} {"lesson" if count == 1 else "lessons"}'
+        details = " · ".join(filter(None, (size, language.strip())))
+        label = f'{entry["title"]} · {details}'
         if series.strip():
             label += f" ({series.strip()})"
         parts = entry.get("parts", [])
@@ -154,7 +159,7 @@ def load_catalog(assets, release_image, *, release_path=None):
             raise ValueError(f"{course_id}: course filename checksum prefix collision")
         images[filename] = image
         courses.append(dict(id=course_id, title=entry["title"], author=author, authorUrl=author_url,
-                            description=entry["description"], count=count, label=label, parts=parts,
+                            description=entry["description"], count=count, label=label, details=details, parts=parts,
                             credits=credits, origin=origin,
                             course="../../firmware/" + filename, courseSHA=sha))
     return courses, images
@@ -175,21 +180,32 @@ def course_outline(course, *, selectable=False, hidden=False):
             + "".join(items) + "</ol>")
 
 
+def pack_choice(course, *, checked):
+    byline = f'<span>By {escape(course["author"])}</span>' if course["author"] else ""
+    return f'''<label class="pack-choice">
+    <input type="radio" name="pack" value="{course["id"]}"{" checked" if checked else ""}>
+    <span class="pack-name"><strong>{escape(course["title"])}</strong>{byline}</span>
+    <span class="pack-details">{escape(course["details"])}</span>
+  </label>'''
+
+
 def catalog_article(course):
     title_id = "catalog-" + course["id"]
     author = escape(course["author"])
     if course["authorUrl"]:
         author = f'<a href="{escape(course["authorUrl"])}">{author}</a>'
-    count = course["count"]
     byline = f'<p class="catalog-meta">By {author}</p>' if author else ""
-    choice = "Choose this lesson" if count == 1 else "Choose this course"
+    outline = course_outline(course)
+    if outline:
+        outline = f'<details><summary>Course outline</summary>{outline}</details>'
     return f'''<article class="catalog-entry" aria-labelledby="{title_id}">
-  <h3 id="{title_id}">{escape(course["label"])}</h3>
-  {byline}
+  <p class="pack-details">{escape(course["details"])}</p>
+  <h3 id="{title_id}">{escape(course["title"])}</h3>{byline}
   <p>{escape(course["description"])}</p>
-  {course_outline(course)}
-  <a class="action" href="#tater-course" data-course-id="{course["id"]}" aria-describedby="{title_id}">{choice}</a>
-  <a class="course-credits" href="credits.html#credits-{course["id"]}" aria-describedby="{title_id}">Lesson credits</a>
+  <div class="pack-actions">
+    <a class="action" href="?pack={course["id"]}#tater-course" data-course-id="{course["id"]}" aria-describedby="{title_id}">Choose pack</a>
+    <a class="course-credits" href="credits.html#credits-{course["id"]}" aria-describedby="{title_id}">Lesson credits</a>
+  </div>{outline}
 </article>'''
 
 
@@ -204,7 +220,10 @@ def credits_section(course):
         if credit["name"] == byline and course["authorUrl"]:
             name = f'<a href="{escape(course["authorUrl"])}">{name}</a>'
         lessons = credit["lessons"]
-        scope = ("Lesson " if len(lessons) == 1 else "Lessons ") + ", ".join(map(str, lessons)) if lessons else "Whole course"
+        if lessons:
+            scope = ("Lesson " if len(lessons) == 1 else "Lessons ") + ", ".join(map(str, lessons))
+        else:
+            scope = "Lesson 1" if course["count"] == 1 else f'All {course["count"]} lessons'
         about = f'<p>{escape(credit["about"])}</p>' if credit["about"] else ""
         links = []
         if credit["channel"]:
@@ -216,7 +235,8 @@ def credits_section(course):
                      f'<p class="credit-scope">{scope}</p>{about}{videos}</article>')
     context = course["origin"] or course["description"]
     return (f'<section class="credits-course" id="credits-{course["id"]}">'
-            f'<h2>{escape(course["label"])}</h2><p>{escape(context)}</p>' + "".join(cards) + '</section>')
+            f'<h2>{escape(course["label"])}</h2><p>{escape(context)}</p>' + "".join(cards) +
+            f'<p><a href="./?pack={course["id"]}#tater-course">Choose this pack</a></p></section>')
 
 
 def build(firmware, course, sums, output):
@@ -256,8 +276,9 @@ def build(firmware, course, sums, output):
               if digest(pkg) == RELEASE_SHA256 else "")
     body = replace_one(body, "__FIRMWARE_MIRROR__", mirror)
     body = replace_one(body, "__COURSE_CATALOG__", "\n".join(catalog_article(c) for c in courses))
-    initial_label = default_course["label"] + (" by " + default_course["author"] if default_course["author"] else "")
-    body = replace_one(body, "__SELECTED_COURSE__", escape(initial_label))
+    body = replace_one(body, "__PACK_CHOICES__", "\n".join(
+        pack_choice(c, checked=(i == 0)) for i, c in enumerate(courses)))
+    body = replace_one(body, "__SELECTED_DESCRIPTION__", escape(default_course["description"]))
     body = replace_one(body, "__SELECTED_CREDITS__", f'credits.html#credits-{default_course["id"]}')
     body = replace_one(body, "__COURSE_OUTLINES__", "\n".join(
         course_outline(c, selectable=True, hidden=(i != 0)) for i, c in enumerate(courses)))
@@ -267,7 +288,7 @@ def build(firmware, course, sums, output):
         body = replace_one(body, source, source[:-1] + f'/tree/{commit}"')
     spec = dict(firmware="../../firmware/" + fw_name, firmwareSHA=digest(pkg), course=default_course["course"],
                 courseSHA=default_course["courseSHA"], flashBytes=FLASH_SIZE, key=KEY,
-                courses=[{k: c[k] for k in ("id", "title", "label", "author", "count", "course", "courseSHA")} for c in courses])
+                courses=[{k: c[k] for k in ("id", "title", "description", "author", "count", "course", "courseSHA")} for c in courses])
     # Catalogue text remains data even when an author includes HTML in a title.
     spec_json = json.dumps(spec).replace("<", "\\u003c")
     html = f'''<!doctype html>

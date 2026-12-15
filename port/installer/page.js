@@ -51,11 +51,11 @@ export function attachTater(api, spec) {
   function describeLessons(kind) {
     const text = [
       "",
-      "A course is already installed. You can send your chosen course to replace it.",
-      "The last lesson transfer was interrupted. Send your chosen course again.",
-      "All four sound slots are in use. Open the SLOOP editor to free space for a course."
+      "A pack is already installed. You can send your chosen pack to replace it.",
+      "The last lesson transfer was interrupted. Send your chosen pack again.",
+      "All four sound slots are in use. Open the SLOOP editor to free space for a lesson pack."
     ];
-    stage("lessons", kind === 0 ? "TATER is installed. There are no lessons on your FM-1 yet. Send your chosen course." : "TATER is running. " + text[kind]);
+    stage("lessons", kind === 0 ? "TATER is installed. There are no lessons on your FM-1 yet. Send your chosen pack." : "TATER is running. " + text[kind]);
   }
   el("dialog-proceed").addEventListener("click", () => dialog.close("proceed"));
   el("dialog-cancel").addEventListener("click", () => dialog.close("cancel"));
@@ -73,60 +73,48 @@ export function attachTater(api, spec) {
       dialog.addEventListener("close", () => resolve(dialog.returnValue === "proceed"), {once: true});
     });
   }
-  // A cached installer from before the catalogue contains just the default pack.
-  const courses = spec.courses ?? [{id: "default", title: "the lessons", course: spec.course, courseSHA: spec.courseSHA}];
-  const choice = el("course-choice");
-  const languages = el("lesson-languages");
+  const courses = spec.courses;
+  const choices = el("pack-choices");
   const courseName = course => course.author ? `${course.title} by ${course.author}` : course.title;
-  const courseLabel = course => {
-    const count = Number.isInteger(course.count) ? ` · ${course.count} ${course.count === 1 ? "lesson" : "lessons"}` : "";
-    return (course.label ?? course.title + count) + (course.author ? ` by ${course.author}` : "");
-  };
   let selected = courses[0];
-  function selectCourse(id, explicit = false) {
-    const course = courses.find(entry => entry.id === id);
-    if (!course || api.busy()) {
-      if (choice) choice.value = selected.id;
-      return;
-    }
+  function selectCourse(course, explicit = false) {
     if (course !== selected) {
       el("tater-status").textContent = "";
       el("tater-bar").value = 0;
       if (setup.dataset.stage === "complete")
-        stage("lessons", "Send your newly selected course to your FM-1.");
+        stage("lessons", "Send your newly selected pack to your FM-1.");
     }
     selected = course;
-    if (explicit) lessonCount("selected", course);
-    if (choice) choice.value = course.id;
-    if (languages) {
-      for (const input of languages.elements) input.checked = input.value === course.id;
-    }
-    const summary = el("selected-course");
-    if (summary) summary.textContent = courseLabel(course);
-    const credits = el("selected-credits");
-    if (credits) credits.href = "credits.html#credits-" + course.id;
+    for (const input of choices.elements) input.checked = input.value === course.id;
+    el("selected-description").textContent = course.description;
+    el("selected-credits").href = "credits.html#credits-" + course.id;
     for (const outline of document.querySelectorAll("[data-parts-for]"))
       outline.hidden = outline.dataset.partsFor !== course.id;
-  }
-  if (choice) {
-    choice.replaceChildren(...courses.map(course => new Option(courseLabel(course), course.id)));
-    // Offer both languages at a glance. Keep the full picker for other courses.
-    const pair = languages && courses.length === 2 &&
-      [...languages.elements].every(input => courses.some(c => c.id === input.value));
-    if (languages) {
-      languages.hidden = !pair;
-      languages.addEventListener("change", event => selectCourse(event.target.value, true));
+    if (explicit) {
+      lessonCount("selected", course);
+      const url = new URL(location.href);
+      url.searchParams.delete("lang");
+      url.searchParams.set("pack", course.id);
+      url.hash = "tater-course";
+      history.replaceState(null, "", url);
     }
-    el("course-picker").hidden = courses.length < 2 || pair;
-    choice.addEventListener("change", () => selectCourse(choice.value, true));
   }
-  const requested = new URLSearchParams(location.search).get("lang");
-  const initial = requested === "fr" && courses.find(c => c.id === "make-a-song-fr");
-  selectCourse(initial ? initial.id : selected.id);
+  const params = new URLSearchParams(location.search);
+  // Preserve the original French link alongside a shareable URL for every pack.
+  const requested = params.get("pack") ?? (params.get("lang") === "fr" ? "make-a-song-fr" : null);
+  selectCourse(courses.find(c => c.id === requested) ?? selected);
+  choices.addEventListener("change", event => {
+    const course = courses.find(c => c.id === event.target.value);
+    if (course && !api.busy()) selectCourse(course, true);
+  });
   for (const link of document.querySelectorAll("a[data-course-id]")) {
     link.addEventListener("click", event => {
-      if (api.busy()) event.preventDefault();
-      else selectCourse(link.dataset.courseId, true);
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      if (api.busy()) return;
+      selectCourse(courses.find(c => c.id === link.dataset.courseId), true);
+      courseStep.scrollIntoView({block: "start"});
+      courseTitle.focus({preventScroll: true});
     });
   }
   installCount();
@@ -264,8 +252,7 @@ export function attachTater(api, spec) {
     const checkingMessage = "Checking the connected FM-1…";
     const checkStage = prefix === "boot" ? "firmware" : "lessons";
     stage(checkStage, checkingMessage);
-    if (choice) choice.disabled = true;
-    if (languages) languages.disabled = true;
+    choices.disabled = true;
     try {
       if (!navigator.requestMIDIAccess || !window.isSecureContext)
         throw new Error("Open this page over HTTPS or localhost in Chrome or Edge to use MIDI.");
@@ -285,8 +272,7 @@ export function attachTater(api, spec) {
     finally {
       api.lock(false);
       boot.disabled = send.disabled = false;
-      if (choice) choice.disabled = false;
-      if (languages) languages.disabled = false;
+      choices.disabled = false;
       // Only the firmware action should move the learner to step 2. A background
       // inventory check (or the learner browsing another part of the page) never does.
       const focus = document.activeElement;
@@ -321,7 +307,7 @@ export function attachTater(api, spec) {
       }
       track("done");
       message("Firmware sent. Next, send your lessons in step 2.");
-      stage("lessons", "Firmware installed. Keep USB connected. When TATER appears on your FM-1, send the course below to finish setup.");
+      stage("lessons", "Firmware installed. Keep USB connected. When TATER appears on your FM-1, send a lesson pack to finish setup.");
       watchRestart(access);
       return courseTitle;
     } finally { device.link.close(); }
@@ -336,14 +322,14 @@ export function attachTater(api, spec) {
     if (!unit) throw new Error("No matching TATER firmware replied. Start TATER for SLOOP 2.8.5 on your FM-1 and check the USB cable.");
     try {
       stopWatching();
-      stage("lessons", "TATER is running. Send your chosen course to your FM-1.");
+      stage("lessons", "TATER is running. Send your chosen pack to your FM-1.");
       const slot = await sendLessons(bytes, (op, args) => exchange(unit.link, op, args),
         async ({kind}) => {
           describeLessons(kind);
-          const question = kind === 1 ? `Replace the course on your FM-1 with ${name}? This will reset your lesson progress.` :
+          const question = kind === 1 ? `Replace the pack on your FM-1 with ${name}? This will reset your lesson progress.` :
                            kind === 2 ? `Retry sending ${name} from the beginning?` :
                                         `Send ${name} to your FM-1?`;
-          const approved = await confirmWrite(question, kind === 1 ? "Replace course" : "Send lessons");
+          const approved = await confirmWrite(question, kind === 1 ? "Replace pack" : "Send lessons");
           if (approved) {
             track("confirmed");
             stage("lessons", "Keep USB connected until your FM-1 finishes saving the lessons.", "Sending your lessons");

@@ -2,7 +2,9 @@
   {
     "id": "make-a-song",
     "title": "Learn How to Make a Song",
-    "description": "Build a drum beat, write a bass line and arrange your first song.",
+    "author": "Davy DeGravy",
+    "language": "English",
+    "description": "Build a drum beat, write a bass line, add chords and effects, then arrange your first song.",
     "pack": "release",
     "series": "Teachie Beachie",
     "origin": "These lessons began in Teachie Beachie for SLOOP 3 and were adapted for SLOOP 2.8.5.",
@@ -30,9 +32,21 @@
     ]
   },
   {
+    "id": "one-step-early",
+    "title": "One Step Early",
+    "author": "Davy DeGravy",
+    "language": "English",
+    "description": "Move the kick one step ahead of the bass. Build a 96 BPM hip-hop beat or jam on flute over the finished loop.",
+    "pack": "one-step-early.tater",
+    "sha256": "f3490d43b3cee74034693441c9bf76532da6082175ee7119500325bb3a4b6cb0",
+    "origin": "This lesson and backing loop come from Davy DeGravy’s FM-1 video walkthrough. The groove uses SLOOP’s 808 kit, Funk Bass, Rhodes and LoFi Flute."
+  },
+  {
     "id": "make-a-song-fr",
-    "title": "Learn How to Make a Song (French)",
-    "description": "All 30 Teachie Beachie lessons in French, with the same music and exercises. The FM-1 menus and control names stay in English.",
+    "title": "Crée ton premier morceau",
+    "author": "Davy DeGravy",
+    "language": "French (Français)",
+    "description": "The full Teachie Beachie course in French. The FM-1 menus and control names stay in English.",
     "pack": "make-a-song-fr.tater",
     "sha256": "419ff68842034c7ec4cd62e93711f0d7ed427508aa366045f74a218e2c6a34dc",
     "origin": "Crée ton premier morceau is the French edition of Teachie Beachie, originally created for SLOOP 3 and adapted for SLOOP 2.8.5.",

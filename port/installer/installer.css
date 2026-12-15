@@ -49,22 +49,29 @@ figure img { display: block; width: 100%; height: auto; border: clamp(6px, 1.1vw
 figcaption { margin-top: .45rem; font-size: .91rem; }
 .about { margin: 2.25rem 0; }
 .about h3 { margin-top: 1.3rem; }
-.catalog-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); column-gap: 2rem; margin: .9rem 0 1.1rem; }
-.languages { border: 0; margin: 1rem 0; padding: 0; display: flex; flex-wrap: wrap; gap: .45rem; }
-.languages legend { font-weight: 600; font-size: .93rem; padding: 0; margin-bottom: .35rem; }
-.languages label {
-  display: flex; gap: .45em; align-items: center; justify-content: center;
-  padding: .52em .85em; border-radius: .48rem; border: 1.5px solid currentColor;
-  cursor: pointer; font-weight: 600;
+#pack-choices { min-width: 0; border: 0; padding: 0; margin: 1rem 0 .65rem; }
+#pack-choices legend { padding: 0; margin-bottom: .4rem; font-weight: 700; }
+.pack-list { display: grid; gap: .45rem; }
+.pack-choice {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) fit-content(44%); align-items: center;
+  column-gap: .8rem; padding: .6rem .9rem; border: 1.5px solid currentColor; border-radius: .55rem;
+  cursor: pointer; line-height: 1.25; overflow-wrap: anywhere;
 }
-.languages input { margin: 0; width: 1em; height: 1em; accent-color: var(--ink); }
-.languages label:has(:checked) { background: var(--ink); color: var(--panel); border-color: var(--ink); }
-.languages label:has(:focus-visible) { outline: 3px solid var(--line); outline-offset: 3px; }
-.setup[data-stage="lessons"] .languages label:has(:checked) { background: var(--panel); color: var(--ink); }
-.pack-note { font-size: .94rem; max-width: 67ch; }
-.catalog-entry { padding: 1rem 0; border-top: 1px solid var(--line); }
+.pack-choice input { margin: 0; width: 1.2rem; height: 1.2rem; accent-color: var(--ink); }
+.pack-choice:has(:checked) { background: var(--ink); color: var(--panel); border-color: var(--ink); }
+.pack-choice:has(:focus-visible) { outline: 3px solid var(--line); outline-offset: 2px; }
+.setup[data-stage="lessons"] .pack-choice:has(:checked) { background: var(--panel); color: var(--ink); }
+.pack-name span { display: block; font-size: .88rem; margin-top: .15rem; }
+.pack-details { font-weight: 600; font-size: .9rem; }
+.pack-note, .pack-info { font-size: .94rem; line-height: 1.38; overflow-wrap: anywhere; }
+.pack-note { font-weight: 600; }
+.catalog-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1.5rem; margin: 1rem 0; }
+.catalog-entry { padding-top: .9rem; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.catalog-entry .pack-details { margin: 0 0 .4rem; }
 .catalog-entry h3 { margin: 0; }
 .catalog-meta { margin-top: .25rem; font-size: .94rem; }
+.pack-actions { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; font-size: .95rem; }
+.pack-actions .course-credits { margin-inline-start: 0; }
 .course-parts { margin: .8rem 0 1rem; padding-inline-start: 1.65rem; }
 .course-parts li { margin-block: .4rem; padding-inline-start: .12rem; }
 .course-parts li::marker { font-weight: 700; }
@@ -78,9 +85,6 @@ figcaption { margin-top: .45rem; font-size: .91rem; }
 .author-credit h3 { margin: 0; }
 .credit-scope { font-size: .9rem; margin-top: .15rem; }
 .author-links { padding-inline-start: 1.3rem; margin-block: .5rem; }
-#course-picker label { display: block; margin: 1rem 0 .3rem; font-weight: 600; }
-#course-choice { max-width: 100%; font: inherit; color: inherit; background: var(--panel); padding: .35rem; }
-#selected-course { font-weight: 700; }
 .setup { margin: 1rem 0 2.25rem; }
 .setup-status { margin: .55rem 0 1rem; font-weight: 600; }
 .step { margin: 1.1rem 0; padding: clamp(1.1rem, 3vw, 1.8rem); border-radius: 1rem; background: var(--panel); }
@@ -107,7 +111,6 @@ figcaption { margin-top: .45rem; font-size: .91rem; }
 .setup[data-stage="lessons"] #tater-send:hover:enabled { background: white; }
 .setup[data-stage="lessons"] #tater-course :focus-visible { outline-color: var(--paper); }
 .setup[data-stage="lessons"] #tater-course a:hover { color: white; }
-.setup[data-stage="lessons"] #course-choice { color: var(--ink); }
 .setup[data-stage="lessons"] #tater-bar { accent-color: var(--paper); }
 .setup:is([data-stage="lessons"], [data-stage="complete"]) .course-intro { display: none; }
 
@@ -129,6 +132,9 @@ footer details { margin: 0 0 1rem; }
 @media (max-width: 660px) {
   main { padding-top: 1rem; }
   .hero { display: block; }
+  .pack-choice { grid-template-columns: auto minmax(0, 1fr); column-gap: .55rem; padding: .5rem .65rem; }
+  .pack-choice input { grid-row: 1 / 3; }
+  .pack-choice .pack-details { font-size: .84rem; margin-top: .15rem; }
   .tot { width: 10rem; margin: 0 auto .6rem; }
   h1, nav { text-align: center; justify-content: center; }
   .lead { margin: .7rem auto 1rem; }
