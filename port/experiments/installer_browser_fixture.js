@@ -74,8 +74,23 @@
     }
   }};
   const nativeFetch = globalThis.fetch.bind(globalThis);
+  // Leave the narrow run on localhost. Simulate the two public URL forms
+  // without moving the page, contacting GoatCounter or opening a MIDI port.
+  const local = location.search === "?compact";
+  const publicPath = "/tater-sloop2/webapp/installer/";
+  const counts = [];
+  if (!local) {
+    const page = "https://davydegravy.github.io" + publicPath + (location.search ? "index.html" : "");
+    Object.defineProperty(document, "URL", {value: page + "?private=1#private"});
+    Object.defineProperty(document, "referrer", {value: "https://example.org/private?token=secret"});
+  }
   let corrupt = false, substitute = null;
   globalThis.fetch = async (...args) => {
+    const url = new URL(args[0], location.href);
+    if (url.origin !== location.origin) {
+      counts.push({url, options: args[1]});
+      throw new TypeError("Analytics blocked");
+    }
     const resp = await nativeFetch(...args);
     if (substitute && String(args[0]).endsWith(".tater")) return new Response(substitute);
     if (corrupt && String(args[0]).endsWith(".tater")) {
@@ -91,6 +106,27 @@
     assert(opts.sysex, "SysEx permission"); return access;
   }});
   Object.defineProperty(navigator, "serviceWorker", {value:{register:async()=>{}}});
+  const events = () => counts.filter(c => c.url.searchParams.has("e")).map(({url}) =>
+    url.hostname.split(".")[0] + ":" + url.searchParams.get("p"));
+  function checkCounts() {
+    if (local) return assert(!counts.length, "no counts on localhost");
+    for (const {url, options} of counts) {
+      assert(["https://tater-sloop2.goatcounter.com/count", "https://tater-lessons.goatcounter.com/count"]
+             .includes(url.origin + url.pathname), "expected counting endpoint");
+      const q = url.searchParams;
+      assert(q.get("rnd") && !options.body && options.credentials === "omit" &&
+             options.referrerPolicy === "no-referrer" && options.mode === "no-cors", "private counter request");
+      if (q.has("e")) assert(q.get("e") === "true" && [...q.keys()].sort().join() === "e,p,rnd" &&
+          /^[a-z0-9/-]+$/.test(q.get("p")), "only event names and catalog IDs");
+    }
+    const visits = counts.filter(c => !c.url.searchParams.has("e"));
+    assert(visits.length === 1 && visits[0].url.hostname === "tater-sloop2.goatcounter.com", "one installer visit");
+    const q = visits[0].url.searchParams;
+    assert([...q.keys()].sort().join() === "p,r,rnd,t" && q.get("p") === publicPath &&
+           q.get("t") === document.title && q.get("r") === "https://example.org", "no private URLs in visit");
+    for (const id of ["tater-course", "lesson-catalog", "create-lessons"])
+      assert(events().filter(e => e === "tater-lessons:sloop2/view/" + id).length <= 1, "one view per section");
+  }
   async function check() {
     const spec = JSON.parse(document.querySelector('script[type="module"]').textContent.match(/^const spec = (\{[^\n]*\});$/m)[1]);
     repoBytes = new Uint8Array(await (await nativeFetch(spec.firmware)).arrayBuffer());
@@ -136,6 +172,8 @@
     assert(document.querySelector('a[href="https://github.com/davydegravy/tater-fm1"]'), "TATER toolkit");
     assert(authoring.querySelector('a[href^="https://github.com/davydegravy/tater-sloop2/issues/new"]'), "submit a lesson");
     const catalog = el("lesson-catalog"), choice = el("course-choice"), summary = el("selected-course");
+    assert(!events().some(e => e.includes("/selected/")), "default pack is not an explicit choice");
+    assert(document.querySelector("footer").textContent.includes("GoatCounter"), "counter disclosure");
     assert(catalog && document.querySelector('a[href="#lesson-catalog"]'), "browse published lessons");
     assert(choice instanceof HTMLSelectElement && !document.querySelector('input[type="file"]'), "published pack selection");
     assert(el("course-picker").hidden === (courses.length === 1), "single vs multiple course choice");
@@ -233,6 +271,8 @@
     }
     const press=async(id,expected)=>{
       visibleMessages.length = 0;
+      const transfers = () => events().filter(e => e.startsWith("tater-sloop2:") || e.includes("/send-"));
+      const before = transfers().length, dialogs = prompts.length, pack = choice.value;
       // A real pointer or keyboard activation focuses its control before a modal opens.
       el(id).focus(); el(id).click();
       await until(() => {
@@ -245,6 +285,14 @@
       }, id + " to report " + expected);
       const msg = el(id === "tater-boot" ? "boot-status" : "tater-status").textContent;
       assert(msg.includes(expected), id + " expected " + expected + "; got " + msg);
+      const boot = id === "tater-boot";
+      const success = expected === (boot ? "Firmware sent" : "Your lessons are ready");
+      const actions = ["attempt"];
+      if (prompts.length > dialogs && approve) actions.push("confirmed");
+      actions.push(success ? "done" : expected === "cancelled" ? "cancelled" : "failed");
+      const wanted = actions.map(a => boot ? "tater-sloop2:install-" + a : "tater-lessons:sloop2/send-" + a + "/" + pack);
+      if (!boot && success) wanted.push("tater-sloop2:lessons-sent/" + pack);
+      assert(transfers().slice(before).join() === (local ? "" : wanted.join()), "counts for " + id + " " + expected);
       collectMessages();
       const technical = /\b(?:JEDEC|Puya|P25Q80|UC25HQ80|0x[0-9a-f]+|chip key|flash chip|FM-1_900|status \d+)\b|https?:\/\/|davydegravy\.github\.io/i;
       assert(!visibleMessages.some(s => technical.test(s)), "friendly installer wording: " + visibleMessages.find(s => technical.test(s)));
@@ -282,6 +330,17 @@
     if (guest) {
       courseLinks.find(link => link.dataset.courseId === guest.id).click();
       assert(selectionIs(guest) && location.hash === "#tater-course", "choose guest lesson from catalogue");
+      assert(events().includes("tater-lessons:sloop2/selected/browser-fixture"), "guest catalog selection");
+      const clickOnly = link => {
+        link.addEventListener("click", e => e.preventDefault(), {once:true});
+        link.click();
+      };
+      clickOnly(el("selected-credits"));
+      assert(events().includes("tater-lessons:sloop2/credits/browser-fixture"), "selected lesson credits");
+      for (const action of ["lesson-guide", "video-guide", "authoring-tools", "share", "credits"]) {
+        clickOnly(document.querySelector(`[data-lesson-action="${action}"]`));
+        assert(events().includes("tater-lessons:sloop2/" + action), "link count for " + action);
+      }
       const otherBytes = await fetchPack(guest);
       assert(guest.author === "Guest author" && guest.count === 1 && guest.courseSHA !== first.courseSHA &&
              otherBytes.length !== firstBytes.length, "two different compatible packs");
@@ -301,6 +360,7 @@
       assert(!requests.length && !prompts.length, "refuse a valid but different pack before MIDI");
       choice.value = first.id;
       choice.dispatchEvent(new Event("change", {bubbles:true}));
+      assert(events().includes("tater-lessons:sloop2/selected/make-a-song"), "dropdown selection");
       assert(selectionIs(first) && !el("tater-status").textContent && el("tater-bar").value === 0,
              "change packs using the selector");
       courseBytes = firstBytes;
@@ -381,10 +441,18 @@
     assert(upgrades === 1 && !replies && stage() === "firmware", "refused firmware stays on the firmware step");
     refuseFirmware = false; await press("tater-boot", "Firmware sent");
     assert(upgrades === 2 && replies === 3 && stage() === "lessons", "firmware retry");
+    for (const id of ["tater-course", "lesson-catalog", "create-lessons"]) {
+      el(id).scrollIntoView();
+      await until(() => events().includes("tater-lessons:sloop2/view/" + id), "first view of " + id);
+    }
+    const total = counts.length;
+    Object.defineProperty(navigator, "onLine", {value: false});
+    courseLinks[0].click();
+    assert(counts.length === total, "offline browsing is not counted");
   }
   window.addEventListener("load", async () => {
     let verdict = "PASS";
-    try { await check(); } catch (error) { verdict = "FAIL " + error.stack; }
+    try { await check(); checkCounts(); } catch (error) { verdict = "FAIL " + error.stack; }
     document.documentElement.dataset.testResult = verdict;
     await nativeFetch("/test-result", {method: "POST", body: verdict});
   });

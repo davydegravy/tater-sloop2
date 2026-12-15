@@ -84,6 +84,8 @@ class FakeMidiPage(SimpleHTTPRequestHandler):
             data = html.replace("<head>", "<head><script>\n" + expected + FIXTURE + "\n</script>", 1).encode()
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
+            # Even if the fixture misses a request, never add test traffic to GoatCounter.
+            self.send_header("Content-Security-Policy", "connect-src 'self'; img-src 'self'")
             self.send_header("Content-Length", str(len(data)))
             self.end_headers()
             self.wfile.write(data)
@@ -160,7 +162,8 @@ def main():
         run_browser(build_guest_site(site, Path(temporary)), args.chrome, "?guest")
     print("Chrome fake MIDI passed: both supported m-bootloader chips, incompatible device refusal,"
           " in-page confirmation and cancellation, marker-free firmware reads, verified lesson status after restart,"
-          " responsive next-step handoff, four-part course overview, optional lesson-specific author and video credits, exact transfers for two selected courses, wrong file rejection, existing progress and interrupted transfer retry.")
+          " responsive next-step handoff, four-part course overview, optional lesson-specific author and video credits, exact transfers for two selected courses, wrong file rejection, existing progress and interrupted transfer retry,"
+          " intercepted GoatCounter visits and outcomes, local exclusion and blocked analytics.")
 
 
 if __name__ == "__main__":

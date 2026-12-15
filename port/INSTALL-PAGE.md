@@ -1,5 +1,7 @@
 # Install page for TATER for SLOOP 2.8.5
 
+[Open the TATER installer](https://davydegravy.github.io/tater-sloop2/webapp/installer/) · [Read the backup and recovery steps first](#firmware-and-course)
+
 The generated site includes the TATER installer, the SLOOP editor, the fitted firmware, its matching lesson file, licences and credits. Both binaries have SHA-256 fingerprints. The page keeps each file with its own fingerprinted name, including in the offline cache. CI links the page to the source commit that built it.
 
 The installer introduces TATER as a framework for taking and creating lessons on an FM-1. The catalog shows each lesson or course with its optional author credit and links to the matching transfer. Authors can follow the [SLOOP lesson guide](CREATE-A-LESSON.md) and share their work through the GitHub issue link when they have repository access. The TATER kit link is for people making builds for other firmware. Use Chrome or Edge with Web MIDI on HTTPS or localhost. Allow MIDI access when prompted. The matching checksums are included in the build artifacts.
@@ -40,6 +42,17 @@ After the firmware transfer, keep USB connected and wait for the TATER title. Th
 
 If a lesson needs a feature missing from the installed firmware, the installer directs you to step 1. This includes recognizing an echo throw, starting with genuinely empty sections, and confirming section loads during free composition. The compatibility check runs before an existing lesson or its saved position can be erased. Packs that use only the earlier instructions can still be sent to the older firmware.
 
+## Read the installer counts
+
+Only the public installer at `https://davydegravy.github.io/tater-sloop2/webapp/installer/` and its `index.html` address send counts. Local copies, the editor and the credits page send none.
+
+- In [TATER for SLOOP 2.8.5](https://tater-sloop2.goatcounter.com/), look for the installer path to see visits. Filter for `install-done` to see completed firmware transfers. Filter for `lessons-sent/` to see successful sends by catalog ID. Sending all 30 lessons of Learn How to Make a Song gives one `lessons-sent/make-a-song` event.
+- In [TATER Lessons](https://tater-lessons.goatcounter.com/), filter for `sloop2/` to see which sections people reached, which packs they chose and which links they followed for credits, writing and sharing. Each section counts once per page load. The default selection counts only if someone explicitly chooses it. Filter for `sloop2/send-done/` to see completed sends. Both dashboards show the same successful transfers, so use either total on its own.
+
+The `install-` and `send-` events distinguish a button press (`attempt`), approval in the dialog (`confirmed`), cancellation (`cancelled`), an error (`failed`) and success (`done`). An attempt can fail before the dialog opens. A retry is a new attempt. Firmware success means the loader finished the transfer. Lesson success means the FM-1 confirmed the save. The page cannot tell whether a learner later started or finished a lesson.
+
+The installer uses [GoatCounter’s counting endpoint](https://www.goatcounter.com/help/pixel) without loading an external script. Visits include the page title and path and, when available, the referring website’s origin. Events use fixed labels and public catalog IDs. The installer omits cookies, URL queries, device details, music and progress. Offline use and blocked requests can make totals lower than actual use. Transfers never wait for a count.
+
 ## Rebuild and test
 
 Start from the extracted fitted artifact. The checksums, licences, firmware and course must come from that artifact. Run these commands from the fit repository, with the pinned firmware submodule initialized and Chrome installed for the browser check. To open the generated site without the test harness, run `python3 -m http.server 8725 --bind 127.0.0.1 --directory build/install-site` after building, then open [the local installer](http://127.0.0.1:8725/webapp/installer/).
@@ -51,6 +64,10 @@ python3 port/experiments/installer_browser.py build/install-site
 ```
 
 The browser test serves a private copy on loopback and replaces Web MIDI with a simulated FM-1 before the installer starts. It exercises both supported FM-1 hardware variants through m-bootloader, the two-step setup status, confirmation and cancellation, an unsupported device, existing and empty course storage, and interrupted transfers. It compares the transmitted course with every byte of the release file. It compares the firmware reads with the release file after marker removal, including a read that ends in padding. The browser test does not open physical MIDI ports.
+
+The same browser test intercepts the counting requests, checks both dashboards’ event names and rejects the requests to simulate a blocker. It checks that the narrow localhost run sends no counts. No test data goes to GoatCounter.
+
+GitHub Pages serves the root of the `gh-pages` branch. The build on `main` produces the tested `install-site` artifact. Publishing is a separate step. Use the contents of that artifact with a `.nojekyll` file at the root. Keep the firmware, lessons, credits and checksums from the same build together.
 
 The [text-only startup build](https://github.com/davydegravy/tater-sloop2/actions/runs/48440033466) passed the browser fixture in CI. Physical USB, panel and flash checks have a [separate procedure](HARDWARE-TRIAL.md).
 

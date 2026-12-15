@@ -2,6 +2,35 @@
 import {courseHeader, exchange, readCourseSlots, sendLessons} from "./course.js";
 import {readLoader, checkLoader, writeLoader} from "./boot.js";
 
+// GoatCounter's pixel endpoint. Only count the published installer, never a
+// local preview, a fork or the editor. No third-party script runs with MIDI access.
+async function count(site, event) {
+  try {
+    const page = new URL(document.URL);
+    const path = "/tater-sloop2/webapp/installer/";
+    if (page.origin !== "https://davydegravy.github.io" ||
+        ![path, path + "index.html"].includes(page.pathname) || !navigator.onLine) return;
+    const query = new URLSearchParams({p: event ?? path, rnd: Math.random().toString(36).slice(2)});
+    if (event) query.set("e", "true");
+    else {
+      query.set("t", document.title);
+      if (/^https?:\/\//i.test(document.referrer)) {
+        const from = new URL(document.referrer);
+        if (from.origin !== page.origin) query.set("r", from.origin);
+      }
+    }
+    await fetch(`https://${site}.goatcounter.com/count?${query}`, {
+      mode: "no-cors", credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store", keepalive: true
+    });
+  } catch {
+    // Offline or blocked statistics must never affect setup.
+  }
+}
+
+const installCount = event => count("tater-sloop2", event);
+const lessonCount = (action, course) =>
+  count("tater-lessons", `sloop2/${action}` + (course ? "/" + course.id : ""));
+
 export function attachTater(api, spec) {
   const el = id => document.getElementById(id);
   const boot = el("tater-boot"), send = el("tater-send");
@@ -53,7 +82,7 @@ export function attachTater(api, spec) {
     return (course.label ?? course.title + count) + (course.author ? ` by ${course.author}` : "");
   };
   let selected = courses[0];
-  function selectCourse(id) {
+  function selectCourse(id, explicit = false) {
     const course = courses.find(entry => entry.id === id);
     if (!course || api.busy()) {
       if (choice) choice.value = selected.id;
@@ -66,6 +95,7 @@ export function attachTater(api, spec) {
         stage("lessons", "Send your newly selected course to your FM-1.");
     }
     selected = course;
+    if (explicit) lessonCount("selected", course);
     if (choice) choice.value = course.id;
     const summary = el("selected-course");
     if (summary) summary.textContent = courseLabel(course);
@@ -77,13 +107,36 @@ export function attachTater(api, spec) {
   if (choice) {
     choice.replaceChildren(...courses.map(course => new Option(courseLabel(course), course.id)));
     el("course-picker").hidden = courses.length < 2;
-    choice.addEventListener("change", () => selectCourse(choice.value));
+    choice.addEventListener("change", () => selectCourse(choice.value, true));
   }
   selectCourse(selected.id);
   for (const link of document.querySelectorAll("a[data-course-id]")) {
     link.addEventListener("click", event => {
       if (api.busy()) event.preventDefault();
-      else selectCourse(link.dataset.courseId);
+      else selectCourse(link.dataset.courseId, true);
+    });
+  }
+  installCount();
+  // A direct link or a scroll can reach a section without a navigation click.
+  if (typeof IntersectionObserver === "function") {
+    const views = new IntersectionObserver(entries => {
+      for (const {target, isIntersecting} of entries) {
+        if (!isIntersecting) continue;
+        views.unobserve(target);
+        lessonCount("view/" + target.id);
+      }
+    });
+    for (const id of ["tater-course", "lesson-catalog", "create-lessons"]) {
+      if (el(id)) views.observe(el(id));
+    }
+  }
+  for (const link of document.querySelectorAll("a[data-lesson-action]")) {
+    link.addEventListener("click", () => lessonCount(link.dataset.lessonAction));
+  }
+  for (const link of document.querySelectorAll("a.course-credits")) {
+    link.addEventListener("click", () => {
+      const course = courses.find(c => link.hash === "#credits-" + c.id);
+      if (course) lessonCount("credits", course);
     });
   }
   async function fetchChecked(url, hash) {
@@ -181,6 +234,9 @@ export function attachTater(api, spec) {
   }
   async function operate(prefix, handle) {
     if (api.busy()) return;
+    const track = prefix === "boot" ? action => installCount("install-" + action)
+      : action => lessonCount("send-" + action, selected);
+    track("attempt");
     const message = value => { el(prefix + "-status").textContent = value; };
     const progress = percent => { el(prefix + "-bar").value = percent; };
     let nextFocus = prefix === "boot" ? boot : send;
@@ -199,8 +255,9 @@ export function attachTater(api, spec) {
         throw new Error("Open this page over HTTPS or localhost in Chrome or Edge to use MIDI.");
       const access = await navigator.requestMIDIAccess({sysex: true});
       if (checkingRestart) await checkingRestart; // One reader per MIDI input.
-      nextFocus = (await handle(access, message, progress)) ?? nextFocus;
+      nextFocus = (await handle(access, message, progress, track)) ?? nextFocus;
     } catch (e) {
+      track("failed");
       if (el("setup-status").textContent === checkingMessage)
         stage(checkStage, "Couldn’t confirm the connected FM-1. See the message in the step you just tried.");
       if (e.name === "NotAllowedError" || e.name === "SecurityError")
@@ -222,7 +279,7 @@ export function attachTater(api, spec) {
       }
     }
   }
-  boot.addEventListener("click", () => operate("boot", async (access, message, progress) => {
+  boot.addEventListener("click", () => operate("boot", async (access, message, progress, track) => {
     message("Checking m-bootloader MIDI MODE…");
     const device = await find(access, link => readLoader(link, api));
     if (!device) throw new Error("Your FM-1 did not reply in MIDI MODE. Follow the power-on instructions above, then try again.");
@@ -233,23 +290,26 @@ export function attachTater(api, spec) {
       const pkg = await fetchChecked(spec.firmware, spec.firmwareSHA);
       const image = api.logicalImage(pkg);
       if (!await confirmWrite("Install TATER for SLOOP 2.8.5 on your FM-1? This replaces its current firmware. Keep the USB cable connected.", "Install firmware")) {
+        track("cancelled");
         message("Firmware installation cancelled."); return;
       }
       message("Installing TATER on your FM-1. Keep USB connected.");
       stage("firmware", "Keep USB connected while your FM-1 installs TATER.");
+      track("confirmed");
       try {
         await writeLoader(device.link, api, image, spec, progress);
       } catch (error) {
         stage("firmware", "Firmware installation did not finish. Follow the firmware step to try again.");
         throw error;
       }
+      track("done");
       message("Firmware sent. Next, send your lessons in step 2.");
       stage("lessons", "Firmware installed. Keep USB connected. When TATER appears on your FM-1, send the course below to finish setup.");
       watchRestart(access);
       return courseTitle;
     } finally { device.link.close(); }
   }));
-  send.addEventListener("click", () => operate("tater", async (access, message, progress) => {
+  send.addEventListener("click", () => operate("tater", async (access, message, progress, track) => {
     const course = selected;
     const name = courseName(course);
     message(`Checking ${name} and the connected FM-1…`);
@@ -268,15 +328,19 @@ export function attachTater(api, spec) {
                                         `Send ${name} to your FM-1?`;
           const approved = await confirmWrite(question, kind === 1 ? "Replace course" : "Send lessons");
           if (approved) {
+            track("confirmed");
             stage("lessons", "Keep USB connected until your FM-1 finishes saving the lessons.", "Sending your lessons");
             message(`Sending ${name} to your FM-1…`);
           }
           return approved;
         }, progress);
       if (slot === null) {
+        track("cancelled");
         message("Lesson installation cancelled.");
         watchRestart(access, unit.link);
       } else {
+        track("done");
+        installCount("lessons-sent/" + course.id);
         stage("complete", "Setup complete. Your FM-1 is ready to play.");
         message(`Your lessons are ready. ${course.title} is installed on your FM-1.`);
       }
