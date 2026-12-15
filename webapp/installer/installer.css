@@ -70,14 +70,12 @@ figcaption { margin-top: .45rem; font-size: .91rem; }
 .catalog-entry .pack-details { margin: 0 0 .4rem; }
 .catalog-entry h3 { margin: 0; }
 .catalog-meta { margin-top: .25rem; font-size: .94rem; }
-.pack-actions { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; font-size: .95rem; }
-.pack-actions .course-credits { margin-inline-start: 0; }
+.catalog-entry .action { font-size: .95rem; }
 .course-parts { margin: .8rem 0 1rem; padding-inline-start: 1.65rem; }
 .course-parts li { margin-block: .4rem; padding-inline-start: .12rem; }
 .course-parts li::marker { font-weight: 700; }
 .course-parts small { white-space: nowrap; font-size: .85em; }
 .course-parts span { display: block; }
-.course-credits { display: inline-block; font-size: .92em; margin-inline-start: .45em; }
 .credits-page > nav { margin-bottom: 1rem; }
 .credits-course { margin: 1.4rem 0; padding: clamp(1rem, 3vw, 1.6rem); border-radius: 1rem; background: var(--panel); }
 .credits-course h2, .author-credit h3, .author-links a { overflow-wrap: anywhere; }

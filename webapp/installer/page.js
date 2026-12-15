@@ -87,7 +87,6 @@ export function attachTater(api, spec) {
     selected = course;
     for (const input of choices.elements) input.checked = input.value === course.id;
     el("selected-description").textContent = course.description;
-    el("selected-credits").href = "credits.html#credits-" + course.id;
     for (const outline of document.querySelectorAll("[data-parts-for]"))
       outline.hidden = outline.dataset.partsFor !== course.id;
     if (explicit) {
@@ -135,12 +134,6 @@ export function attachTater(api, spec) {
   }
   for (const link of document.querySelectorAll("a[data-lesson-action]")) {
     link.addEventListener("click", () => lessonCount(link.dataset.lessonAction));
-  }
-  for (const link of document.querySelectorAll("a.course-credits")) {
-    link.addEventListener("click", () => {
-      const course = courses.find(c => link.hash === "#credits-" + c.id);
-      if (course) lessonCount("credits", course);
-    });
   }
   async function fetchChecked(url, hash) {
     const r = await fetch(url, {cache: "no-cache"});
