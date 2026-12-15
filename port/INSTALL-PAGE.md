@@ -52,7 +52,7 @@ The installer shows just the author’s name so there’s no suggestion that a l
 
 ## Firmware and course
 
-For manual installation, [download the TATER for SLOOP 2.8.5 firmware (.fwsc)](https://github.com/davydegravy/tater-sloop2/releases/download/tater-sloop-2.8.5/tater-sloop-2.8.5.fwsc). [GitHub Releases](https://github.com/davydegravy/tater-sloop2/releases) also has the SHA-256 checksum, source and licensing information. All three packs use the same firmware. Once TATER is running, [send a course in step 2](https://davydegravy.github.io/tater-sloop2/webapp/installer/#tater-course).
+For manual installation, [download the TATER for SLOOP 2.8.5 firmware (.fwsc)](https://davydegravy.github.io/tater-sloop2/firmware/tater-f290b1121f04.fwsc). [GitHub Releases](https://github.com/davydegravy/tater-sloop2/releases) also has the SHA-256 checksum, source and licensing information. All three packs use the same firmware. Once TATER is running, [send a course in step 2](https://davydegravy.github.io/tater-sloop2/webapp/installer/#tater-course).
 
 **Save your music first.** With SLOOP running normally, open its editor and choose **Song & sections → Export this song** to keep the working loop, four saved sections and their order. For an instrument running a different firmware, use its own export tool. Before changing firmware, also make a full flash backup and confirm the recovery route for that unit. A song export and a full flash backup serve different purposes. Keep USB connected throughout each transfer.
 
@@ -64,7 +64,7 @@ If a lesson needs a feature missing from the installed firmware, the installer d
 
 ## Read the installer counts
 
-On the SLOOP dashboard, `firmware-download` counts clicks on either the installer’s own firmware file or the GitHub mirror. It does not confirm that the file was saved or installed. GitHub counts only requests for its release asset, including ones started directly on GitHub. For a new firmware build, update the release URL and SHA-256 in `port/build_install_page.py` together. Unmatched builds link only to their own packaged file.
+On the SLOOP dashboard, `firmware-download` counts clicks on the manual download just above the footer. It links to the same firmware file the installer uses. A click does not confirm that the file was saved or installed.
 
 Only the public installer at `https://davydegravy.github.io/tater-sloop2/webapp/installer/` and its `index.html` address send counts. Local copies, the editor and the author page send none.
 

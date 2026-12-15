@@ -17,10 +17,6 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 PORT = ROOT / "port"
 STOCK = ROOT / "firmware"
-# The manual download must match the exact bytes used by the web installer.
-RELEASE_SHA256 = "f290b1121f042825d2777762942ffc08c6d4326989db5f0da5ca714e01cf4963"
-RELEASE_URL = ("https://github.com/davydegravy/tater-sloop2/releases/download/"
-               "tater-sloop-2.8.5/tater-sloop-2.8.5.fwsc")
 sys.path[:0] = [str(ROOT / "tools"), str(PORT), str(STOCK / "tools")]
 from fm1pkg_make import enc, crc16, KEY, FLASH_SIZE
 from house_one import validate_song
@@ -252,9 +248,6 @@ def build(firmware, course, sums, output):
     page = app / "installer/index.html"
     body = (assets / "panel.html").read_text() + "\n" + (assets / "lessons.html").read_text()
     body = replace_one(body, "__FIRMWARE_DOWNLOAD__", "../../firmware/" + fw_name)
-    mirror = (f' · <a id="firmware-mirror" href="{RELEASE_URL}" download rel="noreferrer">GitHub mirror</a>'
-              if digest(pkg) == RELEASE_SHA256 else "")
-    body = replace_one(body, "__FIRMWARE_MIRROR__", mirror)
     body = replace_one(body, "__PACK_CHOICES__", "\n".join(
         pack_choice(c, checked=(i == 0)) for i, c in enumerate(courses)))
     body = replace_one(body, "__SELECTED_DESCRIPTION__", escape(default_course["description"]))
