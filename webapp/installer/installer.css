@@ -65,12 +65,6 @@ figcaption { margin-top: .45rem; font-size: .91rem; }
 .pack-details { font-weight: 600; font-size: .9rem; }
 .pack-note, .pack-info { font-size: .94rem; line-height: 1.38; overflow-wrap: anywhere; }
 .pack-note { font-weight: 600; }
-.catalog-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1.5rem; margin: 1rem 0; }
-.catalog-entry { padding-top: .9rem; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
-.catalog-entry .pack-details { margin: 0 0 .4rem; }
-.catalog-entry h3 { margin: 0; }
-.catalog-meta { margin-top: .25rem; font-size: .94rem; }
-.catalog-entry .action { font-size: .95rem; }
 .course-parts { margin: .8rem 0 1rem; padding-inline-start: 1.65rem; }
 .course-parts li { margin-block: .4rem; padding-inline-start: .12rem; }
 .course-parts li::marker { font-weight: 700; }
