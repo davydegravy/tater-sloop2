@@ -23,6 +23,7 @@
     </nav>
     <nav class="section-links" aria-label="Explore TATER">
       <a href="#lesson-catalog">Browse lessons</a>
+      <a href="#tater-course" data-course-id="make-a-song-fr">French lessons</a>
       <a href="#tater-builds">Other TATER builds</a>
     </nav>
   </div>
@@ -58,16 +59,23 @@
     <h3 id="course-title" tabindex="-1">2. Send your lessons</h3>
     <div id="course-status-area"></div>
     <p class="course-intro">When your FM-1 shows <strong>TATER</strong> or <strong>No lessons loaded</strong>, leave USB connected and send the lessons below.</p>
+    <fieldset class="languages" id="lesson-languages" hidden>
+      <legend>Lesson language</legend>
+      <label><input type="radio" name="language" value="make-a-song"> English</label>
+      <label><input type="radio" name="language" value="make-a-song-fr"> French <span lang="fr">(Français)</span></label>
+    </fieldset>
     <div id="course-picker" hidden>
       <label for="course-choice">Lesson or course to send</label>
       <select id="course-choice"></select>
     </div>
     <p><strong id="selected-course">Learn How to Make a Song · 30 lessons (Teachie Beachie)</strong> <a class="course-credits" id="selected-credits" href="credits.html#credits-make-a-song">Lesson credits</a></p>
+    <p class="pack-note">Sending lessons replaces the current course and resets your progress. The FM-1 menus stay in English.</p>
     <p><button type="button" id="tater-send">Send lessons to my FM-1</button></p>
     <progress id="tater-bar" aria-label="Lesson transfer" max="100" value="0"></progress>
     <p id="tater-status" class="status" role="status"></p>
     <p id="learn-next" hidden>You can unplug USB. On the TATER title screen, press <kbd>OCT+</kbd> for <strong>Start lesson</strong>. If you already chose <strong>Just play</strong>, restart your FM-1 to return to the title.</p>
     <ol class="course-parts" aria-label="Course outline" data-parts-for="make-a-song"><li><strong>Your first beat</strong> <small>(lessons 1–7)</small><span>Build a beat on the 16-step drum grid with a kick, snare and hi-hat.</span></li><li><strong>Notes and chords</strong> <small>(lessons 8–15)</small><span>Add a bass line, one-finger chords and a melody, then mix your loop.</span></li><li><strong>Effects and sound</strong> <small>(lessons 16–23)</small><span>Switch sections live and shape the sound with fills, echo and filters.</span></li><li><strong>Make a song</strong> <small>(lessons 24–30)</small><span>Arrange an intro, verse and chorus, then make and save a song of your own.</span></li></ol>
+<ol class="course-parts" aria-label="Course outline" data-parts-for="make-a-song-fr" hidden><li><strong>Your first beat</strong> <small>(lessons 1–7)</small><span>Program a 16-step beat with kick, snare and hi-hat.</span></li><li><strong>Notes and chords</strong> <small>(lessons 8–15)</small><span>Play bass, chords and a melody, then mix the tracks.</span></li><li><strong>Effects and sound</strong> <small>(lessons 16–23)</small><span>Perform live with fills, echo and filters.</span></li><li><strong>Make a song</strong> <small>(lessons 24–30)</small><span>Arrange, play and save your own song.</span></li></ol>
     <details><summary>What happens to lessons I already have?</summary>
       <p>Your FM-1 keeps one lesson pack at a time. Sending another replaces your previous lessons and resets your lesson progress. The installer asks before replacing them. Your personal sounds and drum kits stay in place.</p>
     </details>
@@ -85,7 +93,7 @@
 
 <section class="about" id="lesson-catalog" aria-labelledby="catalog-title">
   <h2 id="catalog-title">Lessons for SLOOP 2.8.5</h2>
-  <p>These are the first lessons you can try. Pick a lesson or course below to send it to your FM-1. Once it’s on the instrument, you can unplug and play.</p>
+  <p>Choose a course below, then send it to your FM-1 in step 2. Once it’s on the instrument, you can unplug and play.</p>
   <div class="catalog-list">
     <article class="catalog-entry" aria-labelledby="catalog-make-a-song">
   <h3 id="catalog-make-a-song">Learn How to Make a Song · 30 lessons (Teachie Beachie)</h3>
@@ -94,6 +102,14 @@
   <ol class="course-parts" aria-label="Course outline"><li><strong>Your first beat</strong> <small>(lessons 1–7)</small><span>Build a beat on the 16-step drum grid with a kick, snare and hi-hat.</span></li><li><strong>Notes and chords</strong> <small>(lessons 8–15)</small><span>Add a bass line, one-finger chords and a melody, then mix your loop.</span></li><li><strong>Effects and sound</strong> <small>(lessons 16–23)</small><span>Switch sections live and shape the sound with fills, echo and filters.</span></li><li><strong>Make a song</strong> <small>(lessons 24–30)</small><span>Arrange an intro, verse and chorus, then make and save a song of your own.</span></li></ol>
   <a class="action" href="#tater-course" data-course-id="make-a-song" aria-describedby="catalog-make-a-song">Choose this course</a>
   <a class="course-credits" href="credits.html#credits-make-a-song" aria-describedby="catalog-make-a-song">Lesson credits</a>
+</article>
+<article class="catalog-entry" aria-labelledby="catalog-make-a-song-fr">
+  <h3 id="catalog-make-a-song-fr">Learn How to Make a Song (French) · 30 lessons</h3>
+  
+  <p>All 30 Teachie Beachie lessons in French, with the same music and exercises. The FM-1 menus and control names stay in English.</p>
+  <ol class="course-parts" aria-label="Course outline"><li><strong>Your first beat</strong> <small>(lessons 1–7)</small><span>Program a 16-step beat with kick, snare and hi-hat.</span></li><li><strong>Notes and chords</strong> <small>(lessons 8–15)</small><span>Play bass, chords and a melody, then mix the tracks.</span></li><li><strong>Effects and sound</strong> <small>(lessons 16–23)</small><span>Perform live with fills, echo and filters.</span></li><li><strong>Make a song</strong> <small>(lessons 24–30)</small><span>Arrange, play and save your own song.</span></li></ol>
+  <a class="action" href="#tater-course" data-course-id="make-a-song-fr" aria-describedby="catalog-make-a-song-fr">Choose this course</a>
+  <a class="course-credits" href="credits.html#credits-make-a-song-fr" aria-describedby="catalog-make-a-song-fr">Lesson credits</a>
 </article>
   </div>
 </section>
@@ -142,14 +158,14 @@
     <p>Hold <kbd>OCT−</kbd> alone while powering on for USB rescue. For device recovery, see <a href="https://github.com/kurogedelic/FM-1-transporter">FM-1-transporter</a>. To return to the original firmware, get the M-UPGRADE updater and official FM-1 firmware from <a href="https://www.m-vave.com/download">M-VAVE Downloads</a>.</p>
   </details>
   <p>Built on <a href="https://github.com/isod89/sloop-fm1/tree/v2.8.5">SLOOP 2.8.5 by isod89</a> and <a href="https://github.com/hugelton/Felucca">Felucca</a> by Leo Kuroshita, Hügelton Instruments.</p>
-  <p>Fonts include Google Sans and Terminus. Sounds include the Versilian Studios collections and the Hügelton Sample Pack. TATER is an independent project. <a href="../../licenses/LICENSING.md">Licences and credits</a> · <a data-lesson-action="credits" href="credits.html">Lesson credits</a> · <a href="https://github.com/davydegravy/tater-sloop2/tree/f3ba608b94d40bf3ea4b5cb9d2078b1c2377931a">TATER source and build instructions</a> · <a href="https://github.com/jvitkauskas/m-bootloader">m-bootloader</a></p>
+  <p>Fonts include Google Sans and Terminus. Sounds include the Versilian Studios collections and the Hügelton Sample Pack. TATER is an independent project. <a href="../../licenses/LICENSING.md">Licences and credits</a> · <a data-lesson-action="credits" href="credits.html">Lesson credits</a> · <a href="https://github.com/davydegravy/tater-sloop2/tree/9bd3f88264a5bf69ec142fbaab6a4d878664bcbf">TATER source and build instructions</a> · <a href="https://github.com/jvitkauskas/m-bootloader">m-bootloader</a></p>
 </footer>
 
 </main>
 <script type="module">
 import * as api from "./runtime.js";
 import {attachTater} from "./page.js";
-const spec = {"firmware": "../../firmware/tater-f290b1121f04.fwsc", "firmwareSHA": "f290b1121f042825d2777762942ffc08c6d4326989db5f0da5ca714e01cf4963", "course": "../../firmware/lessons-a6aa3607a4c0.tater", "courseSHA": "a6aa3607a4c0dde56c7392f883ba30e941b51efa9a70bb1cb821e6cbd0816540", "flashBytes": 602112, "key": 38927, "courses": [{"id": "make-a-song", "title": "Learn How to Make a Song", "label": "Learn How to Make a Song \u00b7 30 lessons (Teachie Beachie)", "author": "", "count": 30, "course": "../../firmware/lessons-a6aa3607a4c0.tater", "courseSHA": "a6aa3607a4c0dde56c7392f883ba30e941b51efa9a70bb1cb821e6cbd0816540"}]};
+const spec = {"firmware": "../../firmware/tater-f290b1121f04.fwsc", "firmwareSHA": "f290b1121f042825d2777762942ffc08c6d4326989db5f0da5ca714e01cf4963", "course": "../../firmware/lessons-a6aa3607a4c0.tater", "courseSHA": "a6aa3607a4c0dde56c7392f883ba30e941b51efa9a70bb1cb821e6cbd0816540", "flashBytes": 602112, "key": 38927, "courses": [{"id": "make-a-song", "title": "Learn How to Make a Song", "label": "Learn How to Make a Song \u00b7 30 lessons (Teachie Beachie)", "author": "", "count": 30, "course": "../../firmware/lessons-a6aa3607a4c0.tater", "courseSHA": "a6aa3607a4c0dde56c7392f883ba30e941b51efa9a70bb1cb821e6cbd0816540"}, {"id": "make-a-song-fr", "title": "Learn How to Make a Song (French)", "label": "Learn How to Make a Song (French) \u00b7 30 lessons", "author": "", "count": 30, "course": "../../firmware/lessons-419ff6884203.tater", "courseSHA": "419ff68842034c7ec4cd62e93711f0d7ed427508aa366045f74a218e2c6a34dc"}]};
 attachTater(api, spec);
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("../sw.js").catch(() => {});
 </script>
