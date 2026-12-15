@@ -12,6 +12,8 @@ A short walkthrough, one musical exercise or a few cues for a jam can be a whole
 2. **Explain what you’re listening for.** “I moved the kick one step earlier so it leads into the bass” tells the assistant what to help someone hear. Let the music play for a few bars. Keep your voice audible above it.
 3. **Keep the display and controls visible.** A steady shot makes it easier to check a knob label or see which key you used.
 
+When I made lessons from videos, I shot the footage in **4K at 30 fps** and used **Astra 6.3** with **Extra High** reasoning.
+
 No YouTube upload is needed. If you already have captions of your narration, include an SRT, VTT or SBV file or a copied transcript with timestamps that match this cut of the video. Otherwise the assistant can use FFmpeg and whisper.cpp on your computer. It may need your permission to install tools or download a speech model. No transcription API key is needed.
 
 | Ask the assistant | What happens |
