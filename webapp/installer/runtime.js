@@ -62,13 +62,17 @@ export function parseRequest(pkt) {
 export class Link {
   constructor(input, output) {
     this.input = input; this.output = output; this.q = []; this.waiter = null;
+    // Unplugging invalidates the confirmation even if the same ports return.
+    this.disconnected = false;
+    this.checkConnection = () => { if (this.lost) this.disconnected = true; };
+    for (const port of [input, output]) port.addEventListener?.("statechange", this.checkConnection);
     input.onmidimessage = (ev) => {
       if (ev.data[0] !== 0xF0) return;
       this.q.push(Array.from(ev.data));
       if (this.waiter) { const w = this.waiter; this.waiter = null; w(); }
     };
   }
-  get lost() { return this.input.state === "disconnected" || this.output.state === "disconnected"; }
+  get lost() { return this.disconnected || this.input.state === "disconnected" || this.output.state === "disconnected"; }
   // false when the port is gone (unplugged): WebMIDI throws on a disconnected output
   send(bytes) {
     try { this.output.send(bytes); return true; } catch (_) { return false; }
@@ -88,7 +92,10 @@ export class Link {
   // the FM-1's own output), and closing the input between candidates raced its re-open and broke the
   // handshake with a device that is present ("FM-1 not found" with the port listed). Leaving ports open
   // is the long-standing behaviour.
-  close() { this.input.onmidimessage = null; }
+  close() {
+    this.input.onmidimessage = null;
+    for (const port of [this.input, this.output]) port.removeEventListener?.("statechange", this.checkConnection);
+  }
 }
 
 let writing = false;

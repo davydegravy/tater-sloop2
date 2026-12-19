@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // SLOOP's editor protocol (F0 7D 46 4C), distinct from the updater's bit-stream packing.
 const FIT = "sloop-2.8.5";
-const editor = [0xf0, 0x7d, 0x46, 0x4c, 78];
+const editor = [0xf0, 0x7d, 0x46, 0x4c];
+const TATER = 78, BK_LIST = 34, SMP_ERASE = 14;
 const ascii = (data) => String.fromCharCode(...data);
 
 export function editorPack(bytes) {
@@ -33,19 +34,24 @@ export function courseHeader(bytes) {
   return Number(format[3]);
 }
 
-export async function exchange(link, op, args = [], timeout = 5000) {
+async function editorReply(link, command, args, timeout = 5000) {
+  const prefix = [...editor, ...command];
   link.drain();
-  if (!link.send([...editor, op, ...args, 0xf7])) throw new Error("FM-1 disconnected.");
+  if (link.lost || !link.send([...prefix, ...args, 0xf7])) throw new Error("FM-1 disconnected.");
   const end = Date.now() + timeout;
   while (Date.now() < end) {
     const msg = await link.read(Math.max(1, end - Date.now()));
     if (!msg) break;
-    if (msg.length < 8 || !editor.every((v, i) => msg[i] === v) || msg[5] !== op ||
-        msg[msg.length - 1] !== 0xf7) continue;
-    if (msg[6] !== 0) throw new Error("The FM-1 refused the lesson transfer. Check the connection and try again.");
-    return msg.slice(7, -1);
+    if (!prefix.every((v, i) => msg[i] === v) || msg.at(-1) !== 0xf7) continue;
+    return msg.slice(prefix.length, -1);
   }
   throw new Error("No TATER reply. Start TATER for SLOOP 2.8.5, close other MIDI apps, and try again.");
+}
+
+export async function exchange(link, op, args = [], timeout = 5000) {
+  const reply = await editorReply(link, [TATER, op], args, timeout);
+  if (reply[0] !== 0) throw new Error("The FM-1 refused the lesson transfer. Check the connection and try again.");
+  return reply.slice(1);
 }
 
 export async function readCourseSlots(request) {
@@ -71,17 +77,50 @@ export async function inspectCourse(request, format, version = 1) {
     const slot = [1, 0, 2, 3].find(k => slots[k] === kind);
     if (slot !== undefined) return {slot, kind};
   }
-  throw new Error("All four sound slots are in use. Open the SLOOP editor and choose which one to free for lessons.");
+  return null;
 }
 
-export async function sendLessons(bytes, request, approve, progress) {
+// BK_LIST reports a length and checksum even for a sample with an unreadable
+// zone. A zero length only means SLOOP has no sample to back up in that slot.
+async function overwriteTarget(link) {
+  const [status, count, ...records] = await editorReply(link, [BK_LIST], []);
+  const invalid = new Error("Couldn’t check your FM-1’s sounds. Close the editor and try again.");
+  if (status !== 0 || count < 14 || count > 16 || records.length !== count * 11) throw invalid;
+  const samples = records.slice(-44);
+  const occupied = [0, 1, 2, 3].map(k => {
+    const offset = k * 11;
+    if (samples[offset] !== 32 + k) throw invalid;
+    const size = samples.slice(offset + 1, offset + 6).reduceRight((n, v) => n * 128 + v, 0);
+    if (size > 81920 || (size && size < 512)) throw invalid;
+    if (!size && samples.slice(offset + 6, offset + 11).some(Boolean)) throw invalid;
+    return size > 0;
+  });
+  // USR4 is outside CoralFlower's music and lesson storage. Keep a recognized
+  // USR3+4 pair intact. If every slot has a sound, offer only standalone USR2.
+  const slot = [3, 1, 0, 2].find(k => !occupied[k]) ?? 1;
+  return {kind: 3, slot, hasSound: occupied[slot], inventory: samples.join()};
+}
+
+export async function sendLessons(bytes, link, approve, progress) {
   const format = courseHeader(bytes);
-  const target = await inspectCourse(request, format, bytes[4]);
+  const request = (op, args) => exchange(link, op, args);
+  const inspect = async () => (await inspectCourse(request, format, bytes[4])) ?? overwriteTarget(link);
+  const target = await inspect();
   if (!await approve(target)) return null;
-  const current = await inspectCourse(request, format, bytes[4]);
-  if (current.slot !== target.slot || current.kind !== target.kind)
-    throw new Error("The sample slots changed. Check the FM-1 again.");
+  const current = await inspect();
+  if (current.slot !== target.slot || current.kind !== target.kind || current.inventory !== target.inventory)
+    throw new Error("The sound slots changed. Check the FM-1 again.");
   const k = target.slot;
+  if (target.kind === 3) {
+    // The firmware rejects BEGIN on nonblank data. Never retry an erase or
+    // redirect the approved transfer to another slot after an unexpected reply.
+    const ack = await editorReply(link, [SMP_ERASE], [k]);
+    if (ack.length !== 2 || ack[0] !== k || ack[1] !== 0)
+      throw new Error("Couldn’t confirm that the sound slot was cleared. Check your FM-1 before trying again.");
+    const slots = await readCourseSlots(request);
+    if (slots.some((kind, i) => kind !== (i === k ? 0 : 3)))
+      throw new Error("Couldn’t verify the cleared slot. Check your FM-1 before trying again.");
+  }
   await request(3, [k, ...editorPack(bytes.subarray(0, 32))]);
   const data = bytes.subarray(32);
   for (let pos = 0; pos < data.length; pos += 256) {
