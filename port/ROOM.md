@@ -88,7 +88,11 @@ course, recognise an interrupted transfer and preserve both halves of a USR3+4 k
 
 On 2026-12-07 the owner answered “yes” to preferring USR2 when it is empty. That leaves USR1 available for an
 instrument and USR3+4 for a large kit. When USR2 is occupied, use another verified empty slot while preserving
-both halves of an existing paired kit. If all four slots are occupied, stop and let the learner choose what to free.
+both halves of an existing paired kit. The original sender stopped if all four slots were occupied. The command-line sender still does.
+
+For the browser installer the owner requested “I would prefer if they didn't have to choose a slot” and a plain warning that the lessons need space and will overwrite the data in one sound slot. When all four slots contain data and none has a replaceable pack, the editor can still report empty slots. Its sample list only shows recognized sounds. Step 2 now offers one **Overwrite and send** confirmation. Cancel leaves the slots intact.
+
+The browser checks the editor’s backup inventory for sound data. It prefers an unrecognized slot in the order USR4, USR2, USR1, USR3. USR4 lies outside CoralFlower 8.0.1’s music and lesson storage. If all four have sounds, the warning explicitly mentions a sound or drum kit and the destination is USR2, keeping USR3+4 intact. On approval the installer rechecks the fit, pack support, slot states and sample inventory. It sends one whole-slot erase, verifies the acknowledgement and the resulting slot states, then transfers to that same slot. The inventory cannot identify the contents of unrecognized data. A full backup remains important.
 
 ## “Hello” with all stock features enabled
 

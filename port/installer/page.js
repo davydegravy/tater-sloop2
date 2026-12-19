@@ -53,7 +53,7 @@ export function attachTater(api, spec) {
       "",
       "A pack is already installed. You can send your chosen pack to replace it.",
       "The last lesson transfer was interrupted. Send your chosen pack again.",
-      "All four sound slots are in use. Open the SLOOP editor to free space for a lesson pack."
+      "The lessons need one sound slot on your FM-1. Back up anything you want to keep before sending."
     ];
     stage("lessons", kind === 0 ? "TATER is installed. There are no lessons on your FM-1 yet. Send your chosen pack." : "TATER is running. " + text[kind]);
   }
@@ -305,13 +305,21 @@ export function attachTater(api, spec) {
     try {
       stopWatching();
       stage("lessons", "TATER is running. Send your chosen pack to your FM-1.");
-      const slot = await sendLessons(bytes, (op, args) => exchange(unit.link, op, args),
-        async ({kind}) => {
+      const slot = await sendLessons(bytes, unit.link,
+        async ({kind, hasSound}) => {
           describeLessons(kind);
-          const question = kind === 1 ? `Replace the pack on your FM-1 with ${name}? This will reset your lesson progress.` :
-                           kind === 2 ? `Retry sending ${name} from the beginning?` :
-                                        `Send ${name} to your FM-1?`;
-          const approved = await confirmWrite(question, kind === 1 ? "Replace pack" : "Send lessons");
+          let question = `Send ${name} to your FM-1?`, action = "Send lessons";
+          if (kind === 1) {
+            question = `Replace the pack on your FM-1 with ${name}? This will reset your lesson progress.`;
+            action = "Replace pack";
+          } else if (kind === 2) {
+            question = `Retry sending ${name} from the beginning?`;
+          } else if (kind === 3) {
+            const contents = hasSound ? "the sound or drum kit in it" : "what’s in it";
+            question = `The lessons need space on your FM-1. They’ll use one sound slot and permanently erase ${contents}.`;
+            action = "Overwrite and send";
+          }
+          const approved = await confirmWrite(question, action);
           if (approved) {
             track("confirmed");
             stage("lessons", "Keep USB connected until your FM-1 finishes saving the lessons.", "Sending your lessons");

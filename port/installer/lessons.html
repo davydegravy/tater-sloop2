@@ -10,14 +10,18 @@
       </div>
     </fieldset>
     <p class="pack-info" id="selected-description" aria-live="polite">__SELECTED_DESCRIPTION__</p>
-    <p class="pack-note">Your FM-1 holds one pack. Sending a pack replaces your lessons and resets your progress.</p>
+    <p class="pack-note">Sending a pack resets lesson progress and may overwrite one sound slot.</p>
     <p><button type="button" id="tater-send">Send lessons to my FM-1</button></p>
     <progress id="tater-bar" aria-label="Lesson transfer" max="100" value="0"></progress>
     <p id="tater-status" class="status" role="status"></p>
     <p id="learn-next" hidden>You can unplug USB. On the TATER title screen, press <kbd>OCT+</kbd> for <strong>Start lesson</strong>. If you already chose <strong>Just play</strong>, restart your FM-1 to return to the title.</p>
     __COURSE_OUTLINES__
     <details><summary>What happens to lessons I already have?</summary>
-      <p>The installer asks before replacing a pack. To return to an earlier pack, select it here and send it again. Your personal sounds and drum kits stay in place.</p>
+      <p>The installer reuses the space for your current pack. To return to an earlier pack, select it here and send it again.</p>
+    </details>
+    <details><summary>What if the SLOOP editor shows empty slots?</summary>
+      <p>A sound slot can hold data from another firmware even when SLOOP shows it as empty. You don’t need to clear it yourself. Choose a pack and click <strong>Send lessons to my FM-1</strong>. If the lessons need space, <strong>Overwrite and send</strong> clears one slot and installs your pack.</p>
+      <p>To keep data from other firmware, <a href="https://github.com/jvitkauskas/m-flasher/blob/v0.12.1/docs/usage.md#the-actions">back up the whole FM-1 with M-Flasher</a> first. A SLOOP song export won’t save that data.</p>
     </details>
   </section>
 </section>

@@ -25,6 +25,7 @@
   const delay = ms => new Promise(r => setTimeout(r, ms));
   let preset, requests, slot, written, chip, key, prompts, approve, upgrades, repoBytes, courseBytes, replyError, changes;
   let range, logical, replies, capacity, refuseFirmware;
+  let samples, lists, erases, destination, fault;
   const input = {id:"test-in", type:"input", name:"FM-1", state:"connected", open:async()=>{}, onmidimessage:null};
   const reply = bytes => queueMicrotask(() => input.onmidimessage?.({data:Uint8Array.from(bytes)}));
   const nextRead = () => {
@@ -33,6 +34,25 @@
   };
   const output = {id:"test-out", type:"output", name:"FM-1", state:"connected", open:async()=>{}, send(bytes) {
     const b = Array.from(bytes);
+    if (b[1] === 125 && b[2] === 70 && b[3] === 76 && b[4] === 34) {
+      lists++;
+      const ids = [0,1,2,3,4,5,6,7,8,9,32,33,34,35];
+      const records = ids.flatMap(id => {
+        const present = id < 10 || samples[id - 32];
+        const crc = fault === "changed" && lists > 1 && id === 33 ? 2 : 1;
+        return [id,0,present ? 6 : 0,0,0,0,present ? crc : 0,0,0,0,0];
+      });
+      if (fault === "truncated") records.pop();
+      reply([240,125,70,76,34,0,ids.length,...records,247]); return;
+    }
+    if (b[1] === 125 && b[2] === 70 && b[3] === 76 && b[4] === 14) {
+      erases.push(b[5]);
+      assert(approve && prompts.length === 1 && prompts[0].includes("one sound slot") &&
+             lists === 2 && b.length === 7 && b[5] === destination && slot.every(x => x === 3),
+             "one explicit overwrite approval, checked twice");
+      if (!fault) slot[b[5]] = 0;
+      reply([240,125,70,76,14,fault === "wrong-slot" ? 0 : b[5],fault === "refused" ? 1 : 0,247]); return;
+    }
     if (b[1] === 125 && b[2] === 70 && b[3] === 76 && b[4] === 78) {
       const op = b[5], args = b.slice(6,-1);
       requests.push(op);
@@ -45,13 +65,14 @@
       if (op === 3) {
         assert(document.getElementById("course-title").textContent === "Sending your lessons", "lesson write shows progress");
         assert(document.getElementById("pack-choices").disabled, "pack locked during transfer");
-        assert(args[0] === 1, "unexpected destination"); written = unpackEditor(args.slice(1)); slot[1] = 2;
+        assert(args[0] === destination && slot[destination] !== 3, "unexpected destination");
+        written = unpackEditor(args.slice(1)); slot[destination] = 2;
       }
       if (op === 4) {
         if (replyError) { status = 4; replyError = false; }
         else { assert((args[1] | args[2] << 7 | args[3] << 14) === written.length-32, "page offset"); written.push(...unpackEditor(args.slice(4))); }
       }
-      if (op === 5) { assert(written.length === courseBytes.length && written.every((v,i)=> v === courseBytes[i]), "course bytes"); slot[1] = 1; }
+      if (op === 5) { assert(written.length === courseBytes.length && written.every((v,i)=> v === courseBytes[i]), "course bytes"); slot[destination] = 1; }
       reply([240,125,70,76,78,op,status,...answer,247]); return;
     }
     if (b[1] === 34) {
@@ -74,6 +95,11 @@
       if (range.length) nextRead();
     }
   }};
+  for (const port of [input, output]) {
+    const events = new EventTarget();
+    for (const method of ["addEventListener", "removeEventListener", "dispatchEvent"])
+      port[method] = events[method].bind(events);
+  }
   const nativeFetch = globalThis.fetch.bind(globalThis);
   // Leave the narrow run on localhost. Simulate the two public URL forms
   // without moving the page, contacting GoatCounter or opening a MIDI port.
@@ -286,6 +312,7 @@
     const emptyLessons = () => /no lessons/i.test(setup());
     const reset = (kind = "course") => {
       preset = kind; requests = []; slot = [3,0,3,3]; written = []; prompts = []; approve = true;
+      lists = 0; erases = []; destination = 1; samples = [0,0,0,0]; fault = "";
       replyError = false; changes = false; corrupt = false; upgrades = 0; replies = 0;
       key = 0x980f; chip = 0x856014; capacity = 1048576; refuseFirmware = false;
     };
@@ -317,6 +344,13 @@
         if (dialog.open) {
           assert(dialog.matches(":modal") && el("dialog-title").innerText.trim(), "labeled modal shown");
           prompts.push(el("dialog-message").innerText);
+          if (lists) {
+            assert(document.activeElement === el("dialog-cancel") && !erases.length &&
+                   el("dialog-proceed").innerText === "Overwrite and send" &&
+                   !dialog.querySelector("select, input") && dialog.scrollWidth <= dialog.clientWidth + 1,
+                   "one clear overwrite warning with Cancel focused and no slot picker");
+            if (fault === "replug") { connection("disconnected"); connection("connected"); }
+          }
           el(approve ? "dialog-proceed" : "dialog-cancel").click();
         }
         return !el(id).disabled;
@@ -338,6 +372,7 @@
     const connection = state => {
       input.state = output.state = state;
       for (const port of [input, output]) {
+        port.dispatchEvent(new Event("statechange"));
         access.dispatchEvent(Object.assign(new Event("statechange"), {port}));
       }
     };
@@ -361,7 +396,7 @@
            "returning FM-1 owners can send lessons directly");
     reset(); await press("tater-send","Your lessons are ready");
     assert(requests.includes(5) && prompts.length === 1 && prompts[0].includes(first.title) &&
-           !prompts[0].includes("USR") && stage() === "complete" && !el("learn-next").hidden,
+           !prompts[0].includes("USR") && !lists && !erases.length && stage() === "complete" && !el("learn-next").hidden,
            "complete only after saving the selected course");
     assert(nextTitle.textContent === "Your lessons are ready", "completed transfer no longer asks for the next step");
     choose(one.id).click();
@@ -433,6 +468,21 @@
       assert(requests.includes(5), "transferred the release course again");
       return;
     }
+    const full = (sounds, expectedSlot) => {
+      reset(); slot.fill(3); samples = sounds; destination = expectedSlot;
+    };
+    full([0,0,0,0], 3); approve = false;
+    await press("tater-send","cancelled");
+    assert(prompts.length === 1 && prompts[0].includes("permanently erase what’s in it") && !prompts[0].includes("USR") &&
+           !erases.length && !requests.includes(3), "hidden data protected on cancel");
+    for (const [sounds, k] of [[[0,0,0,0],3], [[1,0,1,1],1], [[0,1,1,1],0], [[1,1,1,1],1]]) {
+      full(sounds,k);
+      await press("tater-send","Your lessons are ready");
+      assert(prompts.length === 1 && prompts[0].includes("lessons need space on your FM-1") &&
+             prompts[0].includes("permanently erase") && !visibleMessages.some(s => /USR[1-4]/.test(s)) &&
+             prompts[0].includes("sound or drum kit") === !!sounds[k] && erases.join() === String(k) &&
+             slot.every((s,i) => s === (i === k ? 1 : 3)), "one slot replaced without a slot picker");
+    }
     if (local) {
       assert(matchMedia("(max-width: 660px)").matches, "testing the narrow installer layout");
       reset("boot"); await press("tater-boot", "Firmware sent"); assertHandoff();
@@ -442,7 +492,14 @@
     }
     reset(); slot=[3,3,0,3];approve=false; await press("tater-send","cancelled"); assert(!requests.includes(3) && prompts[0].includes(first.title),"cancel before saving to alternate slot");
     reset(); slot[1]=1;approve=false; await press("tater-send","cancelled"); assert(!requests.includes(3) && prompts[0].includes("reset"),"existing progress");
-    reset(); slot=[3,3,3,3];await press("tater-send","All four sound slots are in use"); assert(!requests.includes(3),"full slots");
+    for (const [problem, expected] of [["changed","slots changed"], ["truncated","check your FM-1’s sounds"],
+         ["replug","disconnected"], ["wrong-slot","confirm that the sound slot"], ["refused","confirm that the sound slot"],
+         ["no-erase","verify the cleared slot"]]) {
+      full([1,1,1,1],1); fault = problem;
+      await press("tater-send",expected);
+      assert(!requests.includes(3) && erases.length === (["changed","truncated","replug"].includes(problem) ? 0 : 1),
+             "no retry or course write after " + problem);
+    }
     reset("old");await press("tater-send","cannot read"); assert(!requests.includes(3),"format preflight");
     for (const older of ["previous","echo"]) {
       reset(older); slot[1] = 1; await press("tater-send","step 1");
@@ -450,7 +507,7 @@
              !prompts.length && !written.length && slot[1] === 1, older + " firmware kept its existing course before prompting");
     }
     reset("wrong");await press("tater-send","No matching"); assert(!requests.includes(3),"fit preflight");
-    reset();changes=true;await press("tater-send","All four sound slots are in use"); assert(!requests.includes(3),"slot change");
+    reset();changes=true;await press("tater-send","slots changed"); assert(!erases.length && !requests.includes(3),"slot change");
     reset();corrupt=true;await press("tater-send","does not match this release"); assert(!requests.length,"corrupt course");
     reset();replyError=true;await press("tater-send","refused"); assert(slot[1]===2 && !requests.includes(5),"interrupted status");
     await press("tater-send","Your lessons are ready"); assert(prompts[1].includes("Retry"),"interrupted retry");
