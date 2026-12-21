@@ -28,6 +28,7 @@ on:
       - 'port/experiments/course_room.py'
       - 'port/experiments/installer_browser*'
       - 'port/experiments/lcd_overlay_host.c'
+      - 'port/experiments/lcd_startup_host.c'
       - 'port/experiments/host_lcd.h'
       - 'port/experiments/start_card_host.c'
       - 'port/experiments/start_title_check.py'
@@ -62,6 +63,10 @@ jobs:
           python3 -B port/experiments/start_title_check.py card-test/boot.rgb565 card-test/welcome.rgb565
           cc -std=c11 -O1 -fsanitize=undefined -Ifitted/firmware/src port/experiments/lcd_overlay_host.c -o card-test/lcd_overlay
           card-test/lcd_overlay
+          cc -std=c11 -O1 -fsanitize=undefined -Ifitted/firmware/src port/experiments/lcd_startup_host.c -o card-test/lcd_startup
+          card-test/lcd_startup
+          cc -std=c11 -O1 -fsanitize=undefined -Ifitted/firmware/src -DTATER_LCD_RESET port/experiments/lcd_startup_host.c -o card-test/lcd_reset
+          card-test/lcd_reset
           cc -std=c11 -O1 -fsanitize=undefined port/experiments/sequence_host.c -o card-test/sequence
           card-test/sequence
           python3 -B port/experiments/course_schema_check.py

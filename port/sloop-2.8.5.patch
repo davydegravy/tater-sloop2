@@ -106,7 +106,7 @@ diff --git a/firmware/src/lcd.c b/firmware/src/lcd.c
  {
      uint32_t i, n, k, sw = (uint16_t)((c >> 8) | (c << 8));
      if (!w || !h || x >= 240u || y >= 240u)
-@@ -86,13 +90,15 @@
+@@ -86,14 +90,16 @@
      }
  }
 
@@ -122,7 +122,30 @@ diff --git a/firmware/src/lcd.c b/firmware/src/lcd.c
 +#include "tater_lcd_clip.h" /* TATER: clip stock draws before they reach the panel */
 
  /* ST7789V init: reset, then 16-bit colour, scan direction and IPS inversion;
-  * voltage and gamma stay at the defaults. Format: cmd, n, n data bytes;
+- * voltage and gamma stay at the defaults. Format: cmd, n, n data bytes;
++ * TATER adds the factory panel settings. Format: cmd, n, n data bytes;
+  * cmd 0x00 = wait (data byte: ~ms). */
+@@ -106,5 +112,20 @@
+     0x36, 1, 0x00,               /* MADCTL: top-left origin, RGB order */
+     0x21, 0,                     /* INVON: IPS panel */
+     0x13, 0,                     /* NORON */
++#ifndef TATER_LCD_RESET
++    /* TATER: M-VAVE V15/V16 panel setup, documented by Tragiciy in
++     * isod89/sloop-fm1#269. Reset defaults wash out newer displays. */
++    0xB2, 5, 0x0C, 0x0C, 0x0C, 0x00, 0x33,
++    0xB7, 1, 0x56,
++    0xBB, 1, 0x18,
++    0xC0, 1, 0x2C,
++    0xC2, 1, 0x01,
++    0xC3, 1, 0x1F,
++    0xC4, 1, 0x20,
++    0xC6, 1, 0x0F,
++    0xD0, 2, 0xA6, 0xA1,
++    0xE0, 14, 0xD0, 0x0D, 0x14, 0x0B, 0x0B, 0x07, 0x3A, 0x44, 0x50, 0x08, 0x13, 0x13, 0x2D, 0x32,
++    0xE1, 14, 0xD0, 0x0D, 0x14, 0x0B, 0x0B, 0x07, 0x3A, 0x44, 0x50, 0x08, 0x13, 0x13, 0x2D, 0x32,
++#endif
+ };
+
 diff --git a/firmware/src/main.c b/firmware/src/main.c
 index be0702d..3f92dee 100644
 --- a/firmware/src/main.c
