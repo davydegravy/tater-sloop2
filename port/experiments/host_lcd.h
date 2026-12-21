@@ -68,6 +68,7 @@ static void fm1_lcd_send_data(const void *ptr, uint32_t n)
     dma = ptr; dma_bytes = n;
     memcpy(snapshot, ptr, n);
 }
+static void fm1_delay_ms(uint32_t ms) { (void)ms; }
 static void fm1_lcd_hw_init(void) {}
 static void fm1_lcd_deselect(void) {}
 static void fm1_lcd_baud(unsigned baud) { (void)baud; }

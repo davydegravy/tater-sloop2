@@ -106,7 +106,7 @@ diff --git a/firmware/src/lcd.c b/firmware/src/lcd.c
  {
      uint32_t i, n, k, sw = (uint16_t)((c >> 8) | (c << 8));
      if (!w || !h || x >= 240u || y >= 240u)
-@@ -86,14 +90,16 @@
+@@ -86,7 +90,7 @@
      }
  }
 
@@ -115,23 +115,29 @@ diff --git a/firmware/src/lcd.c b/firmware/src/lcd.c
  {
      if (!w || !h)
          return;
-     lcd_window(x, y, x + w - 1u, y + h - 1u);
+@@ -94,6 +98,10 @@
      lcd_data(px, w * h * 2u);
  }
-+
-+#include "tater_lcd_clip.h" /* TATER: clip stock draws before they reach the panel */
 
++#include "tater_lcd_clip.h" /* TATER: clip stock draws before they reach the panel */
++
++/* TATER: original SLOOP setup for comparison. */
++#ifdef TATER_LCD_RESET
  /* ST7789V init: reset, then 16-bit colour, scan direction and IPS inversion;
-- * voltage and gamma stay at the defaults. Format: cmd, n, n data bytes;
-+ * TATER adds the factory panel settings. Format: cmd, n, n data bytes;
+  * voltage and gamma stay at the defaults. Format: cmd, n, n data bytes;
   * cmd 0x00 = wait (data byte: ~ms). */
-@@ -106,5 +112,20 @@
-     0x36, 1, 0x00,               /* MADCTL: top-left origin, RGB order */
+@@ -107,6 +115,33 @@
      0x21, 0,                     /* INVON: IPS panel */
      0x13, 0,                     /* NORON */
-+#ifndef TATER_LCD_RESET
-+    /* TATER: M-VAVE V15/V16 panel setup, documented by Tragiciy in
-+     * isod89/sloop-fm1#269. Reset defaults wash out newer displays. */
+ };
++#else
++/* TATER: M-VAVE panel sequence (Jake Handy, h1, and zvenson's Dinghy).
++ * See also Tragiciy's measurements in isod89/sloop-fm1#269. Each entry
++ * holds command, count and data. Command zero waits in milliseconds. */
++static const uint8_t LCD_SEQ[] = {
++    0x01, 0, 0, 1, 150,   /* reset */
++    0x28, 0, 0, 1, 100,   /* display off */
++    0x11, 0, 0, 1, 120,   /* exit sleep */
 +    0xB2, 5, 0x0C, 0x0C, 0x0C, 0x00, 0x33,
 +    0xB7, 1, 0x56,
 +    0xBB, 1, 0x18,
@@ -143,9 +149,29 @@ diff --git a/firmware/src/lcd.c b/firmware/src/lcd.c
 +    0xD0, 2, 0xA6, 0xA1,
 +    0xE0, 14, 0xD0, 0x0D, 0x14, 0x0B, 0x0B, 0x07, 0x3A, 0x44, 0x50, 0x08, 0x13, 0x13, 0x2D, 0x32,
 +    0xE1, 14, 0xD0, 0x0D, 0x14, 0x0B, 0x0B, 0x07, 0x3A, 0x44, 0x50, 0x08, 0x13, 0x13, 0x2D, 0x32,
++    0x36, 1, 0x00,
++    0x3A, 1, 0x55,
++    0xE7, 1, 0x00,
++    0x51, 1, 0xFF,
++    0x21, 0,
++    0x13, 0,
++};
 +#endif
- };
 
+ static void lcd_init(void)
+ {
+@@ -115,7 +150,11 @@
+     lcd_spin(2000000u);
+     for (r = 0; r < sizeof LCD_SEQ; r += 2u + LCD_SEQ[r + 1u]) {
+         if (LCD_SEQ[r] == 0x00u) {                       /* pseudo command: wait */
++#ifdef TATER_LCD_RESET
+             lcd_spin(LCD_SEQ[r + 2u] * 25000u);          /* ~1 ms per unit (lcd_spin(3000000) ~ 120 ms) */
++#else
++            fm1_delay_ms(LCD_SEQ[r + 2u]); /* TATER: time the waits with TIMER4. */
++#endif
+             continue;
+         }
+         lcd_cmd(LCD_SEQ[r]);
 diff --git a/firmware/src/main.c b/firmware/src/main.c
 index be0702d..3f92dee 100644
 --- a/firmware/src/main.c

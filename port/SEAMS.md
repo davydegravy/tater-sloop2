@@ -8,7 +8,7 @@ The stock submodule is unchanged. [Prepare the fit](prepare-fit.sh) applies the 
 
 ## Display startup
 
-The fitted driver sends the M-VAVE V15/V16 voltage and gamma settings before turning on the display. These settings keep colors distinct on newer panels. [Tragiciy documented the settings and panel tests in SLOOP issue 269](https://github.com/isod89/sloop-fm1/issues/269). They apply to every unit, independently of the memory chip. The transfer speed and delays stay the same.
+The fitted driver sends the M-VAVE V15/V16 voltage and gamma settings before turning on the display. These settings keep colors distinct on newer panels. [Tragiciy documented the settings and panel tests in SLOOP issue 269](https://github.com/isod89/sloop-fm1/issues/269). They apply to every unit, independently of the memory chip. The driver follows the [startup order recorded by the Dinghy project](https://github.com/zvenson/dinghy/blob/main/docs/NEWER-FM1-SCREEN.md), including the display-off pause. TIMER4 measures the waits. SPI remains at 12 MHz.
 
 The [startup test](experiments/lcd_startup_host.c) checks the commands, data and screen clear in the prepared driver. Define `TATER_LCD_RESET` to compare with the original SLOOP 2.8.5 sequence. Check actual colors on the instrument, including drum levels and grey shades. Updating the firmware alone keeps the lesson pack and progress.
 
