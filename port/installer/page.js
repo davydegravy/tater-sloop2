@@ -177,10 +177,72 @@ export function attachTater(api, spec) {
     } finally { clearTimeout(timer); }
   }
 
-  async function findTater(access, message) {
+  const toggle = el("midi-toggle");
+  const panel = el("midi-panel"), test = el("midi-test"), result = el("midi-result");
+  const midiIn = el("midi-input"), midiOut = el("midi-output");
+  const connectedPorts = ports => [...ports.values()].filter(p => p.state !== "disconnected");
+  const portName = p => p.name?.replace(/\s+/g, " ").trim() || "(unnamed)";
+  let panelAccess;
+  function refreshPanel() {
+    const lines = [];
+    for (const [select, ports, label] of [[midiIn, panelAccess.inputs, "Input"], [midiOut, panelAccess.outputs, "Output"]]) {
+      const previous = select.value;
+      const available = connectedPorts(ports);
+      select.replaceChildren(new Option("Automatic", ""));
+      if (!available.length) lines.push(label + " — none detected");
+      available.forEach((port, i) => {
+        const name = [portName(port), port.manufacturer].filter(Boolean).join(" · ");
+        select.add(new Option(`${i + 1}. ${name}`, port.id));
+        lines.push(`${label} ${i + 1} — ${name} (${port.connection === "open" ? "open in browser" : port.state})`);
+      });
+      if (previous && available.some(port => port.id === previous)) select.value = previous;
+      else if (previous) {
+        // Never silently fall back to probing other ports after a disconnect.
+        const missing = new Option("Disconnected — choose a port", previous, false, true);
+        missing.disabled = true;
+        select.add(missing);
+        result.textContent = "A selected port disconnected. Check your choices and test again.";
+      }
+    }
+    el("midi-details").textContent = lines.join("\n");
+  }
+  function setDiagnostics(access, open = !panel.hidden) {
+    panelAccess?.removeEventListener("statechange", refreshPanel);
+    panelAccess = access;
+    toggle.hidden = !access;
+    panel.hidden = !access || !open;
+    toggle.setAttribute("aria-expanded", String(!panel.hidden));
+    toggle.textContent = panel.hidden ? "Show MIDI diagnostics" : "Close MIDI diagnostics";
+    if (panel.hidden) {
+      midiIn.replaceChildren();
+      midiOut.replaceChildren();
+      result.textContent = "";
+      return;
+    }
+    refreshPanel();
+    access.addEventListener("statechange", refreshPanel);
+  }
+  toggle.addEventListener("click", () => {
+    setDiagnostics(panelAccess, panel.hidden);
+    if (panel.hidden) stage("lessons", "Automatic detection is on. You can try step 2 again.");
+  });
+  panel.addEventListener("change", () => {
+    stage("lessons", "Test the connection or send your chosen pack.", "Check the connection");
+    result.textContent = Boolean(midiIn.value) !== Boolean(midiOut.value)
+      ? "Choose both ports or set both to Automatic." : "";
+  });
+
+  async function findTater(access, message, selection) {
+    let manual;
+    if (selection?.input || selection?.output) {
+      const input = access.inputs.get(selection.input), output = access.outputs.get(selection.output);
+      if (!input || !output || input.state === "disconnected" || output.state === "disconnected")
+        throw new Error("Choose both connected FM-1 ports or set both to Automatic.");
+      manual = {input, output};
+    }
     // The post-install watcher already schedules its own scans. A Send click
     // retries discovery only, before any prompt, slot operation or transfer.
-    const attempts = message ? 4 : 1;
+    const attempts = message && !manual ? 4 : 1;
     const deadline = performance.now() + (message ? 10000 : 2000);
     const remaining = () => deadline - performance.now();
     let reason;
@@ -193,7 +255,7 @@ export function attachTater(api, spec) {
       reason = "missing";
       // Re-read both live port lists after each wait. The FM-1 can restart
       // with a new pair of ports while the page stays open.
-      for (const {input, output} of portPairs(access, true)) {
+      for (const {input, output} of manual ? [manual] : portPairs(access, true)) {
         if (remaining() <= 0) break;
         if (reason === "missing") reason = "busy";
         try {
@@ -215,6 +277,7 @@ export function attachTater(api, spec) {
       if (reason === "different") break;
     }
     if (!message) return null;
+    setDiagnostics(access);
     stage("lessons", "Nothing was sent. You can try step 2 again.", "Check the connection");
     const help = {
       missing: "We couldn’t find your FM-1. Connect it directly to your computer with a USB data cable. Turn it on normally, wait for the TATER screen, then try again.",
@@ -222,7 +285,9 @@ export function attachTater(api, spec) {
       silent: "TATER didn’t answer. Close the SLOOP editor and other music apps. Restart your FM-1 normally, leave it on the TATER screen and try again. MIDI MODE is only for step 1.",
       different: "A different device or firmware replied. Check that your FM-1 shows TATER for SLOOP 2.8.5 and try again."
     };
-    throw new Error(help[reason]);
+    // Include names discovery didn't recognize, without opening any extra ports.
+    const names = ports => connectedPorts(ports).map(portName).join(", ") || "none";
+    throw new Error(`${help[reason]}\n\nMIDI inputs: ${names(access.inputs)}\nMIDI outputs: ${names(access.outputs)}`);
   }
 
   let stopWatching = () => {};
@@ -285,13 +350,18 @@ export function attachTater(api, spec) {
     if (!verified) schedule();
   }
   async function operate(prefix, handle) {
+    const testing = prefix === "test";
     if (api.busy()) return;
     const track = prefix === "boot" ? action => installCount("install-" + action)
       : action => lessonCount("send-" + action, selected);
-    track("attempt");
-    const message = value => { el(prefix + "-status").textContent = value; };
+    const selection = {input: midiIn.value, output: midiOut.value};
+    if (prefix === "boot") setDiagnostics(null);
+    if (!testing) track("attempt");
+    result.textContent = "";
+    toggle.disabled = panel.disabled = true;
+    const message = value => { (testing ? result : el(prefix + "-status")).textContent = value; };
     const progress = percent => { el(prefix + "-bar").value = percent; };
-    let nextFocus = prefix === "boot" ? boot : send;
+    let nextFocus = testing ? test : prefix === "boot" ? boot : send;
     stopWatching();
     api.lock(true); boot.disabled = send.disabled = true;
     for (const part of ["boot", "tater"]) {
@@ -306,10 +376,11 @@ export function attachTater(api, spec) {
       if (!navigator.requestMIDIAccess || !window.isSecureContext)
         throw new Error("Open this page over HTTPS or localhost in Chrome or Edge to use MIDI.");
       const access = await navigator.requestMIDIAccess({sysex: true});
+      if (panelAccess && access !== panelAccess) setDiagnostics(access);
       if (checkingRestart) await checkingRestart; // One reader per MIDI input.
-      nextFocus = (await handle(access, message, progress, track)) ?? nextFocus;
+      nextFocus = (await handle(access, message, progress, track, selection)) ?? nextFocus;
     } catch (e) {
-      track("failed");
+      if (!testing) track("failed");
       if (el("setup-status").textContent === checkingMessage)
         stage(checkStage, "Couldn’t confirm the connected FM-1. See the message in the step you just tried.");
       if (e.name === "NotAllowedError" || e.name === "SecurityError")
@@ -321,7 +392,7 @@ export function attachTater(api, spec) {
     finally {
       api.lock(false);
       boot.disabled = send.disabled = false;
-      choices.disabled = false;
+      toggle.disabled = panel.disabled = choices.disabled = false;
       // Only the firmware action should move the learner to step 2. A background
       // inventory check (or the learner browsing another part of the page) never does.
       const focus = document.activeElement;
@@ -361,13 +432,24 @@ export function attachTater(api, spec) {
       return courseTitle;
     } finally { device.link.close(); }
   }));
-  send.addEventListener("click", () => operate("tater", async (access, message, progress, track) => {
+  test.addEventListener("click", () => {
+    if (panel.hidden) return;
+    return operate("test", async (access, message, progress, track, selection) => {
+      message("Checking for TATER…");
+      const unit = await findTater(access, message, selection);
+      unit.link.close();
+      stage("lessons", "TATER is connected. You can send your chosen pack.");
+      message("Connection confirmed. Click Send lessons to my FM-1 when ready.");
+    });
+  });
+  send.addEventListener("click", () => operate("tater", async (access, message, progress, track, selection) => {
     const course = selected;
     const name = courseName(course);
     message(`Checking ${name} and the connected FM-1…`);
     const bytes = await fetchChecked(course.course, course.courseSHA);
     courseHeader(bytes);
-    const unit = await findTater(access, message);
+    const unit = await findTater(access, message, selection);
+    if (!selection.input) setDiagnostics(null);
     try {
       stopWatching();
       stage("lessons", "TATER is running. Send your chosen pack to your FM-1.");
@@ -398,6 +480,7 @@ export function attachTater(api, spec) {
         message("Lesson installation cancelled.");
         watchRestart(access, unit.link);
       } else {
+        setDiagnostics(null);
         track("done");
         installCount("lessons-sent/" + course.id);
         stage("complete", "Setup complete. Your FM-1 is ready to play.");

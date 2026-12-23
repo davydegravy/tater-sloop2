@@ -62,6 +62,10 @@ After the firmware transfer, keep USB connected and wait for the TATER title. Th
 
 **If the TATER screen appears but the installer can’t connect**, leave the FM-1 on that screen. Step 2 looks for it up to four times, checking for new USB connections each time. If it still can’t connect, close other installer tabs, the SLOOP editor and any music apps. Plug the FM-1 directly into your computer with a USB data cable, turn it on normally and try step 2 again in Chrome or Edge. MIDI MODE is only for step 1.
 
+If Step 2 still can’t find or identify your FM-1, copy the error including the **MIDI inputs** and **MIDI outputs** lines. Each line lists what the browser sees or says **none**. Review the names for personal information before posting them publicly. The installer keeps these names in the browser.
+
+If automatic detection fails in step 2, you can choose **Show MIDI diagnostics**. Check the live port names, manufacturers and connection states. Choose your FM-1’s input and output, even if they have unfamiliar names. Choose **Test connection** to check the firmware identity without downloading or sending a pack. Then choose **Send lessons to my FM-1** to verify the same ports again and continue to the usual confirmation. Close the panel to return to automatic detection.
+
 Only the initial connection check repeats automatically. A retry during that check counts as part of the same click. The installer never automatically repeats an erase or writes the lesson pack again.
 
 **If the lessons need space**, the installer offers **Cancel** or **Overwrite and send**. SLOOP can show a slot as empty when it holds data from another firmware. You can finish in step 2 without opening the editor or reinstalling firmware. Overwriting permanently clears one sound slot before the lessons are sent. If every slot holds a sound or drum kit, this replaces the one in USR2. To keep data from other firmware, [back up the whole FM-1 first](https://github.com/jvitkauskas/m-flasher/blob/v0.12.1/docs/usage.md#the-actions). A song export only saves the song.

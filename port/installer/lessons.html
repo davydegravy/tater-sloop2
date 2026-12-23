@@ -14,6 +14,18 @@
     <p><button type="button" id="tater-send">Send lessons to my FM-1</button></p>
     <progress id="tater-bar" aria-label="Lesson transfer" max="100" value="0"></progress>
     <p id="tater-status" class="status" role="status"></p>
+    <button type="button" id="midi-toggle" aria-expanded="false" aria-controls="midi-panel" hidden>Show MIDI diagnostics</button>
+    <fieldset id="midi-panel" hidden>
+      <legend>MIDI diagnostics</legend>
+      <p>Choose your FM-1’s input and output. Testing won’t send lessons. Close this panel to return to automatic detection.</p>
+      <div class="midi-ports">
+        <label>MIDI input<select id="midi-input"></select></label>
+        <label>MIDI output<select id="midi-output"></select></label>
+      </div>
+      <p id="midi-details"></p>
+      <button type="button" id="midi-test">Test connection</button>
+      <p id="midi-result" class="status" role="status"></p>
+    </fieldset>
     <p id="learn-next" hidden>You can unplug USB. On the TATER title screen, press <kbd>OCT+</kbd> for <strong>Start lesson</strong>. If you already chose <strong>Just play</strong>, restart your FM-1 to return to the title.</p>
     __COURSE_OUTLINES__
     <details><summary>What happens to lessons I already have?</summary>

@@ -310,6 +310,8 @@
     }
     assert(selectionIs(first) && choose(first.id).checked && !choose(french.id).checked, "English is the default");
     assert(el("install") && el("tater-course") && document.querySelectorAll(".gallery img").length === 4, "installer navigation and lesson screens");
+    const midiPanel = el("midi-panel"), midiTest = el("midi-test");
+    assert(el("midi-toggle").hidden && midiPanel.hidden && !midiTest.getClientRects().length, "diagnostics hidden before discovery fails");
     const stage = () => el("install").dataset.stage;
     const setup = () => el("setup-status").textContent;
     const emptyLessons = () => /no lessons/i.test(setup());
@@ -530,9 +532,29 @@
     access.inputs.set(input.id, input); access.outputs.set(output.id, output);
     await pending;
     assert(prompts.length === 1 && requests.includes(5), "ports appearing during retry are found");
-    reset(); input.name = output.name = "Unrelated piano";
+    reset(); input.name = "IAC Driver Bus 1"; output.name = "Piano <Out>";
+    access.inputs.set("blank", {name: ""});
+    access.outputs.set("old", {name: "Old device", state: "disconnected"});
     await press("tater-send","USB data cable");
     assert(retried() && untouched() && !requests.length && setup().includes("Nothing was sent"), "missing FM-1");
+    const status = el("tater-status");
+    assert(status.textContent.endsWith("MIDI inputs: IAC Driver Bus 1, (unnamed)\nMIDI outputs: Piano <Out>") &&
+           !status.childElementCount, "show connected MIDI names as plain text, including unrecognized ports");
+    access.inputs.delete("blank"); access.outputs.delete("old");
+    assert(!el("midi-toggle").hidden && midiPanel.hidden, "offer diagnostics without opening them");
+    el("midi-toggle").click();
+    assert(!midiPanel.hidden && el("midi-details").textContent.includes("IAC Driver Bus 1"), "show diagnostics");
+    el("midi-input").value = input.id;
+    el("midi-output").value = output.id;
+    const beforeTest = events().length;
+    midiTest.click();
+    await until(() => !sendButton.disabled, "manual test");
+    assert(el("midi-result").textContent.includes("Connection confirmed") && untouched() &&
+           requests.join() === "0" && events().length === beforeTest, "identity only, no transfer or count");
+    reset("wrong"); await press("tater-send","different device");
+    assert(untouched() && requests.join() === "0", "manual send verifies identity again");
+    reset(); await press("tater-send","Your lessons are ready");
+    assert(midiPanel.hidden && requests[0] === 0 && requests.includes(5), "manual pair can send after confirmation");
     input.name = output.name = "FM-1";
     const open = input.open;
     let opens = 0;
@@ -544,6 +566,7 @@
     input.open = async () => { opens++; throw new DOMException("In use", "InvalidStateError"); };
     reset(); await press("tater-send","other installer tabs");
     assert(untouched() && !requests.length && opens === 4, "busy port has actionable guidance");
+    assert(status.textContent.endsWith("MIDI inputs: FM-1\nMIDI outputs: FM-1"), "refresh MIDI names after retry");
     input.open = async () => { throw new DOMException("Blocked", "NotAllowedError"); };
     reset(); await press("tater-send","Allow this page");
     assert(untouched() && !retried(), "permission denial is not retried");
