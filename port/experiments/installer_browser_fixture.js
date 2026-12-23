@@ -56,7 +56,7 @@
     if (b[1] === 125 && b[2] === 70 && b[3] === 76 && b[4] === 78) {
       const op = b[5], args = b.slice(6,-1);
       requests.push(op);
-      if (preset === "boot") return;
+      if (preset === "boot" || (preset === "missed" && requests.length === 1)) return;
       let answer = [], status = 0;
       if (op === 0) answer = [1,...txt(preset === "wrong" ? "unknown-fit" : "sloop-2.8.5"),0];
       if (op === 14) answer = preset === "old" ? [1] : preset === "previous" ? [1,2,3,4] :
@@ -73,7 +73,10 @@
         else { assert((args[1] | args[2] << 7 | args[3] << 14) === written.length-32, "page offset"); written.push(...unpackEditor(args.slice(4))); }
       }
       if (op === 5) { assert(written.length === courseBytes.length && written.every((v,i)=> v === courseBytes[i]), "course bytes"); slot[destination] = 1; }
-      reply([240,125,70,76,78,op,status,...answer,247]); return;
+      const packet = [240,125,70,76,78,op,status,...answer,247];
+      if (preset === "slow" && requests.length === 1) setTimeout(() => reply(packet), 900);
+      else reply(packet);
+      return;
     }
     if (b[1] === 34) {
       upgrades++;
@@ -506,7 +509,54 @@
       assert(requests.includes(14) && !requests.some(op => op >= 2 && op <= 5) &&
              !prompts.length && !written.length && slot[1] === 1, older + " firmware kept its existing course before prompting");
     }
-    reset("wrong");await press("tater-send","No matching"); assert(!requests.includes(3),"fit preflight");
+    const untouched = () => !prompts.length && !erases.length && !upgrades && requests.every(op => op === 0) &&
+      !input.onmidimessage && !choices.disabled && !sendButton.disabled;
+    const retried = () => visibleMessages.some(s => s.includes("Attempt 2 of 4"));
+    reset("wrong"); await press("tater-send","TATER for SLOOP 2.8.5");
+    assert(untouched() && requests.length === 1 && !retried(), "different firmware stops without a write");
+    reset("slow"); input.name = output.name = "MIDI Device";
+    await press("tater-send","Your lessons are ready");
+    assert(!retried() && prompts.length === 1 && requests.includes(5), "delayed reply on generic MIDI ports");
+    reset("missed"); input.name = output.name = "USB Composite Device";
+    await press("tater-send","Your lessons are ready");
+    assert(retried() && requests.slice(0,3).join() === "0,0,0" && prompts.length === 1 &&
+           requests.filter(op => op === 3).length === 1 && requests.filter(op => op === 5).length === 1,
+           "a missed reply retries only discovery and transfers once");
+    reset(); access.inputs.clear(); access.outputs.clear();
+    const pending = press("tater-send","Your lessons are ready");
+    await until(retried, "automatic check for new ports");
+    assert(sendButton.disabled && choices.disabled && !requests.length, "waiting without sending");
+    input.name = output.name = "Clipper";
+    access.inputs.set(input.id, input); access.outputs.set(output.id, output);
+    await pending;
+    assert(prompts.length === 1 && requests.includes(5), "ports appearing during retry are found");
+    reset(); input.name = output.name = "Unrelated piano";
+    await press("tater-send","USB data cable");
+    assert(retried() && untouched() && !requests.length && setup().includes("Nothing was sent"), "missing FM-1");
+    input.name = output.name = "FM-1";
+    const open = input.open;
+    let opens = 0;
+    input.open = () => ++opens === 1 ? new Promise(() => {}) : open();
+    reset(); await press("tater-send","Your lessons are ready");
+    assert(retried() && opens === 2 && prompts.length === 1 && requests.includes(5),
+           "a stalled port cannot block a later connection");
+    opens = 0;
+    input.open = async () => { opens++; throw new DOMException("In use", "InvalidStateError"); };
+    reset(); await press("tater-send","other installer tabs");
+    assert(untouched() && !requests.length && opens === 4, "busy port has actionable guidance");
+    input.open = async () => { throw new DOMException("Blocked", "NotAllowedError"); };
+    reset(); await press("tater-send","Allow this page");
+    assert(untouched() && !retried(), "permission denial is not retried");
+    input.open = open;
+    let otherProbes = 0;
+    access.inputs = new Map([["other",{...input,name:"USB MIDI"}], [input.id,input]]);
+    access.outputs = new Map([["other",{...output,name:"USB MIDI",send(){ otherProbes++; }}], [output.id,output]]);
+    reset(); await press("tater-send","Your lessons are ready");
+    assert(!otherProbes && !retried() && prompts.length === 1, "prefer the named FM-1 over generic MIDI gear");
+    access.inputs.delete("other"); access.outputs.delete("other");
+    reset("boot"); await press("tater-send","MIDI MODE is only for step 1");
+    assert(untouched() && requests.length === 4 && retried() && !el("tater-dialog").open,
+           "four unanswered identity checks, no transfers, then controls restored");
     reset();changes=true;await press("tater-send","slots changed"); assert(!erases.length && !requests.includes(3),"slot change");
     reset();corrupt=true;await press("tater-send","does not match this release"); assert(!requests.length,"corrupt course");
     reset();replyError=true;await press("tater-send","refused"); assert(slot[1]===2 && !requests.includes(5),"interrupted status");
@@ -543,7 +593,7 @@
              "background reconnection kept focus and reading position");
       if (!existing) {
         reset("wrong");
-        await press("tater-send", "No matching");
+        await press("tater-send", "TATER for SLOOP 2.8.5");
         assert(!requests.includes(2) && !emptyLessons() && el("learn-next").hidden,
                "discard old empty status when a different FM-1 is checked");
       } else {

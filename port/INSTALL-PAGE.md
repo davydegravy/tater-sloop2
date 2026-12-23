@@ -60,6 +60,10 @@ The installer has two steps. For the first, connect the FM-1 by USB, start m-boo
 
 After the firmware transfer, keep USB connected and wait for the TATER title. The second step, **Send lessons to my FM-1**, works with TATER running normally. It remains available to people who already have this version. The installer checks the selected pack, available space and any existing lessons before it asks to send or replace them. Selecting another course replaces the previous lessons and resets their saved position.
 
+**If the TATER screen appears but the installer can’t connect**, leave the FM-1 on that screen. Step 2 looks for it up to four times, checking for new USB connections each time. If it still can’t connect, close other installer tabs, the SLOOP editor and any music apps. Plug the FM-1 directly into your computer with a USB data cable, turn it on normally and try step 2 again in Chrome or Edge. MIDI MODE is only for step 1.
+
+Only the initial connection check repeats automatically. A retry during that check counts as part of the same click. The installer never automatically repeats an erase or writes the lesson pack again.
+
 **If the lessons need space**, the installer offers **Cancel** or **Overwrite and send**. SLOOP can show a slot as empty when it holds data from another firmware. You can finish in step 2 without opening the editor or reinstalling firmware. Overwriting permanently clears one sound slot before the lessons are sent. If every slot holds a sound or drum kit, this replaces the one in USR2. To keep data from other firmware, [back up the whole FM-1 first](https://github.com/jvitkauskas/m-flasher/blob/v0.12.1/docs/usage.md#the-actions). A song export only saves the song.
 
 Setup finishes when the instrument confirms the lesson transfer. If the transfer is interrupted, reconnect, boot TATER normally and resend the whole pack. Resending cannot recover data already erased. Keep the previous pack if you want to restore its lessons later.
