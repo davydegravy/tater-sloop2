@@ -131,31 +131,98 @@ export function attachTater(api, spec) {
     if (await api.sha256hex(bytes) !== hash) throw new Error("The downloaded file does not match this release. Reload the page and try again.");
     return bytes;
   }
-  async function find(access, probe) {
-    const outputs = [...access.outputs.values()].filter(p => p.state !== "disconnected");
-    for (const input of access.inputs.values()) {
-      if (input.state === "disconnected" || !/fm[- ]?1|felucca|sloop|mboot|m-boot|update|ota|usb.?midi|sinco/i.test(input.name)) continue;
+  // USB can keep a name from an earlier firmware. Include the SLOOP editor's
+  // aliases and generic MIDI device names only for the read-only TATER check.
+  function* portPairs(access, lessons = false) {
+    const alias = p => lessons && /clipper|composite|m-vave|^(?:usb[ -]?)?(?:midi|audio) device(?: \d+)?$/i.test(p.name);
+    const known = p => alias(p) || /fm[- ]?1|felucca|sloop|update|ota|usb.?midi|sinco/i.test(p.name);
+    const connected = p => p.state !== "disconnected";
+    const inputs = [...access.inputs.values()].filter(connected);
+    const outputs = [...access.outputs.values()].filter(connected);
+    // Try identifiable FM-1 ports before spending the timeout on generic names.
+    if (lessons) {
+      const priority = p => /fm[- ]?1|felucca|sloop/i.test(p.name) ? 0 : 1;
+      for (const ports of [inputs, outputs]) ports.sort((a, b) => priority(a) - priority(b));
+    }
+    for (const input of inputs) {
+      if (!known(input) && !/m-?boot/i.test(input.name)) continue;
       const named = outputs.filter(p => p.name === input.name || (p.name && input.name &&
         (p.name.includes(input.name) || input.name.includes(p.name))));
-      for (const output of named.length ? named : outputs.filter(p => /fm[- ]?1|felucca|sloop|update|ota|usb.?midi|sinco/i.test(p.name))) {
-        await input.open(); await output.open();
-        const link = new api.Link(input, output);
-        try {
-          const info = await probe(link);
-          if (info) return {link, info};
-        } catch (e) { link.close(); throw e; }
-        link.close();
-      }
+      const candidates = named.length ? named : outputs.filter(known);
+      for (const output of candidates) yield {input, output};
+    }
+  }
+  async function findLoader(access) {
+    for (const {input, output} of portPairs(access)) {
+      await input.open(); await output.open();
+      const link = new api.Link(input, output);
+      try {
+        const info = await readLoader(link, api);
+        if (info) return {link, info};
+      } catch (e) { link.close(); throw e; }
+      link.close();
     }
     return null;
   }
-  function findTater(access) {
-    return find(access, async link => {
-      try {
-        const id = await exchange(link, 0, [], 600);
-        return String.fromCharCode(...id) === "\x01sloop-2.8.5\0";
-      } catch { return false; }
-    });
+
+  async function openPair(input, output, timeout) {
+    let timer;
+    try {
+      // A disappearing port can leave open() pending. Never attach a reader
+      // to a late result once the installer has moved on to another pair.
+      return await Promise.race([
+        Promise.all([input.open(), output.open()]).then(() => true),
+        new Promise(resolve => { timer = setTimeout(() => resolve(false), timeout); })
+      ]);
+    } finally { clearTimeout(timer); }
+  }
+
+  async function findTater(access, message) {
+    // The post-install watcher already schedules its own scans. A Send click
+    // retries discovery only, before any prompt, slot operation or transfer.
+    const attempts = message ? 4 : 1;
+    const deadline = performance.now() + (message ? 10000 : 2000);
+    const remaining = () => deadline - performance.now();
+    let reason;
+    for (let attempt = 1; attempt <= attempts && remaining() > 0; attempt++) {
+      if (attempt > 1) {
+        message(`Looking for your FM-1 again… Attempt ${attempt} of ${attempts}. Keep USB connected.`);
+        await new Promise(resolve => setTimeout(resolve, Math.min(600 * (attempt - 1), remaining())));
+        if (remaining() <= 0) break;
+      }
+      reason = "missing";
+      // Re-read both live port lists after each wait. The FM-1 can restart
+      // with a new pair of ports while the page stays open.
+      for (const {input, output} of portPairs(access, true)) {
+        if (remaining() <= 0) break;
+        if (reason === "missing") reason = "busy";
+        try {
+          if (!await openPair(input, output, Math.min(1500, remaining()))) continue;
+        } catch (error) {
+          if (error.name === "NotAllowedError" || error.name === "SecurityError") throw error;
+          continue;
+        }
+        if (remaining() <= 0) break;
+        const link = new api.Link(input, output);
+        if (reason !== "different") reason = "silent";
+        try {
+          const id = await exchange(link, 0, [], Math.min(1500, remaining()));
+          if (!link.lost && String.fromCharCode(...id) === "\x01sloop-2.8.5\0") return {link};
+          if (!link.lost) reason = "different";
+        } catch { /* Try the next available pair. */ }
+        link.close();
+      }
+      if (reason === "different") break;
+    }
+    if (!message) return null;
+    stage("lessons", "Nothing was sent. You can try step 2 again.", "Check the connection");
+    const help = {
+      missing: "We couldn’t find your FM-1. Connect it directly to your computer with a USB data cable. Turn it on normally, wait for the TATER screen, then try again.",
+      busy: "The browser couldn’t open the MIDI connection. Close the SLOOP editor, other installer tabs and any music apps. Reconnect your FM-1 and try again.",
+      silent: "TATER didn’t answer. Close the SLOOP editor and other music apps. Restart your FM-1 normally, leave it on the TATER screen and try again. MIDI MODE is only for step 1.",
+      different: "A different device or firmware replied. Check that your FM-1 shows TATER for SLOOP 2.8.5 and try again."
+    };
+    throw new Error(help[reason]);
   }
 
   let stopWatching = () => {};
@@ -266,7 +333,7 @@ export function attachTater(api, spec) {
   }
   boot.addEventListener("click", () => operate("boot", async (access, message, progress, track) => {
     message("Checking m-bootloader MIDI MODE…");
-    const device = await find(access, link => readLoader(link, api));
+    const device = await findLoader(access);
     if (!device) throw new Error("Your FM-1 did not reply in MIDI MODE. Follow the power-on instructions above, then try again.");
     try {
       checkLoader(device.info, spec);
@@ -300,8 +367,7 @@ export function attachTater(api, spec) {
     message(`Checking ${name} and the connected FM-1…`);
     const bytes = await fetchChecked(course.course, course.courseSHA);
     courseHeader(bytes);
-    const unit = await findTater(access);
-    if (!unit) throw new Error("No matching TATER firmware replied. Start TATER for SLOOP 2.8.5 on your FM-1 and check the USB cable.");
+    const unit = await findTater(access, message);
     try {
       stopWatching();
       stage("lessons", "TATER is running. Send your chosen pack to your FM-1.");
